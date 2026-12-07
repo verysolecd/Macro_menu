@@ -146,7 +146,9 @@ Private Function ReMatch( _
         ByVal expr As String, ByVal ptrnFind As String, _
         Optional ByVal iCase As Boolean = False) As Variant
     Dim ret As Variant: ret = Array()
-    Dim regEx As Object:  Set regEx = CreateRegExp(ptrnFind, IIf(iCase, "i", ""))
+    Dim regEx As Object: Set regEx = CreateObject("VBScript.RegExp")
+    regEx.Pattern = ptrnFind
+    regEx.IgnoreCase = iCase
     
     Dim ms As Object:     Set ms = regEx.Execute(expr)
     

@@ -17,6 +17,7 @@ Private Declare PtrSafe Function SetClipboardData Lib "user32" (ByVal wFormat As
 Private Const SW_MAXIMIZE = 3
 Private Const SW_NORMAL = 1
 Private mSW& ' 秒表开始时间
+
 Public Type Bomline
     level           As Integer        ' 层级
     partNumber      As String    ' 件号
@@ -31,6 +32,21 @@ Public Type Bomline
     UID       As String
     UserProp2       As String
 End Type
+Public Type p2col_map
+    PN As Long
+    Nom As Long
+    Def As Long
+    Inst As Long
+    Mat As Long
+    Dens As Long
+    Thk As Long
+    UID As Long
+End Type
+
+Public MapBOM As p2col_map
+Public MapGX As p2col_map
+Public MapRV As p2col_map
+
 Public Type ParamItem
     Name            As String
     ParamType       As String
@@ -48,38 +64,9 @@ Public xlm As New Cls_XLM
 Public g_allPN As Object
 Public g_Picpath
 Public g_Btn
-
-' 修改
-Public Type p2col_map
-    PN As Long
-    Nom As Long
-    Def As Long
-    Inst As Long
-    Mat As Long
-    Dens As Long
-    Thk As Long
-    UID As Long
-End Type
-
-Public MapBOM As p2col_map
-Public MapGX As p2col_map
-Public MapRV As p2col_map
-
-
-
-
-
-
-
-
-
-
-
 '*****计时相关函数*****
 ' 启动秒表
 Private Const mdlname As String = "KCL"
-
-
 Sub SW_Start()
     mSW = timeGetTime
 End Sub

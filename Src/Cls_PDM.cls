@@ -17,7 +17,7 @@ Public Event ProductChanged()
 ' 私有变量
 Private mProduct As Object          ' 存储当前产品
 Private mSelection As Object        ' 存储当前选择集
-Private m_RvPnMap As Object         ' RW_Revise 去重映射：PN -> 同 PN 第一层子实例集合 (Collection)
+Private m_RvPnMap As Object
 ' 变量及辅助数组 (Updated for Array Storage)
 Private tempboms() As Bomline       ' Dynamic array for Bomlines
 Private tempboms_count As Long        ' Current count of items
@@ -42,9 +42,7 @@ Private Sub Class_Initialize()
     End If
     On Error GoTo 0
 End Sub
-
 '以下是读取类函数===============================
-
 Public Property Get CurrentProduct() As Object
     Set CurrentProduct = mProduct
 End Property
@@ -71,7 +69,6 @@ Private Function GetPropertyValue(ByVal Collection As Object, ByVal ItemIdentifi
 End Function
 '---------------------------------------------------------------------------------------
 ' BOM 生成核心逻辑
-'---------------------------------------------------------------------------------------
 ' Helper to add item to array with auto-resize
 Private Sub pushBOM(item As Bomline)
     tempboms_count = tempboms_count + 1
@@ -105,55 +102,7 @@ Public Function getBomLine(ByVal oprd As Object) As Bomline
     End With
     getBomLine = item
 End Function
-'' 3. 全树 BOM 双向同步回写（支持任意层级、Component 与实例名同步）
-'' 参数 dictSyncMap: Key = AnchorKey (FullName|OldPN), Value = Array(NewPN, NewNom, NewDef, NewMat, NewDens, NewThk, ExcelRow)
-'Public Function SyncBomToCatia(ByVal rootPrd As Object, ByVal dictSyncMap As Object, _
-'                               ByVal xlWs As Object, ByVal anchorCol As Long, _
-'                               Optional ByVal syncInstName As Boolean = True) As String
-'    On Error Resume Next
-'    rootPrd.ApplyWorkMode DESIGN_MODE
-'    On Error GoTo 0
-'    Dim dictDone As Object: Set dictDone = KCL.InitDic(vbBinaryCompare)
-'    Dim okCnt As Long: okCnt = 0
-'    Dim errMsg As String: errMsg = ""
-'    ' 【修复点1】先同步顶层根节点本身（对应 BOM 表第一行 Level=1）
-'    Dim rootDocPath As String, rootKey As String
-'    On Error Resume Next
-'    rootDocPath = rootPrd.ReferenceProduct.Parent.fullname
-'    If Err.Number <> 0 Or rootDocPath = "" Then rootDocPath = "UnsavedDoc"
-'    On Error GoTo 0
-'    rootKey = rootDocPath & "|" & rootPrd.ReferenceProduct.partNumber
-'    If dictSyncMap.Exists(rootKey) Then
-'        Dim rData As Variant: rData = dictSyncMap(rootKey)
-'        Dim rNewPN As String: rNewPN = Trim$(CStr(rData(1)))
-'        dictDone.Add rootKey, True
-'        If modatt(rootPrd, rData) Then
-'            okCnt = okCnt + 1
-'            If rNewPN <> "" And Not xlWs Is Nothing Then
-'                xlWs.Cells(CLng(rData(7)), anchorCol).Value = rootDocPath & "|" & rNewPN
-'            End If
-'        End If
-'    End If
-'    ' 【修复点2】再递归同步所有子节点
-'    TraverseAndApply rootPrd, dictSyncMap, dictDone, xlWs, anchorCol, syncInstName, okCnt, errMsg
-'    Call Assmass(rootPrd)
-'    On Error Resume Next
-'    rootPrd.Update
-'    On Error GoTo 0
-'    ' 如果更新数为 0，给出第一条锚点对比信息方便直接排查原因
-'    If okCnt = 0 Then
-'        Dim sampleExcelKey As String: sampleExcelKey = ""
-'        If dictSyncMap.count > 0 Then sampleExcelKey = dictSyncMap.keys()(0)
-'        SyncBomToCatia = "匹配到 0 个节点！请核对锚点是否一致：" & vbCrLf & _
-'                         "CATIA根节点锚点：[" & rootKey & "]" & vbCrLf & _
-'                         "Excel首行锚点：[" & sampleExcelKey & "]"
-'    Else
-'        SyncBomToCatia = "成功同步 " & okCnt & " 个零部件！" & IIf(errMsg <> "", vbCrLf & "以下条目存在冲突或只读：" & vbCrLf & errMsg, "")
-'    End If
-'End Function
 
-' 3. 全树 BOM 双向同步回写（支持任意层级、Component 与实例名同步）
-' 参数 dictSyncMap: Key = AnchorKey (FullName|OldPN), Value = Array(NewPN, NewNom, NewDef, NewMat, NewDens, NewThk, ExcelRow)
 Public Function SyncBomToCatia(ByVal rootPrd As Object, ByVal dictSyncMap As Object, _
                                ByVal xlWs As Object, ByVal anchorCol As Long, _
                                Optional ByVal syncInstName As Boolean = True) As String
@@ -163,31 +112,33 @@ Public Function SyncBomToCatia(ByVal rootPrd As Object, ByVal dictSyncMap As Obj
     Dim dictDone As Object: Set dictDone = KCL.InitDic(vbBinaryCompare)
     Dim okCnt As Long: okCnt = 0
     Dim errMsg As String: errMsg = ""
-    ' 【修复点1】先同步顶层根节点本身（对应 BOM 表第一行 Level=1）
+    
+    ' 1. 同步顶层根节点本身
     Dim rootDocPath As String, rootKey As String
     On Error Resume Next
     rootDocPath = rootPrd.ReferenceProduct.Parent.fullname
     If Err.Number <> 0 Or rootDocPath = "" Then rootDocPath = "UnsavedDoc"
     On Error GoTo 0
     rootKey = rootDocPath & "|" & rootPrd.ReferenceProduct.partNumber
-     If dictSyncMap.Exists(rootKey) Then
-            Dim rInfo As Cls_PropInfo: Set rInfo = dictSyncMap(rootKey)
-            Dim rNewPN As String: rNewPN = Trim$(rInfo.PN)
-            dictDone.Add rootKey, True
-            If modatt(rootPrd, rInfo) Then
-                okCnt = okCnt + 1
-                If rNewPN <> "" And Not xlWs Is Nothing Then
-                    xlWs.Cells(rInfo.ExcelRow, anchorCol).Value = rootDocPath & "|" & rNewPN
-                End If
+    
+    If dictSyncMap.Exists(rootKey) Then
+        Dim rInfo As Cls_PropInfo: Set rInfo = dictSyncMap(rootKey)
+        Dim rNewPN As String: rNewPN = Trim$(rInfo.PN)
+        dictDone.Add rootKey, True
+        If modatt(rootPrd, rInfo) Then
+            okCnt = okCnt + 1
+            If rNewPN <> "" And Not xlWs Is Nothing Then
+                xlWs.Cells(rInfo.ExcelRow, anchorCol).Value = rootDocPath & "|" & rNewPN
             End If
         End If
-    ' 【修复点2】再递归同步所有子节点
+    End If
+    
+    ' 2. 递归同步所有子节点
     TraverseAndApply rootPrd, dictSyncMap, dictDone, xlWs, anchorCol, syncInstName, okCnt, errMsg
     Call Assmass(rootPrd)
-    On Error Resume Next
-    rootPrd.Update
-    On Error GoTo 0
-    If okCnt = 0 Then     ' 如果更新数为 0，给出第一条锚点对比信息方便直接排查原因
+    On Error Resume Next: rootPrd.Update: On Error GoTo 0
+    
+    If okCnt = 0 Then
         Dim sampleExcelKey As String: sampleExcelKey = ""
         If dictSyncMap.count > 0 Then sampleExcelKey = dictSyncMap.keys()(0)
         SyncBomToCatia = "匹配到 0 个节点！请核对锚点是否一致：" & vbCrLf & _
@@ -197,7 +148,6 @@ Public Function SyncBomToCatia(ByVal rootPrd As Object, ByVal dictSyncMap As Obj
         SyncBomToCatia = "成功同步 " & okCnt & " 个零部件！" & IIf(errMsg <> "", vbCrLf & "以下条目存在冲突或只读：" & vbCrLf & errMsg, "")
     End If
 End Function
-
 
 Private Sub TraverseAndApply(ByVal oprd As Object, ByVal dictSyncMap As Object, ByRef dictDone As Object, _
                              ByVal xlWs As Object, ByVal anchorCol As Long, ByVal syncInstName As Boolean, _
@@ -215,41 +165,41 @@ Private Sub TraverseAndApply(ByVal oprd As Object, ByVal dictSyncMap As Object, 
         If Err.Number <> 0 Or docPath = "" Then docPath = "UnsavedDoc"
         On Error GoTo 0
         curKey = docPath & "|" & refPrd.partNumber
-        
-        
         If dictSyncMap.Exists(curKey) Then
             Dim rowInfo As Cls_PropInfo: Set rowInfo = dictSyncMap(curKey)
             Dim newPN As String: newPN = Trim$(rowInfo.PN)
-            ' A. Reference 属性仅更新一次（防止多实例重复修改）
+            ' A. 仅对该零件第一次出现时写入属性及自定义实例名
             If Not dictDone.Exists(curKey) Then
                 dictDone.Add curKey, True
+                ' 若该零件在同级重复出现（数量 > 1），禁止直接套用自定义实例名，防止同级重名
+                If QtyinLV(child) > 1 Then rowInfo.Inst = ""
                 If modatt(child, rowInfo) Then
                     okCnt = okCnt + 1
-                    ' 同步刷新 Excel 中的 AnchorKey，支持连续多次修改回写
                     If newPN <> "" And Not xlWs Is Nothing Then
                         xlWs.Cells(rowInfo.ExcelRow, anchorCol).Value = docPath & "|" & newPN
                     End If
-                Else
-                    errMsg = errMsg & "- [" & newPN & "] 修改失败（同级可能重名或文件只读）" & vbCrLf
                 End If
-         End If
-  
-            
-            ' B. 同步更新结构树实例名 (如 Comp1.1 -> NewPN.1)
-            If syncInstName And newPN <> "" Then
-                Dim idx As Long
-                If dictInstIdx.Exists(newPN) Then
-                    idx = dictInstIdx(newPN) + 1
-                    dictInstIdx(newPN) = idx
-                Else
-                    idx = 1
-                    dictInstIdx.Add newPN, idx
-                End If
-                On Error Resume Next
-                child.Name = newPN & "." & idx
-                On Error GoTo 0
             End If
-        End If
+            ' B. 若勾选同步实例名，优先使用新的 Nomenclature（若未填则回退取当前零件的 Nomenclature）按 Nom.1 / Nom.2 编号
+            If syncInstName Then
+                Dim targetNom As String
+                targetNom = Trim$(rowInfo.Nom)
+                If targetNom = "" Then targetNom = Trim$(refPrd.Nomenclature)
+                If targetNom <> "" Then
+                    Dim idx As Long
+                    If dictInstIdx.Exists(targetNom) Then
+                        idx = dictInstIdx(targetNom) + 1
+                        dictInstIdx(targetNom) = idx
+                    Else
+                        idx = 1
+                        dictInstIdx.Add targetNom, idx
+                    End If
+                    On Error Resume Next
+                    child.Name = targetNom & "." & idx
+                    On Error GoTo 0
+                End If
+            End If
+        End If ' <--- 补齐：闭合外层的 If dictSyncMap.Exists(curKey) Then
         If child.Products.count > 0 Then
             TraverseAndApply child, dictSyncMap, dictDone, xlWs, anchorCol, syncInstName, okCnt, errMsg
         End If
@@ -328,7 +278,6 @@ Private Sub TraverseProductTree(ByVal oprd As Object, ByVal level As Long, ByVal
         Next
     End If
 End Sub
-
 ' 获取用于 RW_Revise 的强类型数据 (替代 attLv2Prd)
 ' 第一层子产品按 ReferenceProduct.partNumber 去重，并缓存 PN -> 实例集合 供写入联动
 Public Function GetReviseItems(ByVal oprd As Object) As Bomline()
@@ -363,19 +312,6 @@ Private Sub TraverseTwoLevelsDedup(ByVal oprd As Object)
         coll.Add child
        If coll.count = 1 Then pushBOM getBomLine(child)
     Next
-End Sub
-
-' 按原始 PN 查找第一层全部同 PN 子实例，并逐个写入属性（联动同步）
-Public Sub modattByPN(ByVal originalPN As String, ByVal uInfo As Cls_PropInfo)
-    If m_RvPnMap Is Nothing Then Exit Sub
-    If Not m_RvPnMap.Exists(originalPN) Then Exit Sub
-    Dim coll As Object: Set coll = m_RvPnMap(originalPN)
-    ' 若为重复零件（数量 > 1），清空实例名，防止同级重名冲突
-    If coll.count > 1 Then uInfo.Inst = ""
-    Dim k As Long
-    For k = 1 To coll.count
-        Call modatt(coll(k), uInfo)
-    Next k
 End Sub
 
 ' 统一属性回写入口（接收 Cls_PropInfo，彻底告别数组下标判断）
@@ -418,10 +354,6 @@ Public Function modatt(ByVal oprd As Object, ByVal uInfo As Cls_PropInfo) As Boo
     
     modatt = anyChanged
 End Function
-
-
-
-
 Public Sub initPrd(ByVal oprd As Object)
     Dim refPrd As Object: Set refPrd = oprd.ReferenceProduct
     EnsureParamExists refPrd.UserRefProperties, "Mass", "Mass"

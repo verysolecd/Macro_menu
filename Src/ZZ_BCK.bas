@@ -166,7 +166,7 @@ Function shotme()
        Set rprd = CATIA.ActiveDocument.Product
             If Err.Number <> 0 Then
                MsgBox "请打开CATIA并打开你的产品，再运行本程序": Err.Clear
-               Exit Sub
+               Exit Function
             End If
     On Error GoTo 0
     Set xlApp = GetObject(, "Excel.Application") '获取excel程序

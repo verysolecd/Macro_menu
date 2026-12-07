@@ -119,6 +119,10 @@ Public Function InitFromCode(ByVal decCode As String, ByVal mdlname As String, B
     ' Quick check for Group tag to avoid heavy regex
     If InStr(1, decCode, TAG_GROUP, vbTextCompare) = 0 Then Exit Function
     Dim Reg As Object: Set Reg = CreateObject("VBScript.RegExp")
+    
+    
+    
+    
     With Reg
         .Pattern = TAG_S & "(.*?)" & TAG_D & "(.*?)" & TAG_E
         .Global = True

@@ -9,7 +9,7 @@ Attribute VB_Name = "RW_Cbom"
 ' %UI Label lbL_jpzcs  键盘造车手出品 #FFFF00
 ' %UI CheckBox chk_capture   是否同时截图到catia
 ' %UI CheckBox chk_GXfmt   是否GX格式
-' %UI CheckBox chk_syncInst   回写时同步重命名结构树实例名
+' %UI CheckBox chk_syncInst   回写时排序实例名
 ' %UI Button btn_GenBOM  生成BOM到Excel
 ' %UI Button btn_SyncBOM  回写修改到CATIA
 Option Explicit
@@ -73,16 +73,16 @@ Sub btn_GenBOM_click()
     Call Cal_Mass
     Dim startRow As Long, colPN As Long, colPic As Long
     Dim bomlns() As Bomline: bomlns = Pdm.ProduceBOM(iprd)
-    If Not isGXFmt Then
-        startRow = 2: colPN = MapBOM.PN: colPic = 6
-        xlm.inject_Bom ConvertBOM_Standard(bomlns), startRow
+        If Not isGXFmt Then
+        startRow = 2: colPN = MapBOM.PN: colPic = 7
+        xlm.push2XL_bom ConvertBOM_Standard(bomlns), startRow
     Else
-        startRow = 5: colPN = MapGX.PN: colPic = 9
-        xlm.inject_GXbom ConvertBOM_GX(bomlns), startRow
+        startRow = 5: colPN = MapGX.PN: colPic = 14
+        xlm.push2XL_gxbom ConvertBOM_GX(bomlns), startRow
     End If
     If isCapture Then
         Call CapPrd(iprd)
-        Call xlm.inject_pic(startRow, colPN, colPic, g_Picpath)
+        Call xlm.push2XL_pic(startRow, colPN, colPic, g_Picpath)
     End If
 Cleanup:
     On Error Resume Next
@@ -147,10 +147,11 @@ End Sub
     For r = startRow To lastRow
         uKey = Trim$(CStr(xlWs.Cells(r, uidCol).Value))
         If uKey <> "" And Not dictSync.Exists(uKey) Then
-            Dim uInfo As New Cls_PropInfo
+            Dim uInfo As Cls_PropInfo: Set uInfo = New Cls_PropInfo
             uInfo.PN = Trim$(CStr(xlWs.Cells(r, curMap.PN).Value))
             uInfo.Nom = Trim$(CStr(xlWs.Cells(r, curMap.Nom).Value))
             uInfo.Def = Trim$(CStr(xlWs.Cells(r, curMap.Def).Value))
+            If curMap.Inst > 0 Then uInfo.Inst = Trim$(CStr(xlWs.Cells(r, curMap.Inst).Value))
             uInfo.Mat = Trim$(CStr(xlWs.Cells(r, curMap.Mat).Value))
             If curMap.Dens > 0 Then uInfo.Dens = Trim$(CStr(xlWs.Cells(r, curMap.Dens).Value))
             If curMap.Thk > 0 Then uInfo.Thk = Trim$(CStr(xlWs.Cells(r, curMap.Thk).Value))
@@ -169,27 +170,29 @@ End Sub
 ' ==============================================================================
 Private Function ConvertBOM_Standard(data() As Bomline) As Variant
     Dim rowCount As Long: rowCount = UBound(data)
-    Dim colCount As Long: colCount = 17
+    Dim colCount As Long: colCount = 18
     Dim arr2D As Variant: ReDim arr2D(1 To rowCount, 1 To colCount)
     Dim i As Long
     For i = 1 To rowCount
         With data(i)
             arr2D(i, 1) = i                     ' No. 编号
             arr2D(i, 2) = .level                ' Layout 层级
+            arr2D(i, 8) = .Quantity
+            arr2D(i, 9) = .mass
+            arr2D(i, 14) = .material
             arr2D(i, MapBOM.PN) = .partNumber
             arr2D(i, MapBOM.Nom) = .Nomenclature
             arr2D(i, MapBOM.Def) = .Definition
-            arr2D(i, 7) = .Quantity
-            arr2D(i, 8) = .mass
+            arr2D(i, MapBOM.Inst) = .InstanceName
             arr2D(i, MapBOM.Mat) = .material
             arr2D(i, MapBOM.Thk) = .thickness
             arr2D(i, MapBOM.UID) = .UID
-            arr2D(i, 13) = .material
             arr2D(i, MapBOM.Dens) = .Density
         End With
     Next i
     ConvertBOM_Standard = arr2D
 End Function
+
 Private Function ConvertBOM_GX(data() As Bomline) As Variant
     Dim rowCount As Long: rowCount = UBound(data)
     Dim colCount As Long: colCount = 20
@@ -205,6 +208,7 @@ Private Function ConvertBOM_GX(data() As Bomline) As Variant
             arr2D(i, MapGX.PN) = .partNumber
             arr2D(i, MapGX.Nom) = .Nomenclature
             arr2D(i, MapGX.Def) = .Definition
+            arr2D(i, MapGX.Inst) = .InstanceName
             arr2D(i, MapGX.Mat) = .material
             arr2D(i, 15) = .Quantity
             arr2D(i, 16) = "PCS"
