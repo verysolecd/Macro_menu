@@ -131,8 +131,8 @@ Exit Sub
             Exit Sub
          End If
     On Error GoTo 0
-    Set xlAPP = GetObject(, "Excel.Application") '获取excel程序
-    Set xlsht = xlAPP.ActiveSheet: xlsht.Columns(2).NumberFormatLocal = "0.000"
+    Set xlApp = GetObject(, "Excel.Application") '获取excel程序
+    Set xlsht = xlApp.ActiveSheet: xlsht.Columns(2).NumberFormatLocal = "0.000"
 Dim oWindow, oViewer
 Dim file_type As String
 Set oWindow = CATIA.ActiveWindow
@@ -169,8 +169,8 @@ Function shotme()
                Exit Sub
             End If
     On Error GoTo 0
-    Set xlAPP = GetObject(, "Excel.Application") '获取excel程序
-    Set xlsht = xlAPP.ActiveSheet: xlsht.Columns(2).NumberFormatLocal = "0.000"
+    Set xlApp = GetObject(, "Excel.Application") '获取excel程序
+    Set xlsht = xlApp.ActiveSheet: xlsht.Columns(2).NumberFormatLocal = "0.000"
     Dim oWindow, oViewer
     Dim file_type As String
     Set oWindow = CATIA.ActiveWindow

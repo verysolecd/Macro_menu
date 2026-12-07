@@ -161,12 +161,12 @@ Public Sub AddUIElement(ByVal CtrlType As String, _
                         ByVal ctrlName As String, _
                         ByVal Caption As String, _
                         Optional ByVal HexColor As String = "")
-    Dim def As Object: Set def = P_InitDic()
-    def.Add "Type", ResolveCtrlType(CtrlType)
-    def.Add "Name", ctrlName
-    def.Add "Caption", Caption
-    def.Add "Color", HexColor
-    mCtrlDefs.Add def
+    Dim Def As Object: Set Def = P_InitDic()
+    Def.Add "Type", ResolveCtrlType(CtrlType)
+    Def.Add "Name", ctrlName
+    Def.Add "Caption", Caption
+    Def.Add "Color", HexColor
+    mCtrlDefs.Add Def
 End Sub
 ' ═══════════════════════════════════════════════════════════════
 '  Section C: 显示 —— Show / ShowToolbar / Alert
@@ -285,11 +285,11 @@ Private Function parseCtrldef(ByVal rawCode As String) As Object
     Dim lines As Variant
     lines = Split(rawCode, vbLf)
     Dim i As Long
-    Dim def As Object
+    Dim Def As Object
     For i = LBound(lines) To UBound(lines)
-        Set def = ParseSingleUILine(CStr(lines(i)))
-        If Not def Is Nothing Then
-            parseCtrldef.Add def
+        Set Def = ParseSingleUILine(CStr(lines(i)))
+        If Not Def Is Nothing Then
+            parseCtrldef.Add Def
         End If
     Next
 End Function
@@ -458,12 +458,12 @@ Private Sub BuildDefaultMaps(ByVal modName As String, _
                              ByRef Map_btn2clickHandler As Object)
     Set Map_btn2moddule = P_InitDic()
     Set Map_btn2clickHandler = P_InitDic()
-    Dim def As Object, btnName As String
+    Dim Def As Object, btnName As String
     Dim i As Long
     For i = 0 To mCtrlDefs.count - 1
-        Set def = mCtrlDefs(i)
-        If def("Type") = "Forms.CommandButton.1" Then
-            btnName = def("Name")
+        Set Def = mCtrlDefs(i)
+        If Def("Type") = "Forms.CommandButton.1" Then
+            btnName = Def("Name")
             Map_btn2moddule(btnName) = modName  '{btnName → modName}       (所有按钮属于同一模块)
             Map_btn2clickHandler(btnName) = btnName & "_click"
         End If

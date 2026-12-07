@@ -7,28 +7,27 @@ Attribute VB_Name = "OTH_NewBH"
 '{BackColor:}
 '======零件号信息
 ' %info P,_0000, _Housing_Asm,箱体组件,Housing_Asm
+      ' %info T,_0001,locator,定位零件,locator
       ' %info P,_Pack,Pack_system,整包方案,Pack_system
       ' %info P,_Packaging, packaging,包络定义,packaging
-      ' %info P,_2000, Upper_Housing_Asm,上箱体总成,Upper_Housing_Asm
-            '%info t,_001, Upper_Housing, 上箱体, Upper_Housing
-      ' %info P,_1000,Lower_Housing_Asm,下箱体总成,Lower_Housing_Asm
+      ' %info P,_9000, Upper_Housing_Asm,上箱体总成,Upper_Housing_Asm
+            '%info t,_9101, Upper_Housing, 上箱体, Upper_Housing
+      ' %info P,_8000,Lower_Housing_Asm,下箱体总成,Lower_Housing_Asm
            ' %info t,_ref, Ref,参考,Ref
-           ' %info P,_G100,Frames,框架组件,Frames
-                ' %info T,_101,FRONT FRAME,前边框,FRONT FRAME
-                ' %info T,_102,REAR FRAME,后边框,REAR FRAME
-                ' %info T,_103,RH FRAME,右边框,RH FRAME
-                ' %info T,_104,LH FRAME,左边框,LH FRAME
-                ' %info T,_111,Xmember 1,横梁1,Xmember 1
-                ' %info T,_112,Xmember 2,横梁2,Xmember 2
-                ' %info T,_113,Xmember 3,横梁3,Xmember 3
-           ' %info C,_G200,Brkts,支架类组件,Brkts
-           ' %info P,_G300,Cooling_system,液冷组件,Cooling_system
-           ' %info P,_G400,Bottom_components,底部组件,Bottom_components
-           ' %info t,_501,Welding_Seams, 焊缝,Welding_Seams
-           ' %info t,_502,SPot_Welding,点焊,Spot_Welding
-           ' %info t,_503,Adhesive,胶水,adhesive
-           ' %info C,_G600,Grou_fasteners,紧固件组合,Group_Fastener
-           ' %info C,_G700,others,其他组件,others
+           ' %info P,_G8100,Frames,框架组件,Frames
+                ' %info T,_8101,FRONT FRAME,前边框,FRONT FRAME
+                ' %info T,_8102,REAR FRAME,后边框,REAR FRAME
+                ' %info T,_8103,RH FRAME,右边框,RH FRAME
+                ' %info T,_8104,LH FRAME,左边框,LH FRAME
+                ' %info T,_8111,Xmember 1,横梁1,Xmember 1
+                ' %info T,_8112,Xmember 2,横梁2,Xmember 2
+                ' %info T,_8113,Xmember 3,横梁3,Xmember 3
+           ' %info C,_G8200,Group_others,其他组件,Group_others
+           ' %info P,_G8400,Bottom_components,底部组件,Bottom_components
+           ' %info t,_8501,Welding_Seams, 焊缝,Welding_Seams
+           ' %info t,_8502,SPot_Welding,点焊,Spot_Welding
+           ' %info t,_8503,Adhesive,胶水,adhesive
+           ' %info C,_G8600,Group_fasteners,紧固件组合,Group_Fasteners
       ' %info c,_Abandon,Abandoned,废案,Abandoned
       ' %info c,_Patterns,Fasteners,紧固件阵列,Fasteners_Pattern
 Private prj
@@ -51,25 +50,25 @@ Sub NewBH()
     If PStack.Exists(1) Then Call recurInitPrd(PStack(1))
 End Sub
 
-Function AddNode(PStack, D)
-    Dim L%: L = IIf(D.Exists("Level"), CInt(D("Level")), 1)
+Function AddNode(PStack, d)
+    Dim L%: L = IIf(d.Exists("Level"), CInt(d("Level")), 1)
     Dim oprd, par, TP$: TP = "Product"
     If L < 1 Then L = 1
     If L = 1 Then
         Set oprd = CATIA.Documents.Add("Product").Product:  Set PStack(1) = oprd
     Else
         Set par = PStack(IIf(PStack.Exists(L - 1), L - 1, 1))
-        If D.Exists("Type") Then
-            If VBA.UCase(VBA.Trim(D("Type"))) = "T" Then TP = "Part"
-            If VBA.UCase(VBA.Trim(D("Type"))) = "C" Then TP = "Component"
+        If d.Exists("Type") Then
+            If VBA.UCase(VBA.Trim(d("Type"))) = "T" Then TP = "Part"
+            If VBA.UCase(VBA.Trim(d("Type"))) = "C" Then TP = "Component"
         End If
         If TP = "Component" Then Set oprd = par.Products.AddNewProduct("") Else Set oprd = par.Products.AddNewComponent(TP, "")
        Set PStack(L) = oprd
     End If
     On Error Resume Next
-    oprd.Name = D("Name")
+    oprd.Name = d("Name")
     With oprd.ReferenceProduct
-        .partNumber = prj & D("PartNumber"): .Nomenclature = D("Nomenclature"): .Definition = D("Definition")
+        .partNumber = prj & d("PartNumber"): .Nomenclature = d("Nomenclature"): .Definition = d("Definition")
     End With
     oprd.Update
     Set AddNode = oprd
@@ -84,10 +83,10 @@ Private Function ParsePn(c$) As Object
         For Each m In RE.Execute(c)
             curI = Len(m.SubMatches(0))
             curL = GetLev(curI, curL, h)
-            Dim D: Set D = KCL.InitDic(1)
-            D.Add "Level", curL: D.Add "Type", VBA.Trim(m.SubMatches(1)): D.Add "PartNumber", VBA.Trim(m.SubMatches(2))
-            D.Add "Nomenclature", VBA.Trim(m.SubMatches(3)): D.Add "Definition", VBA.Trim(m.SubMatches(4)): D.Add "Name", VBA.Trim(m.SubMatches(5))
-            lst.Add D("PartNumber"), D
+            Dim d: Set d = KCL.InitDic(1)
+            d.Add "Level", curL: d.Add "Type", VBA.Trim(m.SubMatches(1)): d.Add "PartNumber", VBA.Trim(m.SubMatches(2))
+            d.Add "Nomenclature", VBA.Trim(m.SubMatches(3)): d.Add "Definition", VBA.Trim(m.SubMatches(4)): d.Add "Name", VBA.Trim(m.SubMatches(5))
+            lst.Add d("PartNumber"), d
         Next
     End If
     Set ParsePn = lst

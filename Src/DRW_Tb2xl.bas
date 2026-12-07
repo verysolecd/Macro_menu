@@ -47,10 +47,10 @@ Sub Tb2xl()
     End If
 End Sub
 Sub ArrayToxl(arr2D() As Variant)
-    Dim xlAPP As Object
-    Set xlAPP = CreateObject("Excel.Application")
+    Dim xlApp As Object
+    Set xlApp = CreateObject("Excel.Application")
     Dim wbook As Object
-    Set wbook = xlAPP.Workbooks.Add
+    Set wbook = xlApp.Workbooks.Add
     Dim rng As Object
     Set rng = wbook.sheets(1).Range("B2")
     With rng.Resize(UBound(arr2D, 1) + 1, UBound(arr2D, 2) + 1)
@@ -59,7 +59,7 @@ Sub ArrayToxl(arr2D() As Variant)
         .Borders.Weight = xlThin
         .Borders.ColorIndex = 0
     End With
-    xlAPP.Visible = True
+    xlApp.Visible = True
 End Sub
 
 

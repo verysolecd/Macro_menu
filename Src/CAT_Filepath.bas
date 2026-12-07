@@ -10,7 +10,7 @@ Private Const mdlname As String = "CAT_Filepath"
 Sub findme()
    If Not CanExecute("ProductDocument,DrawingDocument,PartDocument") Then Exit Sub
    Dim oDoc: Set oDoc = CATIA.ActiveDocument
-   Dim opath: opath = IIf(oDoc.path = "", "", oDoc.FullName)
+   Dim opath: opath = IIf(oDoc.path = "", "", oDoc.fullname)
    KCL.SmartOPenPath opath
 End Sub
 

@@ -18,6 +18,6 @@ Private Sub pWb_BeforeClose(Cancel As Boolean)
     Set gws = Nothing
     Set gwb = Nothing
      DoEvents
-   Set xlAPP = Nothing
+   Set xlApp = Nothing
     Exit Sub
 End Sub

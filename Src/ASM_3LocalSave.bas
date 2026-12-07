@@ -35,11 +35,11 @@ End Sub
 ' 递归遍历装配体，使用数组 (level, product) 作为字典值
 Sub recurTreeLV(ByVal lvl As Integer, ByRef aProd As Product, ByRef dict As Object, ByRef maxLvl As Integer)
     If lvl > maxLvl Then maxLvl = lvl
-    Dim pn As String: pn = Trim(aProd.partNumber)
-    If pn = "" Then pn = "Unnamed_" & Replace(CreateObject("Scriptlet.TypeLib").GUID, "-", "")
+    Dim PN As String: PN = Trim(aProd.partNumber)
+    If PN = "" Then PN = "Unnamed_" & Replace(CreateObject("Scriptlet.TypeLib").GUID, "-", "")
     
-    If Not dict.Exists(pn) Then
-        dict.Add pn, Array(lvl, aProd) ' 第0项层级，第1项产品对象
+    If Not dict.Exists(PN) Then
+        dict.Add PN, Array(lvl, aProd) ' 第0项层级，第1项产品对象
     End If
     Dim i As Integer
     For i = 1 To aProd.Products.count
@@ -61,7 +61,7 @@ Sub SaveByLV(ByRef dict As Object, ByVal maxLvl As Integer, ByVal folder As Stri
                             Select Case info(0)
                                 Case 1: suffix = ".CATProduct"
                                 Case Else
-                                    Dim str1: str1 = info(1).ReferenceProduct.Parent.FullName
+                                    Dim str1: str1 = info(1).ReferenceProduct.Parent.fullname
                                     Dim ary: ary = Split(str1, ".")
                                          For i = LBound(ary) To UBound(ary)
                                               If info(1).ReferenceProduct.partNumber = ary(i) Then suffix = ".CATProduct"
@@ -73,7 +73,7 @@ Sub SaveByLV(ByRef dict As Object, ByVal maxLvl As Integer, ByVal folder As Stri
                 If suffix <> "" Then
                     fullPath = folder & "\" & fileName & suffix
                     Set target = prod.ReferenceProduct.Parent
-                    If target.FullName <> fullPath Then target.SaveAs fullPath
+                    If target.fullname <> fullPath Then target.SaveAs fullPath
                 End If
                 dict.Remove key
             End If

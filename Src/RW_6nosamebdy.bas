@@ -13,13 +13,13 @@ Public Sub nosamebdy()
  If KCL.checkDocType("PartDocument") Then
     Set oprt = CATIA.ActiveDocument.part
     Call nosamebdy_bdylst(oprt)
-    Set pdm = Nothing
+    Set Pdm = Nothing
     Exit Sub
  End If
-  If pdm Is Nothing Then Set pdm = New Cls_PDM
+  If Pdm Is Nothing Then Set Pdm = New Cls_PDM
   Set g_allPN = KCL.InitDic(vbTextCompare): g_allPN.RemoveAll  'g_allPN 是全局变量，不需要传递
-If pdm.CurrentProduct Is Nothing Then Set pdm.CurrentProduct = KCL.defPrd
- Set iprd = pdm.CurrentProduct
+If Pdm.CurrentProduct Is Nothing Then Set Pdm.CurrentProduct = KCL.defPrd
+ Set iprd = Pdm.CurrentProduct
  If Not iprd Is Nothing Then
      On Error Resume Next
             Call nosamebdy_prds(iprd)

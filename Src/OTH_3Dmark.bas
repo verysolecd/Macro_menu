@@ -35,21 +35,21 @@ Sub recurexcute(oprd)
 End Sub
 Sub c3Dmark(oprd)
 If oprd.Products.count < 1 Then
-    If pdm Is Nothing Then Set pdm = New Cls_PDM
+    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
 Dim info As Bomline
-   info = pdm.getBomLine(oprd)
+   info = Pdm.getBomLine(oprd)
         On Error GoTo 0
         Dim pos(11), sTextString, cMarker3Ds, oMarker3D
         oprd.Position.GetComponents pos
         
         ' Updated for Bomline Typed return
-        Dim def As String, mat As String, massStr As String
-        def = info.Definition
-        mat = info.Material
-        massStr = Format(info.Mass, "0.000") & " kg" ' Format mass nicely
+        Dim Def As String, Mat As String, massStr As String
+        Def = info.Definition
+        Mat = info.material
+        massStr = Format(info.mass, "0.000") & " kg" ' Format mass nicely
         
-        sTextString = def & vbNewLine & _
-                        mat & vbNewLine & _
+        sTextString = Def & vbNewLine & _
+                        Mat & vbNewLine & _
                         massStr
         Set cMarker3Ds = rprd.GetTechnologicalObject("Marker3Ds")
 

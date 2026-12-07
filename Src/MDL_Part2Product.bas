@@ -11,7 +11,7 @@ Private Const mdlname As String = "MDL_Part2Product"
 Sub isLhcoord()
     If Not CanExecute("PartDocument") Then Exit Sub
     Dim BaseDoc As PartDocument: Set BaseDoc = CATIA.ActiveDocument
-    Dim BasePath As Variant: BasePath = Array(BaseDoc.FullName)
+    Dim BasePath As Variant: BasePath = Array(BaseDoc.fullname)
     Dim pt As part: Set pt = BaseDoc.part
     Dim LeafItems As Collection: Set LeafItems = Get_LeafItemLst(pt.bodies)
     Dim msg As String

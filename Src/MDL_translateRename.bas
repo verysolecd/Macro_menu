@@ -124,25 +124,25 @@ Private Function EncodeURL(text)
     st.WriteText text
     st.Position = 0: st.Type = 1: st.Position = 3    ' 跳过 BOM
     Dim B() As Byte: B = st.Read: st.Close
-    Dim R As String, i As Long, v As Long   ' v 必须用 Long，Integer 在 b(i)>=128 时会溢出为负
+    Dim r As String, i As Long, v As Long   ' v 必须用 Long，Integer 在 b(i)>=128 时会溢出为负
     For i = 0 To UBound(B)
         v = CLng(B(i)) And &HFF             ' 确保取无符号 0~255
         If (v >= 65 And v <= 90) Or (v >= 97 And v <= 122) Or _
            (v >= 48 And v <= 57) Or v = 45 Or v = 95 Or v = 46 Then
-            R = R & Chr(v)
+            r = r & Chr(v)
         Else
-            R = R & "%" & Right("0" & Hex(v), 2)
+            r = r & "%" & Right("0" & Hex(v), 2)
         End If
     Next
-    EncodeURL = R: Exit Function
+    EncodeURL = r: Exit Function
 Fallback:
-    R = ""   ' 清空脏数据，防止主路径半途失败后残留内容
+    r = ""   ' 清空脏数据，防止主路径半途失败后残留内容
     Dim j As Long, c As String
     For j = 1 To Len(text)
         c = Mid(text, j, 1)
-        If c Like "[0-9A-Za-z_.-]" Then R = R & c Else R = R & "%" & Right("0" & Hex(Asc(c)), 2)
+        If c Like "[0-9A-Za-z_.-]" Then r = r & c Else r = r & "%" & Right("0" & Hex(Asc(c)), 2)
     Next
-    EncodeURL = R
+    EncodeURL = r
 End Function
 
 '------------------------------------------------------------------------------

@@ -1,7 +1,7 @@
-Attribute VB_Name = "MDL_addgeotree"
+Attribute VB_Name = "MDL_addsheetgeo"
 '{GP:4}
-'{Ep:newgeo_Tree}
-'{Caption:创建几何集}
+'{Ep:sheetgeo_Tree}
+'{Caption:钣金几何集}
 '{ControlTipText:创建基于模板的几何树}
 '{BackColor: }
 
@@ -9,8 +9,8 @@ Private m_Doc         As Document       ' 当前激活文档
 Private m_workPrtDoc   As PartDocument   ' 当前激活的零件文档
 Private m_prt         As part           ' 当前激活的Part对象
 Private m_sel         As Selection      ' 选择集对象
-Private Const mdlname As String = "MDL_addgeotree"
-Sub newgeo_Tree()
+Private Const mdlname As String = "MDL_addsheetgeo"
+Sub sheetgeo_Tree()
     If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_sel) Then Exit Sub
     Set colls = m_prt.HybridBodies
     On Error Resume Next

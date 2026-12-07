@@ -23,14 +23,14 @@ Sub Main()
     Dim flatData: flatData = GetSortedBOM(tmpPath) ' 获取处理好并排序的数据
     If IsEmpty(flatData) Then Exit Sub
     ' 4. 更新表格
-    Dim tbl, R, c
+    Dim tbl, r, c
     Err.Clear: Set tbl = oView.Tables.item("GenBOM")
     If Err.Number = 0 Then oView.Selection.Clear: oView.Selection.Add tbl: oView.Selection.Delete
     Set tbl = oView.Tables.Add(50, 50, UBound(flatData, 1), UBound(flatData, 2), 10, 20)
     tbl.Name = "GenBOM"
-    For R = 1 To UBound(flatData, 1)
+    For r = 1 To UBound(flatData, 1)
         For c = 1 To UBound(flatData, 2)
-            tbl.SetCellString R, c, CStr(flatData(R, c))
+            tbl.SetCellString r, c, CStr(flatData(r, c))
         Next
     Next
     CATIA.RefreshDisplay = True
@@ -61,29 +61,29 @@ Function GetSortedBOM(fPath)
     If vCount = 0 Then Exit Function
     
     ' 转为 2D 矩阵 (1-based fit for CATIA Table)
-    Dim R, c, colCount, mat
+    Dim r, c, colCount, Mat
     colCount = UBound(validRows(0)) + 1
-    ReDim mat(vCount, colCount)
+    ReDim Mat(vCount, colCount)
     
-    For R = 0 To vCount - 1
+    For r = 0 To vCount - 1
         For c = 0 To colCount - 1
-            mat(R + 1, c + 1) = validRows(R)(c)
+            Mat(r + 1, c + 1) = validRows(r)(c)
         Next
     Next
     
     ' 冒泡排序 (从第2行开始，跳过标题)
     Dim j, k, tmp
-    For R = 2 To vCount
-        For j = R + 1 To vCount
+    For r = 2 To vCount
+        For j = r + 1 To vCount
             ' 比较第1列 (Number)
-            If ShouldSwap(mat(R, 1), mat(j, 1)) Then
+            If ShouldSwap(Mat(r, 1), Mat(j, 1)) Then
                 For k = 1 To colCount ' 交换整行
-                    tmp = mat(R, k): mat(R, k) = mat(j, k): mat(j, k) = tmp
+                    tmp = Mat(r, k): Mat(r, k) = Mat(j, k): Mat(j, k) = tmp
                 Next
             End If
         Next
     Next
-    GetSortedBOM = mat
+    GetSortedBOM = Mat
 End Function
 
 ' --- 辅助：行分割 ---

@@ -10,7 +10,7 @@ Option Explicit
 Private Const mdlname As String = "OTH_designlog"
 Sub designlog()
     If Not KCL.CanExecute("ProductDocument") Then Exit Sub
-    If pdm Is Nothing Then Set pdm = New Cls_PDM
+    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
     Dim oprd:  Set oprd = rootPrd
     Dim str1: str1 = rootPrd.DescriptionRef
     Dim tm: tm = KCL.timestamp("i")

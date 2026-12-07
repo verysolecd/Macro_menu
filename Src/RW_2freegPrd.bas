@@ -7,6 +7,6 @@ Attribute VB_Name = "RW_2freegPrd"
 
 Private Const mdlname As String = "RW_2freegPrd"
 Sub freegprd()
-    Set pdm.CurrentProduct = Nothing
+    Set Pdm.CurrentProduct = Nothing
     MsgBox "已清空待操作产品"
 End Sub

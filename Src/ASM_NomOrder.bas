@@ -1,5 +1,4 @@
 Attribute VB_Name = "ASM_NomOrder"
-
 '{GP:3}
 '{Ep:InsNameorder}
 '{Caption:ÊµÀýÃûÅÅÐò}
@@ -20,7 +19,7 @@ Private Const mdlname As String = "ASM_NomOrder"
 
 Sub InsNameorder()
     If Not KCL.CanExecute("ProductDocument") Then Exit Sub
-    If pdm Is Nothing Then Set pdm = New Cls_PDM
+    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
     cnt = 0
     Set mWD = New Cls_DynaWD
     mWD.ShowToolbar mdlname
@@ -135,11 +134,11 @@ Private Function RenameChildrenInstByPN(ByVal children As Object, _
     Next i
     On Error GoTo 0
     Dim groups As Object: Set groups = KCL.InitDic
-    Dim pn As String
+    Dim PN As String
     For i = 1 To n
-        pn = sibs(i).ReferenceProduct.partNumber
-        If Not groups.Exists(pn) Then groups.Add pn, KCL.Initlst
-        groups(pn).Add i
+        PN = sibs(i).ReferenceProduct.partNumber
+        If Not groups.Exists(PN) Then groups.Add PN, KCL.Initlst
+        groups(PN).Add i
     Next i
     Dim used As Object: Set used = KCL.InitDic
     For i = 1 To n

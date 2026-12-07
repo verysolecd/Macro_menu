@@ -52,7 +52,7 @@ Sub Set_FormInfo(ByVal InfoLst As Object, _
                  ByVal PageMap As Object, _
                  ByVal formTitle As String, _
                  ByVal CloseType As Boolean)
-    Set prdObserver = pdm  ' 连接到全局产品观察器
+    Set prdObserver = Pdm  ' 连接到全局产品观察器
     FrmMargin = Array(2, 2, 2, 2) ' 上, 右, 下, 左 窗体边距调整值
     Set MPgs = Me.Controls.Add("Forms.MultiPage.1", "MPgs", True) ' 创建多页控件
     Dim Pgs As Pages: Set Pgs = MPgs.Pages: Pgs.Clear

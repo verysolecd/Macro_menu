@@ -11,14 +11,14 @@ Sub sendDir()
     Dim oDoc: Set oDoc = CATIA.ActiveDocument
     ipath_name = oDoc.path & "\" & oDoc.Name
     Dim opath: opath = KCL.ofParentPath(oDoc.path)
-    Dim pn
+    Dim PN
         If KCL.IsObj_T(oDoc, "DrawingDocument") Then
-            pn = KCL.strbflast(oDoc.Name, ".")
+            PN = KCL.strbflast(oDoc.Name, ".")
         Else
-            pn = oDoc.Product.partNumber
+            PN = oDoc.Product.partNumber
         End If
     Dim bckFolderName As String
-    fName = KCL.rmchn(pn)    '将零件号所有中文字符替换为" "
+    fName = KCL.rmchn(PN)    '将零件号所有中文字符替换为" "
     bckFolderName = KCL.strbflast(fName, "_") & "_" & KCL.timestamp("min")
     bckpath = opath & bckFolderName
     

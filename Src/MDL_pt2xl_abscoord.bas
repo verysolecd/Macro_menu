@@ -98,10 +98,10 @@ Sub pt2xl(OHB)
 End Sub
 
 Sub ArrayToxl(arr2D() As Variant)
-    Dim xlAPP
-    Set xlAPP = CreateObject("Excel.Application")
+    Dim xlApp
+    Set xlApp = CreateObject("Excel.Application")
     Dim wbook
-    Set wbook = xlAPP.Workbooks.Add
+    Set wbook = xlApp.Workbooks.Add
     Dim rng
     Set rng = wbook.sheets(1).Range("B2")
     With rng.Resize(UBound(arr2D, 1) + 1, UBound(arr2D, 2) + 1)
@@ -110,7 +110,7 @@ Sub ArrayToxl(arr2D() As Variant)
         .Borders.Weight = xlThin
         .Borders.ColorIndex = 0
     End With
-    xlAPP.Visible = True
+    xlApp.Visible = True
 End Sub
 Function TransAxi(acoor As Variant, axi1) As Variant
     Dim origin(2), xDir(2), yDir(2), zDir(2)

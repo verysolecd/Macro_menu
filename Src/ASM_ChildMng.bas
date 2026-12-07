@@ -19,7 +19,7 @@ Private mWD, msel, mdoc, mPrd
 Private Const mdlname As String = "ASM_ChildMng"
 Sub ChildMng()
    If Not KCL.CanExecute("ProductDocument") Then Exit Sub
-    If pdm Is Nothing Then Set pdm = New Cls_PDM
+    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
     initmVar
     '==Éú³ÉUItoolbar-===================
     Set mWD = New Cls_DynaWD

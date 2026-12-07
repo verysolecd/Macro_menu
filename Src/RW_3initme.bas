@@ -9,15 +9,15 @@ Attribute VB_Name = "RW_3initme"
 Private Const mdlname As String = "RW_3initme"
 Sub iniThis()
  If Not KCL.CanExecute("ProductDocument,PartDocument") Then Exit Sub
- If pdm Is Nothing Then Set pdm = New Cls_PDM
+ If Pdm Is Nothing Then Set Pdm = New Cls_PDM
  Set g_allPN = KCL.InitDic(vbTextCompare): g_allPN.RemoveAll  'g_allPN 是全局变量，不需要传递
     If KCL.checkDocType("PartDocument") Then
         Call initPrtdoc(CATIA.ActiveDocument)
-        Set pdm = Nothing
+        Set Pdm = Nothing
         Exit Sub
     End If
-If pdm.CurrentProduct Is Nothing Then Set pdm.CurrentProduct = KCL.defPrd
-    Dim iprd: Set iprd = pdm.CurrentProduct
+If Pdm.CurrentProduct Is Nothing Then Set Pdm.CurrentProduct = KCL.defPrd
+    Dim iprd: Set iprd = Pdm.CurrentProduct
      If Not iprd Is Nothing Then
         On Error Resume Next
                Call recurInitPrd(iprd)
@@ -33,15 +33,15 @@ If pdm.CurrentProduct Is Nothing Then Set pdm.CurrentProduct = KCL.defPrd
       End If
 End Sub
 Sub initPrtdoc(doc)
-    If pdm Is Nothing Then Set pdm = New Cls_PDM
+    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
     Dim iprd: Set iprd = doc.Product
-    Call pdm.initPrd(iprd)
+    Call Pdm.initPrd(iprd)
 End Sub
 Sub recurInitPrd(oprd)
-    If pdm Is Nothing Then Set pdm = New Cls_PDM
+    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
         If g_allPN.Exists(oprd.partNumber) = False Then
             g_allPN(oprd.partNumber) = 1
-            Call pdm.initPrd(oprd)
+            Call Pdm.initPrd(oprd)
         End If
     If oprd.Products.count > 0 Then
         For Each Product In oprd.Products

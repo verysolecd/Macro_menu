@@ -42,17 +42,17 @@ Sub ex2stp_zip()
         If mWD.Results("chk_tm") Then
             Dim ttp: ttp = KCL.timestamp("min")
             If mWD.Results("chk_tm") Then
-                pn = KCL.strbflast(oDoc.Product.partNumber, "_")
-                If KCL.ExistsKey(pn, "_") Then
-                    oDoc.Product.partNumber = pn & ttp
+                PN = KCL.strbflast(oDoc.Product.partNumber, "_")
+                If KCL.ExistsKey(PN, "_") Then
+                    oDoc.Product.partNumber = PN & ttp
                 Else
-                    oDoc.Product.partNumber = pn & "_" & ttp
+                    oDoc.Product.partNumber = PN & "_" & ttp
                 End If
             End If
         End If
-        pn = oDoc.Product.partNumber
+        PN = oDoc.Product.partNumber
         '==========STP文件名处理
-        stpname = KCL.StrBF(pn, "_") & "_" & ttp
+        stpname = KCL.StrBF(PN, "_") & "_" & ttp
         Dim opath(2)                             '0=路径，1=name，2=extname
         opath(0) = outputpath
         opath(1) = stpname

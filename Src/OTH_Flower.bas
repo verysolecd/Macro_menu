@@ -359,14 +359,14 @@ Sub Flower(Optional ByVal pp As Double)
     
     ' Create H,V constraint of Arc1 Center Point
     Set Axis2D = mySketch.GeometricElements.item("AbsoluteAxis")
-    Set Hdir = Axis2D.GetItem("HDirection")
+    Set hDir = Axis2D.GetItem("HDirection")
     Set Vdir = Axis2D.GetItem("VDirection")
     
     
     Dim RefCenter1 As Reference
     Set RefCenter1 = myPart.CreateReferenceFromObject(PtCtr)
     Dim RefH As Reference
-    Set RefH = myPart.CreateReferenceFromObject(Hdir)
+    Set RefH = myPart.CreateReferenceFromObject(hDir)
     Dim RefV As Reference
     Set RefV = myPart.CreateReferenceFromObject(Vdir)
     

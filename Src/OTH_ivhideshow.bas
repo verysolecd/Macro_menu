@@ -33,7 +33,7 @@ Private Const mdlname As String = "OTH_ivhideshow"
 Private mQuery As String
 Sub setHideshow()
     If Not KCL.CanExecute("ProductDocument,partdocument") Then Exit Sub
-    If pdm Is Nothing Then Set pdm = New Cls_PDM
+    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
     '==Éú³ÉUItoolbar-===================
     Set mWD = New Cls_DynaWD
     mWD.ShowToolbar mdlname

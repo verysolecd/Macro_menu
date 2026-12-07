@@ -25,9 +25,9 @@ Private Const mdlname As String = "OTH_PrePn"
 
 Sub Pnmgr()
     If Not KCL.CanExecute("ProductDocument,partdocument") Then Exit Sub
-    If pdm Is Nothing Then Set pdm = New Cls_PDM
-    If pdm.CurrentProduct Is Nothing Then Set pdm.CurrentProduct = KCL.defPrd
-    Dim oprd As Object: Set oprd = pdm.CurrentProduct
+    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
+    If Pdm.CurrentProduct Is Nothing Then Set Pdm.CurrentProduct = KCL.defPrd
+    Dim oprd As Object: Set oprd = Pdm.CurrentProduct
     If oprd Is Nothing Then Exit Sub
     Set mWD = New Cls_DynaWD   '创建窗口实例
     mWD.getUIcfgfromModDEC mdlname '获取窗口控件配置
@@ -67,15 +67,15 @@ Sub Pnmgr()
 End Sub
 
 Private Sub c_pn_Prefix(oprd As Object, istr As String)
-    Dim pn As String, purePN As String, newPn As String
+    Dim PN As String, purePN As String, newPN As String
     Dim childProduct As Object
-    pn = oprd.ReferenceProduct.partNumber
-    If Not allPN.Exists(pn) Then
-        allPN(pn) = 1
-        purePN = KCL.StrAF(pn, "_._")
-        newPn = istr & "_._" & purePN
-        oprd.partNumber = newPn
-        allPN(newPn) = 1 ' 记录新零件号
+    PN = oprd.ReferenceProduct.partNumber
+    If Not allPN.Exists(PN) Then
+        allPN(PN) = 1
+        purePN = KCL.StrAF(PN, "_._")
+        newPN = istr & "_._" & purePN
+        oprd.partNumber = newPN
+        allPN(newPN) = 1 ' 记录新零件号
     End If
     If oprd.Products.count > 0 Then
         For Each childProduct In oprd.Products
@@ -85,15 +85,15 @@ Private Sub c_pn_Prefix(oprd As Object, istr As String)
 End Sub
 
 Private Sub c_pn_suffix(oprd As Object, istr As String)
-    Dim pn As String, newPn As String, purePN As String
+    Dim PN As String, newPN As String, purePN As String
     Dim childProduct As Object
-    pn = oprd.ReferenceProduct.partNumber
-    If Not allPN.Exists(pn) Then
-        allPN(pn) = 1
-        purePN = KCL.StrBF(pn, "_._")
-        newPn = purePN & "_._" & istr
-        oprd.partNumber = newPn
-        allPN(newPn) = 1
+    PN = oprd.ReferenceProduct.partNumber
+    If Not allPN.Exists(PN) Then
+        allPN(PN) = 1
+        purePN = KCL.StrBF(PN, "_._")
+        newPN = purePN & "_._" & istr
+        oprd.partNumber = newPN
+        allPN(newPN) = 1
     End If
     If oprd.Products.count > 0 Then
         For Each childProduct In oprd.Products
@@ -102,16 +102,16 @@ Private Sub c_pn_suffix(oprd As Object, istr As String)
     End If
 End Sub
 Private Sub del_pn_midx(oprd As Object, istr As String)
-    Dim pn As String, newPn As String
+    Dim PN As String, newPN As String
     Dim childProduct As Object
-    pn = oprd.ReferenceProduct.partNumber
-    If Not allPN.Exists(pn) Then
-        allPN(pn) = 1
-        newPn = Replace(pn, istr, "")
-        If newPn <> "" Then
-            oprd.partNumber = newPn
+    PN = oprd.ReferenceProduct.partNumber
+    If Not allPN.Exists(PN) Then
+        allPN(PN) = 1
+        newPN = Replace(PN, istr, "")
+        If newPN <> "" Then
+            oprd.partNumber = newPN
         End If
-        allPN(newPn) = 1
+        allPN(newPN) = 1
     End If
     If oprd.Products.count > 0 Then
         For Each childProduct In oprd.Products
@@ -121,16 +121,16 @@ Private Sub del_pn_midx(oprd As Object, istr As String)
 End Sub
 
 Private Sub rep_pn_midx(oprd, oldstr, istr)
-    Dim pn As String, newPn As String
+    Dim PN As String, newPN As String
     Dim childProduct As Object
-    pn = oprd.ReferenceProduct.partNumber
-    If Not allPN.Exists(pn) Then
-        allPN(pn) = 1
-        newPn = Replace(pn, oldstr, istr)
-        If newPn <> "" Then
-            oprd.partNumber = newPn
+    PN = oprd.ReferenceProduct.partNumber
+    If Not allPN.Exists(PN) Then
+        allPN(PN) = 1
+        newPN = Replace(PN, oldstr, istr)
+        If newPN <> "" Then
+            oprd.partNumber = newPN
         End If
-        allPN(newPn) = 1
+        allPN(newPN) = 1
     End If
     If oprd.Products.count > 0 Then
         For Each childProduct In oprd.Products
@@ -139,16 +139,16 @@ Private Sub rep_pn_midx(oprd, oldstr, istr)
     End If
 End Sub
 Private Sub recur_del_CN_in_PN(oprd)
-    Dim pn As String, newPn As String
+    Dim PN As String, newPN As String
     Dim childProduct As Object
-    pn = oprd.ReferenceProduct.partNumber
-    If Not allPN.Exists(pn) Then
-        allPN(pn) = 1
-        newPn = KCL.rmchn(pn)
-        If newPn <> "" Then
-            oprd.partNumber = newPn
+    PN = oprd.ReferenceProduct.partNumber
+    If Not allPN.Exists(PN) Then
+        allPN(PN) = 1
+        newPN = KCL.rmchn(PN)
+        If newPN <> "" Then
+            oprd.partNumber = newPN
         End If
-        allPN(newPn) = 1
+        allPN(newPN) = 1
     End If
     If oprd.Products.count > 0 Then
         For Each childProduct In oprd.Products

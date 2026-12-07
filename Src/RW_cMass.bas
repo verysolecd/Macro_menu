@@ -11,7 +11,7 @@ Private mWD As Cls_DynaWD
 Private Const mdlname As String = "RW_cMass"
 Sub Cal_Mass_m()
     If Not KCL.CanExecute("ProductDocument") Then Exit Sub
-    If pdm Is Nothing Then Set pdm = New Cls_PDM
+    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
     '==生成UItoolbar-===================
    Set mWD = New Cls_DynaWD
     mWD.ShowToolbar mdlname
@@ -31,16 +31,16 @@ Sub btnb_click()
     L2Mass
     MsgBox "LV2重量已计算"
 End Sub
-Sub Cal_Mass()
-   If pdm.CurrentProduct Is Nothing Then Call setgprd: Err.Clear
-        If Not pdm.CurrentProduct Is Nothing Then
-        Set oprd = pdm.CurrentProduct
-            pdm.Assmass oprd
+Public Sub Cal_Mass()
+   If Pdm.CurrentProduct Is Nothing Then Call setgprd: Err.Clear
+        If Not Pdm.CurrentProduct Is Nothing Then
+        Set oprd = Pdm.CurrentProduct
+            Pdm.Assmass oprd
         End If
 End Sub
 Sub L2Mass()
-   If pdm.CurrentProduct Is Nothing Then Call setgprd: Err.Clear
-   Set oprd = pdm.CurrentProduct
+   If Pdm.CurrentProduct Is Nothing Then Call setgprd: Err.Clear
+   Set oprd = Pdm.CurrentProduct
    Call LV2_Mass(oprd, 1)
     Set oprd = Nothing
 End Sub

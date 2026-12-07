@@ -736,7 +736,7 @@ Sub CATLinks()
     Texts.GetItem("TitleBlock_Text_Title_1").text = ProductDrawn.Definition
     Dim ProductAnalysis As Analyze
     Set ProductAnalysis = ProductDrawn.Analyze
-    Texts.GetItem("TitleBlock_Text_Weight_1").text = FormatNumber(ProductAnalysis.Mass, 2)
+    Texts.GetItem("TitleBlock_Text_Weight_1").text = FormatNumber(ProductAnalysis.mass, 2)
   End If
   '-------------------------------------------------------------------------------
   'Display sheet format

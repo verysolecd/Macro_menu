@@ -24,11 +24,11 @@ Public Type Bomline
     Definition      As String    ' 中文名称
     InstanceName    As String  ' 实例名
     Quantity        As Long        ' 数量
-    Mass            As Double          ' 单重
-    Material        As String      ' 材质
-    Thickness       As Double     ' 厚度
+    mass            As Double          ' 单重
+    material        As String      ' 材质
+    thickness       As Double     ' 厚度
     Density         As Double       ' 密度
-    UserProp1       As String
+    UID       As String
     UserProp2       As String
 End Type
 Public Type ParamItem
@@ -40,17 +40,46 @@ Public Type ParamItem
 End Type
 Public rootDoc
 Public rootPrd  As Object
-Public xlAPP As Object
+Public xlApp As Object
 Public gwb As Object
 Public gws  As Object
-Public pdm As New Cls_PDM
+Public Pdm As New Cls_PDM
 Public xlm As New Cls_XLM
 Public g_allPN As Object
 Public g_Picpath
 Public g_Btn
+
+' 修改
+Public Type p2col_map
+    PN As Long
+    Nom As Long
+    Def As Long
+    Inst As Long
+    Mat As Long
+    Dens As Long
+    Thk As Long
+    UID As Long
+End Type
+
+Public MapBOM As p2col_map
+Public MapGX As p2col_map
+Public MapRV As p2col_map
+
+
+
+
+
+
+
+
+
+
+
 '*****计时相关函数*****
 ' 启动秒表
 Private Const mdlname As String = "KCL"
+
+
 Sub SW_Start()
     mSW = timeGetTime
 End Sub
@@ -60,6 +89,19 @@ Function SW_GetTime#()
     SW_GetTime = IIf(mSW = 0, -1, (timeGetTime - mSW) * 0.001)
 End Function
 '*****CATIA相关函数*****=================================================
+
+Public Sub Initp2ColMaps()
+    With MapBOM ' 1. 标准 BOM 列映射
+        .PN = 3: .Nom = 4: .Def = 5: .Mat = 10: .Thk = 11: .UID = 12: .Dens = 14
+    End With
+    With MapGX  ' 2. GX 格式 BOM 列映射
+        .PN = 6: .Nom = 7: .Def = 8: .Mat = 13: .UID = 20
+    End With
+    With MapRV ' 3. 属性修订表 (RV) 列映射（只记录目标写入列，原值列自动 = 写入列 - 1）
+        .PN = 2: .Nom = 4: .Def = 6: .Inst = 8: .Mat = 10: .Dens = 12
+    End With
+End Sub
+
 ' 循环选择项目
 Sub LoopSel()
     Dim msg$: msg = "请选择项目 : 按ESC键退出"
@@ -83,9 +125,9 @@ Function CanExecute(ByVal docTypes As Variant) As Boolean
     End If
     If Not checkFilterType(docTypes) Then Exit Function '过滤器检查，非数组则退出
     
-   Dim ErrMsg As String: ErrMsg = "不支持当前文档类型。" + vbNewLine + "(仅支持" + Join(docTypes, ",") + ")"
+   Dim errMsg As String: errMsg = "不支持当前文档类型。" + vbNewLine + "(仅支持" + Join(docTypes, ",") + ")"
     CanExecute = checkDocType(docTypes)
-    If Not CanExecute Then MsgBox ErrMsg, vbExclamation + vbOKOnly
+    If Not CanExecute Then MsgBox errMsg, vbExclamation + vbOKOnly
 End Function
 ' 检查文档类型
 ''' @param:DocTypes-指定的文档类型
@@ -393,11 +435,11 @@ End Function
 ' 检查过滤器类型是否有效（是字符串数组）
 Private Function checkFilterType(ByVal ary As Variant) As Boolean
     checkFilterType = False
-    Dim ErrMsg$: ErrMsg = "过滤器类型无效" + vbNewLine + _
+    Dim errMsg$: errMsg = "过滤器类型无效" + vbNewLine + _
                           "需要为Variant(String)类型的数组" + vbNewLine + _
                           "(具体请参考文档)"
     If Not IsStringAry(ary) Then
-        MsgBox ErrMsg
+        MsgBox errMsg
         Exit Function
     End If
     checkFilterType = True
@@ -1139,34 +1181,34 @@ Public Function new_spWD(Optional ByVal modName As String = "", Optional ByVal i
 End Function
 
 Public Function ParseHex(ByVal hexStr)
-Dim R, G, B
+Dim r, G, B
     hexStr = Replace(hexStr, "#", "")
     If Len(hexStr) <> 6 Then
         ParseHex = ""
         Exit Function
     End If
     On Error Resume Next ' 防止非法字符报错
-    R = val("&H" & Mid(hexStr, 1, 2))
+    r = val("&H" & Mid(hexStr, 1, 2))
     G = val("&H" & Mid(hexStr, 3, 2))
     B = val("&H" & Mid(hexStr, 5, 2))
    
     On Error GoTo 0
-   ParseHex = rgb(R, G, B)
+   ParseHex = rgb(r, G, B)
 End Function
 
 Public Function ParseBDcolor(ByVal hexStr)
-Dim R, G, B
+Dim r, G, B
     hexStr = Replace(hexStr, "#", "")
     If Len(hexStr) <> 6 Then
         ParseBDcolor = ""
         Exit Function
     End If
     On Error Resume Next ' 防止非法字符报错
-    R = val("&H" & Mid(hexStr, 1, 2))
+    r = val("&H" & Mid(hexStr, 1, 2))
     G = val("&H" & Mid(hexStr, 3, 2))
     B = val("&H" & Mid(hexStr, 5, 2))
     On Error GoTo 0
-   ParseBDcolor = Array(R, G, B)
+   ParseBDcolor = Array(r, G, B)
 End Function
 
 ' --- UI Parsing Helpers ---'

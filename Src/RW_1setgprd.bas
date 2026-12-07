@@ -9,9 +9,9 @@ Private Const mdlname As String = "RW_1setgprd"
 Sub setgprd()
 '    If Not CanExecute("ProductDocument,partdocument") Then Exit Sub
 '    If pdm Is Nothing Then Set pdm = New Cls_PDM
-    Set pdm.CurrentProduct = KCL.defPrd
-        If Not pdm.CurrentProduct Is Nothing Then
-           imsg = "被操作产品是" & pdm.CurrentProduct.partNumber
+    Set Pdm.CurrentProduct = KCL.defPrd
+        If Not Pdm.CurrentProduct Is Nothing Then
+           imsg = "被操作产品是" & Pdm.CurrentProduct.partNumber
             MsgBox imsg
         Else
              MsgBox "已退出，程序将结束"
