@@ -1,119 +1,76 @@
-Attribute VB_Name = "RW_attmgr"
 '{GP:1}
 '{Ep:AttrManager}
-'{Caption:ÊôĞÔ¹ÜÀí}
-'{ControlTipText: ¶ÁÈ¡ºÍĞ´Èë²úÆ·ÊôĞÔ£¨Ğü¸¡¹¤¾ßÀ¸£©}
+'{Caption:å±æ€§ç®¡ç†}
+'{ControlTipText: è¯»å–å’Œå†™å…¥äº§å“å±æ€§ï¼ˆæ‚¬æµ®å·¥å…·æ ï¼‰}
 '{BackColor:}
-'  %UI Label  lblInfo  ÊôĞÔ¹ÜÀí¹¤¾ß #FFFF00
-'  %UI Button btnRead  ¶ÁÈ¡ÊôĞÔ
-'  %UI Button btnWrite Ğ´»ØÊôĞÔ
+'  %UI Label  lblInfo  å±æ€§ç®¡ç†å·¥å…· #FFFF00
+'  %UI Button btnRead  è¯»å–å±æ€§
+'  %UI Button btnWrite å†™å›å±æ€§
 Option Explicit
 Private mWD As Cls_DynaWD
 Private Const mdlname As String = "RW_attmgr"
-' === Èë¿Ú£ºÏÔÊ¾Ğü¸¡¹¤¾ßÀ¸ ===
+' === å…¥å£ï¼šæ˜¾ç¤ºæ‚¬æµ®å·¥å…·æ  ===
 Sub AttrManager()
     If Not KCL.CanExecute("ProductDocument") Then Exit Sub
-    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
-    '==Éú³ÉUItoolbar===================
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
+    '==ç”ŸæˆUItoolbar===================
     Set mWD = New Cls_DynaWD
     mWD.ShowToolbar mdlname
 End Sub
-' === ¶ÁÈ¡ÊôĞÔ£º´ÓCATIA¶ÁÈ¡µ½Excel ===
+' === è¯»å–å±æ€§ï¼šä»CATIAè¯»å–åˆ°Excel ===
 Sub btnRead_click()
-    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
-    If Pdm.CurrentProduct Is Nothing Then Set Pdm.CurrentProduct = KCL.defPrd()
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
+    If PDM.CurrentProduct Is Nothing Then Set PDM.CurrentProduct = KCL.defPrd()
     Dim Prd2Read As Object
-    Set Prd2Read = Pdm.CurrentProduct
+    Set Prd2Read = PDM.CurrentProduct
     If Not Prd2Read Is Nothing Then
-        If gws Is Nothing Then Set xlm = New Cls_XLM
+        If gws Is Nothing Then Set XLM = New Cls_XLM
         Dim bomlns() As Bomline
-        bomlns = Pdm.GetReviseItems(Prd2Read)
-        xlm.push2XL_rvData bomlns
+        bomlns = PDM.GetReviseItems(Prd2Read)
+        XLM.push2XL_rvData bomlns
         xlApp.Visible = True
     End If
     Set Prd2Read = Nothing
 End Sub
-'' === Ğ´»ØÊôĞÔ£º´ÓExcelĞ´»ØCATIA ===
-'Sub btnWrite_click()
-'    On Error GoTo ErrorHandler
-'    If xlm Is Nothing Then
-'        Err.Description = "excel´íÎó£¬ÇëÏÈ¶ÁÈ¡ÊôĞÔ"
-'        Err.Raise vbObjectError + 1
-'    End If
-'    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
-'    If Pdm.CurrentProduct Is Nothing Then Exit Sub
-'    Dim prd2rv As Object
-'    Set prd2rv = Pdm.CurrentProduct
-'    prd2rv.ApplyWorkMode (3)
-'    Dim oData As Variant
-'    oData = xlm.extract_ary
-'    Dim i As Long, origPN As String
-'    For i = 2 To UBound(oData, 1) ' ´ÓµÚ 2 ĞĞ¿ªÊ¼£¬Ö±½ÓÌø¹ı±êÌâĞĞ
-'       Dim uInfo As Cls_PropInfo: Set uInfo = New Cls_PropInfo
-'        uInfo.PN = Trim$(CStr(oData(i, MapRV.PN)))
-'        uInfo.Nom = Trim$(CStr(oData(i, MapRV.Nom)))
-'        uInfo.Def = Trim$(CStr(oData(i, MapRV.Def)))
-'        uInfo.Inst = Trim$(CStr(oData(i, MapRV.Inst)))
-'        uInfo.Mat = Trim$(CStr(oData(i, MapRV.Mat)))
-'        uInfo.Dens = Trim$(CStr(oData(i, MapRV.Dens)))
-'        uInfo.ExcelRow = i
-'        If i = 2 Then
-'            ' µÚ¶şĞĞĞŞ¸Ä×Ó×Ü³É£¨¸ù²úÆ·£¬È«¾ÖÎ¨Ò»£¬ÔÊĞí¸ÄÊµÀıÃû£©
-'            Call Pdm.modatt(prd2rv, uInfo)
-'        Else
-'            ' ÆäËûĞŞ¸Ä×Ó²úÆ·£º°´Ô­Ê¼PN£¨Ğ´ÈëÁĞ - 1£©Áª¶¯Ğ´Èë
-'            origPN = Trim$(CStr(oData(i, MapRV.PN - 1)))
-'            Call Pdm.modattByPN(origPN, uInfo)
-'        End If
-'    Next i
-'    Set prd2rv = Nothing
-'    MsgBox "ÒÑ¾­ĞŞ¸Ä²úÆ·", vbInformation
-'    Exit Sub
-'ErrorHandler:
-'    MsgBox Err.Description, vbCritical
-'    Err.Clear
-'End Sub
-
 Sub btnWrite_click()
     On Error GoTo ErrorHandler
     If gws Is Nothing Then
-        Err.Description = "Excel´íÎó£¬ÇëÏÈ¶ÁÈ¡ÊôĞÔ"
+        Err.Description = "Excelé”™è¯¯ï¼Œè¯·å…ˆè¯»å–å±æ€§"
         Err.Raise vbObjectError + 1
     End If
-    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
-    If Pdm.CurrentProduct Is Nothing Then Exit Sub
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
+    If PDM.CurrentProduct Is Nothing Then Exit Sub
     
-    Dim prd2rv As Object: Set prd2rv = Pdm.CurrentProduct
+    Dim prd2rv As Object: Set prd2rv = PDM.CurrentProduct
     Dim lastRow As Long: lastRow = gws.Cells(gws.rows.count, MapRV.UID).End(xlUp).row
     If lastRow < 2 Then Exit Sub
     
     Dim dictSync As Object: Set dictSync = KCL.InitDic(vbBinaryCompare)
-    Dim r As Long, uKey As String, uInfo As Cls_PropInfo
+    Dim r As Long, uid_value As String
+    Dim prop2rv As Cls_PropInfo
     
     For r = 2 To lastRow
-        uKey = Trim$(CStr(gws.Cells(r, MapRV.UID).Value))
-        If uKey <> "" And Not dictSync.Exists(uKey) Then
-            Set uInfo = New Cls_PropInfo
-            uInfo.PN = Trim$(CStr(gws.Cells(r, MapRV.PN).Value))
-            uInfo.Nom = Trim$(CStr(gws.Cells(r, MapRV.Nom).Value))
-            uInfo.Def = Trim$(CStr(gws.Cells(r, MapRV.Def).Value))
-            uInfo.Inst = Trim$(CStr(gws.Cells(r, MapRV.Inst).Value))
-            uInfo.Mat = Trim$(CStr(gws.Cells(r, MapRV.Mat).Value))
-            uInfo.Dens = Trim$(CStr(gws.Cells(r, MapRV.Dens).Value))
-            uInfo.ExcelRow = r
-            dictSync.Add uKey, uInfo
+        uid_value = Trim$(CStr(gws.Cells(r, MapRV.UID).Value))
+        If uid_value <> "" And Not dictSync.Exists(uid_value) Then
+            Set prop2rv = New Cls_PropInfo
+            prop2rv.pn = Trim$(CStr(gws.Cells(r, MapRV.pn).Value))
+            prop2rv.nom = Trim$(CStr(gws.Cells(r, MapRV.nom).Value))
+            prop2rv.def = Trim$(CStr(gws.Cells(r, MapRV.def).Value))
+            prop2rv.inst = Trim$(CStr(gws.Cells(r, MapRV.inst).Value))
+            prop2rv.mat = Trim$(CStr(gws.Cells(r, MapRV.mat).Value))
+            prop2rv.dens = Trim$(CStr(gws.Cells(r, MapRV.dens).Value))
+            prop2rv.xlrow_rv = r
+            dictSync.Add uid_value, prop2rv
         End If
     Next r
-    
-    ' ¸´ÓÃÈ«Ê÷Í¬²½ÒıÇæ£¨syncInstName ÉèÎª False£¬ÓÅÏÈ±£ÁôÓÃ»§ÔÚ¡°¸ü¸ÄÊµÀıÃû¡±ÁĞÊäÈëµÄ×Ô¶¨ÒåÃû³Æ£©
+    ' å¤ç”¨å…¨æ ‘åŒæ­¥å¼•æ“ï¼ˆsyncInstName è®¾ä¸º Falseï¼Œä¼˜å…ˆä¿ç•™ç”¨æˆ·åœ¨â€œæ›´æ”¹å®ä¾‹åâ€åˆ—è¾“å…¥çš„è‡ªå®šä¹‰åç§°ï¼‰
     Dim resMsg As String
-    resMsg = Pdm.SyncBomToCatia(prd2rv, dictSync, gws, MapRV.UID, False)
+    resMsg = PDM.SyncBomToCatia(prd2rv, dictSync, gws, MapRV.UID, False)
     Set prd2rv = Nothing
-    MsgBox resMsg, vbInformation, "ÊôĞÔĞ´»Ø½á¹û"
+    MsgBox resMsg, vbInformation, "å±æ€§å†™å›ç»“æœ"
     Exit Sub
 
 ErrorHandler:
     MsgBox Err.Description, vbCritical
     Err.Clear
 End Sub
-

@@ -1,53 +1,61 @@
-Attribute VB_Name = "ASM_2Localsend"
 '{GP:3}
 '{Ep:sendDir}
-'{Caption:±¸·İµ½Â·¾¶}
-'{ControlTipText:sendµ±Ç°¸ù²úÆ·µ½Â·¾¶}
+'{Caption:å¤‡ä»½åˆ°è·¯å¾„}
+'{ControlTipText:sendå½“å‰æ ¹äº§å“åˆ°è·¯å¾„}
 '{BackColor:}
-Private Const mdlname As String = "ASM_2Localsend"
-Sub sendDir()
-    If Not CanExecute("ProductDocument,DrawingDocument,partdocument") Then Exit Sub
-    CATIA.DisplayFileAlerts = True
-    Dim oDoc: Set oDoc = CATIA.ActiveDocument
-    ipath_name = oDoc.path & "\" & oDoc.Name
-    Dim opath: opath = KCL.ofParentPath(oDoc.path)
-    Dim PN
-        If KCL.IsObj_T(oDoc, "DrawingDocument") Then
-            PN = KCL.strbflast(oDoc.Name, ".")
-        Else
-            PN = oDoc.Product.partNumber
-        End If
-    Dim bckFolderName As String
-    fName = KCL.rmchn(PN)    '½«Áã¼şºÅËùÓĞÖĞÎÄ×Ö·ûÌæ»»Îª" "
-    bckFolderName = KCL.strbflast(fName, "_") & "_" & KCL.timestamp("min")
-    bckpath = opath & bckFolderName
-    
-    If KCL.isExists(oDoc.path) Then
-        Dim btn, bTitle, bResult
-            imsg = "½«±¸·İµ½" & bckpath & "ÄúÈ·ÈÏÂğ£¿"
-            btn = vbYesNo + vbExclamation
-            bResult = MsgBox(imsg, btn, "bTitle")  ' Yes(6),No(7),cancel(2)
-            Select Case bResult
-                Case 7: Exit Sub '===Ñ¡Ôñ¡°·ñ¡±====
-                Case 2: Exit Sub '===Ñ¡Ôñ¡°È¡Ïû¡±====
-                Case 6  '===Ñ¡Ôñ¡°ÊÇ¡±====
-                    If Not KCL.isPathchn(bckpath) Then
-                        Set Send = CATIA.CreateSendTo()
-                        Send.KeepDirectory (1)  '1 keepdir £¬ 0 no keep dir
-                        Send.SetInitialFile ipath_name
-                        Send.SetDirectoryFile bckpath
-                        Send.Run
-                        MsgBox "ÒÑ¾­±¸·İµ½" & bckpath
-                  Else
-                      MsgBox bckFolder & vbNewLine & _
-                      "  " & vbNewLine & _
-                      "ÄãµÄ²úÆ·Áã¼şºÅ°üº¬·Ç·¨×Ö·û£¬ÎŞ·¨±¸·İ£¬Çë¼ì²é!"
-                  End If
-            End Select
-    Else
-        MsgBox bckFolder & vbNewLine & _
-        "  " & vbNewLine & _
-        "ÄãµÄ²úÆ·Â·¾¶²»´æÔÚ£¬ÎŞ·¨±¸·İ£¬Çë¼ì²é!"
-    End If
-End Sub
+Option Explicit
 
+Private Const mdlname As String = "ASM_2Localsend"
+
+Sub sendDir()
+    If Not KCL.CanExecute("ProductDocument,DrawingDocument,PartDocument") Then Exit Sub
+    Dim origAlert As Boolean: origAlert = CATIA.DisplayFileAlerts
+    CATIA.DisplayFileAlerts = True
+    
+    Dim oDoc As Object: Set oDoc = CATIA.ActiveDocument
+    ' 1. å¿…é¡»å…ˆæ ¡éªŒè·¯å¾„å­˜åœ¨ï¼Œå†åšåç»­æˆªå–ï¼Œé˜²æ­¢æœªä¿å­˜æ–‡æ¡£æŠ¥é”™
+    If oDoc.path = "" Or Not KCL.isExists(oDoc.path) Then
+        MsgBox "å½“å‰æ–‡æ¡£å°šæœªä¿å­˜åˆ°æœ¬åœ°ï¼Œæˆ–è·¯å¾„ä¸å­˜åœ¨ï¼Œæ— æ³•å¤‡ä»½ï¼", vbExclamation, "å¤‡ä»½æç¤º"
+        CATIA.DisplayFileAlerts = origAlert
+        Exit Sub
+    End If
+    
+    Dim ipath_name As String: ipath_name = oDoc.path & "\" & oDoc.Name
+    Dim opath As String: opath = KCL.ofParentPath(oDoc.path)
+    If Right$(opath, 1) <> "\" Then opath = opath & "\"
+    
+    Dim pn As String
+    If KCL.IsObj_T(oDoc, "DrawingDocument") Then
+        pn = KCL.strbflast(oDoc.Name, ".")
+    Else
+        pn = oDoc.Product.partNumber
+    End If
+    
+    ' 2. æ¸…ç†ä¸­æ–‡ä¸å¤šä½™ç©ºæ ¼ï¼Œçº¯ä¸­æ–‡é›¶ä»¶å·æ—¶è‡ªåŠ¨å›é€€ä¸º Backup
+    Dim fName As String: fName = Trim$(KCL.rmchn(pn))
+    If fName = "" Then fName = "Backup"
+    Dim bckFolderName As String
+    bckFolderName = Trim$(KCL.strbflast(fName, "_")) & "_" & KCL.timestamp("min")
+    Dim bckpath As String: bckpath = opath & bckFolderName
+    
+    ' 3. ç¡®è®¤å¹¶æ‰§è¡Œ SendTo
+    Dim imsg As String: imsg = "å°†å¤‡ä»½åˆ°ï¼š" & vbCrLf & bckpath & vbCrLf & vbCrLf & "æ‚¨ç¡®è®¤å—ï¼Ÿ"
+    If MsgBox(imsg, vbYesNo + vbExclamation, "å¤‡ä»½ç¡®è®¤") = vbYes Then
+        On Error GoTo ErrHandler
+        Dim oSend As Object: Set oSend = CATIA.CreateSendTo()
+        oSend.KeepDirectory 1   ' 1 = keepdirï¼Œ0 = no keep dir
+        oSend.SetInitialFile ipath_name
+        oSend.SetDirectoryFile bckpath
+        oSend.Run
+        MsgBox "å·²ç»å¤‡ä»½åˆ°ï¼š" & vbCrLf & bckpath, vbInformation, "å¤‡ä»½å®Œæˆ"
+    End If
+
+Cleanup:
+    CATIA.DisplayFileAlerts = origAlert
+    Set oDoc = Nothing
+    Exit Sub
+
+ErrHandler:
+    MsgBox "å¤‡ä»½å¤±è´¥ï¼š" & Err.Description & vbCrLf & "ç›®æ ‡è·¯å¾„ï¼š" & bckpath, vbCritical, "å¤‡ä»½å¼‚å¸¸"
+    Resume Cleanup
+End Sub

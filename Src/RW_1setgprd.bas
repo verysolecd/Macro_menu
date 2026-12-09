@@ -1,19 +1,18 @@
-Attribute VB_Name = "RW_1setgprd"
 '{GP:1}
 '{Ep:setgprd}
-'{Caption:Ñ¡Ôñ²úÆ·}
-'{ControlTipText:Ñ¡ÔñÒª±»¶ÁÈ¡»òĞŞ¸ÄµÄ²úÆ·}
+'{Caption:é€‰æ‹©äº§å“}
+'{ControlTipText:é€‰æ‹©è¦è¢«è¯»å–æˆ–ä¿®æ”¹çš„äº§å“}
 '{BackColor:16744703}
 
 Private Const mdlname As String = "RW_1setgprd"
 Sub setgprd()
 '    If Not CanExecute("ProductDocument,partdocument") Then Exit Sub
 '    If pdm Is Nothing Then Set pdm = New Cls_PDM
-    Set Pdm.CurrentProduct = KCL.defPrd
-        If Not Pdm.CurrentProduct Is Nothing Then
-           imsg = "±»²Ù×÷²úÆ·ÊÇ" & Pdm.CurrentProduct.partNumber
+    Set PDM.CurrentProduct = KCL.defPrd
+        If Not PDM.CurrentProduct Is Nothing Then
+           imsg = "è¢«æ“ä½œäº§å“æ˜¯" & PDM.CurrentProduct.partNumber
             MsgBox imsg
         Else
-             MsgBox "ÒÑÍË³ö£¬³ÌĞò½«½áÊø"
+             MsgBox "å·²é€€å‡ºï¼Œç¨‹åºå°†ç»“æŸ"
         End If
 End Sub

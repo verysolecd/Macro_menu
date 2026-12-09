@@ -1,19 +1,10 @@
-VERSION 1.0 CLASS
-BEGIN
-  MultiUse = -1  'True
-END
-Attribute VB_Name = "Cls_VbaUltiliseLib"
-Attribute VB_GlobalNameSpace = False
-Attribute VB_Creatable = False
-Attribute VB_PredeclaredId = False
-Attribute VB_Exposed = False
 '/_/ cls_VbaUltiliseLib
-'/_/ Ö÷Òª´¦ÀíÊı×é¡¢×Öµä
+'/_/ ä¸»è¦å¤„ç†æ•°ç»„ã€å­—å…¸
 Option Explicit
 'Win API
 Private Declare PtrSafe Sub Sleep Lib "kernel32" (ByVal ms As Long)
 Private Const VER = "0.0.16"
-'µ÷ÊÔÄ£Ê½
+'è°ƒè¯•æ¨¡å¼
 Private m_DebugMode As Boolean
 Private Const mdlname As String = "Cls_VbaUltiliseLib"
 Private Sub Class_Initialize()
@@ -28,7 +19,7 @@ End Property
 Function GetVer() As String
     GetVer = VER
 End Function
-'Êä³öµ÷ÊÔĞÅÏ¢
+'è¾“å‡ºè°ƒè¯•ä¿¡æ¯
 'param:string
 'return:
 Sub Dump( _
@@ -36,9 +27,9 @@ Sub Dump( _
     If Not m_DebugMode Then Exit Sub
     Debug.Print txt
 End Sub
-'±äÁ¿µÄÊä³öµ÷ÊÔ
-'param: v-±äÁ¿
-'param: Txt(opt): Í·²¿×¢ÊÍ
+'å˜é‡çš„è¾“å‡ºè°ƒè¯•
+'param: v-å˜é‡
+'param: Txt(opt): å¤´éƒ¨æ³¨é‡Š
 'return:
 Sub DumpV( _
         ByVal X As Variant, _
@@ -201,8 +192,8 @@ Private Function IncrPre( _
         Optional ByVal stepVal As Variant = 1) As Variant
     n = n + stepVal: IncrPre = n
 End Function
-'*****ÏµÍ³º¯Êı*****
-'»ñÈ¡APC
+'*****ç³»ç»Ÿå‡½æ•°*****
+'è·å–APC
 'param:
 'return:Object(Of IApc)
 Function GetApc() As Object
@@ -221,13 +212,13 @@ Function GetApc() As Object
     End If
     Set GetApc = oApc
 End Function
-'»ñÈ¡VBE
+'è·å–VBE
 'param:
 'return:Object(Of IApc)
 Function GetVbe() As Object
     Set GetVbe = GetApc().VBE
 End Function
-'ÕıÔÚÔËĞĞµÄvbprojectµÄÎÄ¼ş¼Ğ
+'æ­£åœ¨è¿è¡Œçš„vbprojectçš„æ–‡ä»¶å¤¹
 'param:
 'return:string
 Function GetThisDir() As String
@@ -247,7 +238,7 @@ Function InitDict( _
     dict.compareMode = compareMode
     Set InitDict = dict
 End Function
-'ÒÔ×Ö·ûÊı×éÎª¼ü£¬ÒÔÊıÁ¿ÎªÖµ´´½¨×Öµä
+'ä»¥å­—ç¬¦æ•°ç»„ä¸ºé”®ï¼Œä»¥æ•°é‡ä¸ºå€¼åˆ›å»ºå­—å…¸
 'param:txtArray-array(Of string)
 'param:compareMode-Long
 'return:Object(Of Dictionary)
@@ -266,7 +257,7 @@ Function InitDictByArrayCount( _
     Next
     Set InitDictByArrayCount = dict
 End Function
-'ÊÇ·ñÎªÏàÍ¬µÄ×Öµä - Í¨¹ı¼üºÍÖµ½øĞĞ±È½Ï£¬Ö§³ÖÇ¶Ì×
+'æ˜¯å¦ä¸ºç›¸åŒçš„å­—å…¸ - é€šè¿‡é”®å’Œå€¼è¿›è¡Œæ¯”è¾ƒï¼Œæ”¯æŒåµŒå¥—
 'param:dict1-Object(Of Dictionary)
 'param:dict2-Object(Of Dictionary
 'return:boolean
@@ -284,7 +275,7 @@ Function IsEqualDict( _
             Exit Function
         End If
         If TypeName(dict1(key)) = "Dictionary" And TypeName(dict2(key)) = "Dictionary" Then
-            ' Èç¹ûÁ½¸öÖµ¶¼ÊÇ×Öµä£¬Ôòµİ¹é±È½ÏËüÃÇ
+            ' å¦‚æœä¸¤ä¸ªå€¼éƒ½æ˜¯å­—å…¸ï¼Œåˆ™é€’å½’æ¯”è¾ƒå®ƒä»¬
             If Not IsEqualDict(dict1(key), dict2(key)) Then
                 IsEqualDict = False
                 Exit Function
@@ -296,7 +287,7 @@ Function IsEqualDict( _
     Next key
     IsEqualDict = True
 End Function
-'×ÖµäµÄÉî¿½±´
+'å­—å…¸çš„æ·±æ‹·è´
 'param:source-Object(Of Dictionary)
 'return:Object(Of Dictionary)
 Function DeepCopyDict( _
@@ -314,8 +305,8 @@ Function DeepCopyDict( _
     Next key
     Set DeepCopyDict = newDict
 End Function
-'*****Êı×éº¯Êı*****
-'Ö¸¶¨´óĞ¡µÄÊı×é´´½¨ - ³õÊ¼Öµ½öÎªlet
+'*****æ•°ç»„å‡½æ•°*****
+'æŒ‡å®šå¤§å°çš„æ•°ç»„åˆ›å»º - åˆå§‹å€¼ä»…ä¸ºlet
 'param:count-long
 'param:value
 'return:Variant(Of Array)
@@ -335,7 +326,7 @@ Function InitArray( _
     Next
     InitArray = ary
 End Function
-'´´½¨Á¬½ÓµÄÊı×é - ²»ÊÇÁ¬½Ó¶øÊÇ´´½¨ĞÂµÄÊı×é
+'åˆ›å»ºè¿æ¥çš„æ•°ç»„ - ä¸æ˜¯è¿æ¥è€Œæ˜¯åˆ›å»ºæ–°çš„æ•°ç»„
 'param:ary1-Variant(Of Array)
 'param:ary2-Variant(Of Array)
 'return:Variant(Of Array)
@@ -376,7 +367,7 @@ Function JointArray( _
         End If
         JointArray = ary1
 End Function
-'ÇĞÆ¬
+'åˆ‡ç‰‡
 'param:ary-Variant(Of Array)
 'param:startIdx-Long
 'param:endIdx-Long
@@ -397,7 +388,7 @@ Function Slice( _
     Next
     Slice = rngAry
 End Function
-'Êı×éµÄÉî¿½±´
+'æ•°ç»„çš„æ·±æ‹·è´
 'param:ary-Variant(Of Array)
 'return:Variant(Of Array)
 Function DeepCopyArray( _
@@ -405,7 +396,7 @@ Function DeepCopyArray( _
     If Not IsArray(ary) Then Exit Function
     DeepCopyArray = Slice(ary, 0, UBound(ary))
 End Function
-'Êı×éÊÇ·ñÒ»ÖÂ£¿
+'æ•°ç»„æ˜¯å¦ä¸€è‡´ï¼Ÿ
 'param:ary1-Variant(Of Array)
 'param:ary2-Variant(Of Array)
 'return:Boolean
@@ -421,8 +412,8 @@ Function IsEqualArray( _
     Next
     IsEqualArray = True
 End Function
-'¼¯ºÏµÄÊı×é»¯ - let/set¸ù¾İµÚÒ»¸öÔªËØÅĞ¶Ï
-'¼¯ºÏÄÚ²»Òª»ìºÏLetºÍSetÔªËØ!!
+'é›†åˆçš„æ•°ç»„åŒ– - let/setæ ¹æ®ç¬¬ä¸€ä¸ªå…ƒç´ åˆ¤æ–­
+'é›†åˆå†…ä¸è¦æ··åˆLetå’ŒSetå…ƒç´ !!
 'param:lst-collection
 'return:Variant(Of Array)
 Function CollectionToArray( _
@@ -437,7 +428,7 @@ Function CollectionToArray( _
         CollectionToArray = CollectionToArrayLet(lst)
     End If
 End Function
-'-¼¯ºÏµÄÊı×é»¯-set
+'-é›†åˆçš„æ•°ç»„åŒ–-set
 'param:lst-collection
 'return:Variant(Of Array)
 Function CollectionToArraySet( _
@@ -456,7 +447,7 @@ Function CollectionToArraySet( _
     Next
     CollectionToArraySet = ary
 End Function
-'-¼¯ºÏµÄÊı×é»¯-let
+'-é›†åˆçš„æ•°ç»„åŒ–-let
 'param:lst-collection
 'return:Variant(Of Array)
 Function CollectionToArrayLet( _
@@ -475,7 +466,7 @@ Function CollectionToArrayLet( _
     Next
     CollectionToArrayLet = ary
 End Function
-'Êı×éµÄ¼¯ºÏ»¯
+'æ•°ç»„çš„é›†åˆåŒ–
 'param:Variant(Of Array)
 'return:collection
 Function ArrayToCollection( _
@@ -489,28 +480,28 @@ Function ArrayToCollection( _
     Next
     Set ArrayToCollection = lst
 End Function
-'Êı×éÇĞÆ¬
+'æ•°ç»„åˆ‡ç‰‡
 'param: arr-Variant(Of Array)
-'param: StartIndex(opt)-ÆğÊ¼Ë÷Òı
-'param: EndIndex(opt)-½áÊøË÷Òı
-'return:- ÇĞÆ¬ºóµÄÊı×é
+'param: StartIndex(opt)-èµ·å§‹ç´¢å¼•
+'param: EndIndex(opt)-ç»“æŸç´¢å¼•
+'return:- åˆ‡ç‰‡åçš„æ•°ç»„
 Function ArraySlice( _
         ByVal arr As Variant, _
         Optional ByVal StartIndex As Long = 0, _
         Optional ByVal EndIndex As Long = -1) As Variant
-    ' EndIndex Ê¡ÂÔÊ±£¬ÉèÖÃÎªÊı×éµÄ×îºóÒ»¸öË÷Òı
+    ' EndIndex çœç•¥æ—¶ï¼Œè®¾ç½®ä¸ºæ•°ç»„çš„æœ€åä¸€ä¸ªç´¢å¼•
     If EndIndex = -1 Then
         EndIndex = UBound(arr)
     End If
-    ' ´íÎó¼ì²é
+    ' é”™è¯¯æ£€æŸ¥
     If StartIndex < LBound(arr) Or EndIndex > UBound(arr) Or StartIndex > EndIndex Then
-        ArraySlice = Array() ' ·µ»Ø¿ÕÊı×é
+        ArraySlice = Array() ' è¿”å›ç©ºæ•°ç»„
         Exit Function
     End If
-    ' ÉèÖÃ½á¹ûÊı×éµÄ´óĞ¡
+    ' è®¾ç½®ç»“æœæ•°ç»„çš„å¤§å°
     Dim result() As Variant
     ReDim result(0 To EndIndex - StartIndex)
-    ' Êı×éÇĞÆ¬
+    ' æ•°ç»„åˆ‡ç‰‡
     Dim j As Long
     j = 0
     Dim i As Long
@@ -525,9 +516,9 @@ Function ArraySlice( _
     ArraySlice = result
 End Function
 '************************************************************************
-'*  Ã°ÅİÅÅĞò
-'*  param: arrTmp-ÖµÀàĞÍµÄÊı×é
-'*  return: ÅÅĞòºóµÄÊı×é
+'*  å†’æ³¡æ’åº
+'*  param: arrTmp-å€¼ç±»å‹çš„æ•°ç»„
+'*  return: æ’åºåçš„æ•°ç»„
 '************************************************************************
 Function BubbleSort( _
         ByVal arrTmp As Variant) As Variant
@@ -545,9 +536,9 @@ Function BubbleSort( _
     BubbleSort = arrTmp
 End Function
 '------------------------------------------------------------------------
-'-  ÌáÈ¡ÊıÖµ²¿·Ö
-'-  param: sTxt-Ä¿±ê×Ö·û´®
-'-  return: ÊıÖµÎ»ÖÃË÷Òı
+'-  æå–æ•°å€¼éƒ¨åˆ†
+'-  param: sTxt-ç›®æ ‡å­—ç¬¦ä¸²
+'-  return: æ•°å€¼ä½ç½®ç´¢å¼•
 '------------------------------------------------------------------------
 Private Function ExtractNumericPart( _
         ByVal sTxt As String) As Long
@@ -560,14 +551,14 @@ Private Function ExtractNumericPart( _
     Next i
     ExtractNumericPart = CLng(sNumericPart)
 End Function
-'*****IOº¯Êı*****
+'*****IOå‡½æ•°*****
 'FileSystemObject
 'return:Object(Of FileSystemObject)
 Function GetFso() As Object
     Set GetFso = CreateObject("Scripting.FileSystemObject")
 End Function
-'Â·¾¶/ÎÄ¼şÃû/À©Õ¹Ãû ·Ö¸î
-'param:FullPath-ÎÄ¼şÂ·¾¶
+'è·¯å¾„/æ–‡ä»¶å/æ‰©å±•å åˆ†å‰²
+'param:FullPath-æ–‡ä»¶è·¯å¾„
 'return:Variant(Of Array(Of String)) (0-Path 1-BaseName 2-Extension)
 Function SplitPathName( _
         ByVal fullPath As String) As Variant
@@ -579,26 +570,26 @@ Function SplitPathName( _
     End With
     SplitPathName = path
 End Function
-'Â·¾¶/ÎÄ¼şÃû/À©Õ¹Ãû Á¬½Ó
+'è·¯å¾„/æ–‡ä»¶å/æ‰©å±•å è¿æ¥
 'param:Path-Variant(Of Array(Of String)) (0-Path 1-BaseName 2-Extension)
-'return:ÎÄ¼şÂ·¾¶
+'return:æ–‡ä»¶è·¯å¾„
 Function JointPathName( _
         ByVal path As Variant) As String
     JointPathName = ""
-    If Not IsArray(path) Then Exit Function 'Î´Ö§³Ö
-    If Not UBound(path) = 2 Then Exit Function 'Î´Ö§³Ö
+    If Not IsArray(path) Then Exit Function 'æœªæ”¯æŒ
+    If Not UBound(path) = 2 Then Exit Function 'æœªæ”¯æŒ
     JointPathName = GetFso().BuildPath(path(0), path(1) & "." & path(2))
 End Function
-'»ñÈ¡²»ÖØ¸´µÄÂ·¾¶
-'ÖØ¸´Ê±²ÉÓÃ (ÎÄ¼ş»ù±¾Ãû)_(±àºÅ) ¸ñÊ½
-'param:Path-ÎÄ¼şÂ·¾¶
-'return:ÎŞÖØ¸´Â·¾¶
+'è·å–ä¸é‡å¤çš„è·¯å¾„
+'é‡å¤æ—¶é‡‡ç”¨ (æ–‡ä»¶åŸºæœ¬å)_(ç¼–å·) æ ¼å¼
+'param:Path-æ–‡ä»¶è·¯å¾„
+'return:æ— é‡å¤è·¯å¾„
 Function GetUniquePath( _
         ByVal oldPath As String) As String
     Dim path() As Variant
     path = SplitPathName(oldPath)
     path(2) = "." & path(2)
-    'Ìæ»»ÎÄ¼şÃûÖĞ²»ÄÜÊ¹ÓÃµÄ×Ö·û
+    'æ›¿æ¢æ–‡ä»¶åä¸­ä¸èƒ½ä½¿ç”¨çš„å­—ç¬¦
     path(1) = ReplaceInvalidChars(path(1))
     Dim fso As Object
     Set fso = GetFso()
@@ -621,9 +612,9 @@ Function GetUniquePath( _
     Loop
 End Function
 '************************************************************************
-'*  ½«ÎÄ¼şÃûÖĞ²»ÄÜÊ¹ÓÃµÄ×Ö·ûÌæ»»Îª[_]
-'*  param: sPath-ÎÄ¼şÃû×Ö·û´®
-'*  return: ¿ÉÒÔ×÷ÎªÎÄ¼şÃûÊ¹ÓÃµÄ×Ö·û´®
+'*  å°†æ–‡ä»¶åä¸­ä¸èƒ½ä½¿ç”¨çš„å­—ç¬¦æ›¿æ¢ä¸º[_]
+'*  param: sPath-æ–‡ä»¶åå­—ç¬¦ä¸²
+'*  return: å¯ä»¥ä½œä¸ºæ–‡ä»¶åä½¿ç”¨çš„å­—ç¬¦ä¸²
 '************************************************************************
 Function ReplaceInvalidChars( _
         ByVal sPath As String) As String
@@ -633,8 +624,8 @@ Function ReplaceInvalidChars( _
     oRegex.Global = True
     ReplaceInvalidChars = oRegex.Replace(sPath, "_")
 End Function
-'ÎÄ¼ş¶ÁÈ¡
-'ÒòÎªÊÇ°´ĞĞ¶ÁÈ¡ËùÒÔĞèÒªÓÃ»»ĞĞ·û·Ö¸î
+'æ–‡ä»¶è¯»å–
+'å› ä¸ºæ˜¯æŒ‰è¡Œè¯»å–æ‰€ä»¥éœ€è¦ç”¨æ¢è¡Œç¬¦åˆ†å‰²
 'param:path-string
 'return:string
 Function ReadFile( _
@@ -647,10 +638,10 @@ Function ReadFile( _
     End With
     On Error GoTo 0
 End Function
-'ÎÄ¼şĞ´Èë
+'æ–‡ä»¶å†™å…¥
 'param:path-string
 'param:txt-string
-'param:IsAppending(opt)-×·¼ÓÊ±ÎªTrue
+'param:IsAppending(opt)-è¿½åŠ æ—¶ä¸ºTrue
 Sub WriteFile( _
         ByVal path As String, _
         ByVal txt As String, _
@@ -667,10 +658,9 @@ Sub WriteFile( _
         .Close
     End With
 End Sub
-'Ë¯Ãß
-'param: dMillisecond-ºÁÃë
+'ç¡çœ 
+'param: dMillisecond-æ¯«ç§’
 Sub Wait( _
         ByVal dMillisecond As Double)
     Sleep dMillisecond
 End Sub
-

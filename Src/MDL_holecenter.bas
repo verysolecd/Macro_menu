@@ -1,37 +1,36 @@
-Attribute VB_Name = "MDL_holecenter"
 '{GP:4}
 '{EP:Faceholecenter}
-'{Caption:»ñÈ¡all¿×ÖĞĞÄ}
-'{ControlTipText: ÌáÊ¾Ñ¡ÔñÃæºóºóµ¼³öÃæÉÏËùÓĞ¿×ÖĞĞÄ}
+'{Caption:è·å–allå­”ä¸­å¿ƒ}
+'{ControlTipText: æç¤ºé€‰æ‹©é¢ååå¯¼å‡ºé¢ä¸Šæ‰€æœ‰å­”ä¸­å¿ƒ}
 '{BackColor: }
 
 
 Option Explicit
-' ==================== Ä£¿é¼¶±äÁ¿£¨È«¾Ö¸´ÓÃ£¬±ÜÃâÖØ¸´¶¨Òå£© ====================
-Private m_Doc         As Document       ' µ±Ç°¼¤»îÎÄµµ
-Private m_workPrtDoc   As PartDocument   ' µ±Ç°¼¤»îµÄÁã¼şÎÄµµ
-Private m_prt         As part           ' µ±Ç°¼¤»îµÄPart¶ÔÏó
-Private m_sel         As Selection      ' Ñ¡Ôñ¼¯¶ÔÏó
+' ==================== æ¨¡å—çº§å˜é‡ï¼ˆå…¨å±€å¤ç”¨ï¼Œé¿å…é‡å¤å®šä¹‰ï¼‰ ====================
+Private m_Doc         As Document       ' å½“å‰æ¿€æ´»æ–‡æ¡£
+Private m_workPrtDoc   As PartDocument   ' å½“å‰æ¿€æ´»çš„é›¶ä»¶æ–‡æ¡£
+Private m_prt         As part           ' å½“å‰æ¿€æ´»çš„Partå¯¹è±¡
+Private m_sel         As Selection      ' é€‰æ‹©é›†å¯¹è±¡
 Private Const mdlname As String = "MDL_holecenter"
 Sub Faceholecenter()
  If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_sel) Then Exit Sub
    Dim HSF: Set HSF = m_prt.HybridShapeFactory
-'======= Ñ¡ÔñÒªÊ¶±ğµÄÃæ
+'======= é€‰æ‹©è¦è¯†åˆ«çš„é¢
     Dim Sel_surf, OHB, oref, oExtract, oFace, i, hole, oCtr
     Set Sel_surf = Nothing
     If m_sel.count = 0 Then
-        Dim imsg: imsg = "Ñ¡ÔñÒªÊ¶±ğµÄÃæ"
+        Dim imsg: imsg = "é€‰æ‹©è¦è¯†åˆ«çš„é¢"
         Dim filter: filter = "Face,HybridShape"
-        Set Sel_surf = KCL.SelectElement(imsg, filter)    ' ¡û ¸ÄÓÃ SelectElement£¬ÄÃµ½ SelectedElement
+        Set Sel_surf = KCL.SelectElement(imsg, filter)    ' â† æ”¹ç”¨ SelectElementï¼Œæ‹¿åˆ° SelectedElement
     ElseIf m_sel.count = 1 Then
         Debug.Print TypeName(m_sel.item(1).Value)
         Set Sel_surf = m_sel.item(1)
     Else
-        MsgBox "ÇëÖ»Ñ¡Ôñµ¥¸öÃæ"
+        MsgBox "è¯·åªé€‰æ‹©å•ä¸ªé¢"
     End If
     If Not Sel_surf Is Nothing Then
         Set OHB = m_prt.HybridBodies.Add(): OHB.Name = "extracted points"
-        Set oExtract = HSF.AddNewExtract(Sel_surf.Reference) ' ¡û È¡ sel.Reference£¨BRep ×Ô¶¯´ø GenericNaming£©
+        Set oExtract = HSF.AddNewExtract(Sel_surf.Reference) ' â† å– sel.Referenceï¼ˆBRep è‡ªåŠ¨å¸¦ GenericNamingï¼‰
         OHB.AppendHybridShape oExtract
         m_prt.Update
         Set oref = m_prt.CreateReferenceFromObject(oExtract)
@@ -43,7 +42,7 @@ Sub Faceholecenter()
         m_sel.Clear: m_sel.Add oBdry
             CATIA.StartCommand ("Disassemble")
             CATIA.RefreshDisplay = True
-                MsgBox "Çë²ğ½â´°¿ÚÑ¡Ôñonly domainºóµã»÷ok£¬ÔÙµã»÷±¾´°¿ÚµÄok"
+                MsgBox "è¯·æ‹†è§£çª—å£é€‰æ‹©only domainåç‚¹å‡»okï¼Œå†ç‚¹å‡»æœ¬çª—å£çš„ok"
             CATIA.RefreshDisplay = False
         m_sel.Clear
         i = 1
@@ -73,5 +72,3 @@ Sub Faceholecenter()
      Set m_sel = Nothing
      Set Sel_surf = Nothing
 End Sub
-
-

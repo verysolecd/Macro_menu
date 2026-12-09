@@ -1,3 +1,29 @@
-.context\
-.antigravity\
-·¢°æ.md
+# OS
+Thumbs.db
+
+# Editor
+.vscode/
+
+# Logs
+*.log
+logs/
+
+# Cache / temp
+.cache/
+tmp/
+temp/
+
+# Archives
+*.zip
+*.tar
+*.gz
+
+# Generated files
+*.tmp
+*.bak
+
+# Claude Code
+.claude/
+
+# CAT5Dev settings
+

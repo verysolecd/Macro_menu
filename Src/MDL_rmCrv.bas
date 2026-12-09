@@ -1,9 +1,8 @@
-Attribute VB_Name = "MDL_rmCrv"
 
 '{Gp:4}
 '{Ep:rmCrv}
-'{Caption:º¸·ìÏßÇåÀí}
-'{ControlTipText:ÇåÀíº¸·ìÎÄ¼şÖĞÓÃ²»µ½µÄÏßÌõ}
+'{Caption:ç„Šç¼çº¿æ¸…ç†}
+'{ControlTipText:æ¸…ç†ç„Šç¼æ–‡ä»¶ä¸­ç”¨ä¸åˆ°çš„çº¿æ¡}
 '{BackColor:}
 
 
@@ -25,31 +24,31 @@ Sub rmCrv()
     Dim HSF:   Set HSF = oDoc.part.HybridShapeFactory
     CATIA.RefreshDisplay = False
     CATIA.HSOSynchronized = False
-    ' ¨T¨T Step 1: Search »ñÈ¡ËùÓĞ Sweep£¬ÌáÈ¡ÒıÓÃÇúÏß ¨T¨T
+    ' â•â• Step 1: Search è·å–æ‰€æœ‰ Sweepï¼Œæå–å¼•ç”¨æ›²çº¿ â•â•
     Dim refSet: Set refSet = KCL.InitDic
     Dim sweeps: Set sweeps = KCL.Initlst
     osel.Clear
-    osel.Search "CATGMOSearch.Surface,all" ' Sweep ÊÇÇúÃæµÄ×ÓÀàĞÍ,»òĞí¿ÉÒÔÊ¹ÓÃ
+    osel.Search "CATGMOSearch.Surface,all" ' Sweep æ˜¯æ›²é¢çš„å­ç±»å‹,æˆ–è®¸å¯ä»¥ä½¿ç”¨
     'osel.Search "CATPrtSearch.HybridShapeSweep,all"
     Dim i
     For i = 1 To osel.count
         Dim shp: Set shp = osel.item(i).Value
         If HSF.GetGeometricalFeatureType(shp) = TYPE_SWEEP Then sweeps.Add shp
     Next
-    ' ½âÎöÃ¿¸ö Sweep ÒıÓÃµÄÒıµ¼Ïß£¨Reference ¡ú Shape ÈÔĞè Resolve£©
+    ' è§£ææ¯ä¸ª Sweep å¼•ç”¨çš„å¼•å¯¼çº¿ï¼ˆReference â†’ Shape ä»éœ€ Resolveï¼‰
     Dim sw, crv
     For Each sw In sweeps
         Set crv = Resolve(osel, sw.FirstGuideCrv)
         If Not crv Is Nothing Then refSet(KCL.GetInternalName(crv)) = 1
     Next
-    ' ¨T¨T Step 2: Search »ñÈ¡ËùÓĞÇúÏß ¨T¨T
+    ' â•â• Step 2: Search è·å–æ‰€æœ‰æ›²çº¿ â•â•
     osel.Clear
     osel.Search "CATGMOSearch.Curve,all"
     Dim curves: Set curves = KCL.Initlst
     For i = 1 To osel.count
         curves.Add osel.item(i).Value
     Next
-    ' ¨T¨T Step 3: ÅúÁ¿Ñ¡ÖĞÎ´ÒıÓÃÇúÏß ¡ú Ò»´ÎÉ¾³ı ¨T¨T
+    ' â•â• Step 3: æ‰¹é‡é€‰ä¸­æœªå¼•ç”¨æ›²çº¿ â†’ ä¸€æ¬¡åˆ é™¤ â•â•
     osel.Clear
     Dim c
     For Each c In curves
@@ -58,7 +57,7 @@ Sub rmCrv()
     If osel.count > 0 Then osel.Delete
     CATIA.HSOSynchronized = True
     CATIA.RefreshDisplay = True
-    MsgBox "ÎŞÓÃÏßÌõÒÑ¾­ÇåÀí"
+    MsgBox "æ— ç”¨çº¿æ¡å·²ç»æ¸…ç†"
 End Sub
 
 Private Function Resolve(osel, obj) As Object
@@ -69,5 +68,3 @@ Private Function Resolve(osel, obj) As Object
     osel.Clear: Err.Clear
     On Error GoTo 0
 End Function
-
-

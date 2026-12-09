@@ -1,7 +1,6 @@
-Attribute VB_Name = "A00_Menu"
 Option Explicit
 ' --- Configuration ---
-Const formTitle = "¼üÅÌÔì³µÊÖ"
+Const formTitle = "é”®ç›˜é€ è½¦æ‰‹"
 Private Const MENU_HIDE_TYPE = True
 Private Const Menu_Modeless = True
 ' --- Group Definitions ---
@@ -14,15 +13,16 @@ Private Const GroupName = _
             "{7: CATIA }"
 Private PageMap As Object
 
-'×¢ÒâËùÓĞmoduleµÄÃû×Ö´óĞ¡Ğ´Ò²»áÓ°ÏìbtnevtµÄµ÷ÓÃ
+'æ³¨æ„æ‰€æœ‰moduleçš„åå­—å¤§å°å†™ä¹Ÿä¼šå½±å“btnevtçš„è°ƒç”¨
 ' --- Entry Point ---
 Private Const mdlname As String = "A00_Menu"
 Sub CATMain()
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
     Set PageMap = get_Tagcfg(GroupName, True)
     Dim MenuItems As Object
     Set MenuItems = GetMenuItems()
     If MenuItems Is Nothing Then
-        MsgBox "Î´ÕÒµ½¿ÉÓÃµÄºêĞÅÏ¢", vbExclamation
+        MsgBox "æœªæ‰¾åˆ°å¯ç”¨çš„å®ä¿¡æ¯", vbExclamation
         Exit Sub
     End If
     Dim SoLst As Object
@@ -45,7 +45,9 @@ Private Function GetMenuItems() As Collection
     Dim ExecPjt As Object: Set ExecPjt = Apc.ExecutingProject
     Dim pjtPath As String: pjtPath = ExecPjt.DisplayName
     ' Filter for Standard Modules only (Type=1)
-    Dim comps As Object: Set comps = ExecPjt.ProjectItems.VBComponents
+   ' Dim comps As Object: Set comps = ExecPjt.ProjectItems.VBComponents
+    
+    Dim comps As Object: Set comps = ExecPjt.VBProject.VBComponents
     Dim comp As Object
     Dim result As New Collection
     For Each comp In comps
@@ -182,7 +184,3 @@ Private Function get_Tagcfg(ByVal txt As String, Optional ByVal KeyToLong As Boo
     
     Set get_Tagcfg = dic
 End Function
-
-
-
-

@@ -1,22 +1,21 @@
-Attribute VB_Name = "OTH_PDM"
 ' ============================================
-' Ä£¿é¹¦ÄÜ: ±¾µØÇáÁ¿¼¶ PDM Ç©Èë/Ç©³ö + ÖØÁ¿Éó¼Æ (V1.0 Ô­ĞÍ)
+' æ¨¡å—åŠŸèƒ½: æœ¬åœ°è½»é‡çº§ PDM ç­¾å…¥/ç­¾å‡º + é‡é‡å®¡è®¡ (V1.0 åŸå‹)
 '
-' [ÒÀÀµ]
-'   - OTH_OPenRR.bas : LockAllFiles_Internal µÈ»ù´¡Ö»¶ÁÄÜÁ¦
-'   - Cls_PDM.cls    : getBomLine ÌáÈ¡ Mass/Material/Thickness
-'   - config\vault.ini : Vault Â·¾¶ÓëÓÃ»§ÅäÖÃ
+' [ä¾èµ–]
+'   - OTH_OPenRR.bas : LockAllFiles_Internal ç­‰åŸºç¡€åªè¯»èƒ½åŠ›
+'   - Cls_PDM.cls    : getBomLine æå– Mass/Material/Thickness
+'   - config\vault.ini : Vault è·¯å¾„ä¸ç”¨æˆ·é…ç½®
 '
-' [V1.0 ´æ´¢Ô¼¶¨]
-'   - Ëø±ê¼Ç : <MasterDir>\<ÎÄ¼şÃû>.lock  (ÄÚÈİ: "ÓÃ»§|Ê±¼ä")
-'   - Éó¼Æ±í : <CsvLogFile>  (PDM_History_Log.csv, 12 ÁĞ)
-'   - ¹éµµ   : <HistoryDir>\<¼şºÅ>_<°æ±¾>_<Ê±¼ä´Á>.CATPart
+' [V1.0 å­˜å‚¨çº¦å®š]
+'   - é”æ ‡è®° : <MasterDir>\<æ–‡ä»¶å>.lock  (å†…å®¹: "ç”¨æˆ·|æ—¶é—´")
+'   - å®¡è®¡è¡¨ : <CsvLogFile>  (PDM_History_Log.csv, 12 åˆ—)
+'   - å½’æ¡£   : <HistoryDir>\<ä»¶å·>_<ç‰ˆæœ¬>_<æ—¶é—´æˆ³>.CATPart
 '
-' [°üº¬ºêÃüÁî]
-'   1. CheckOut_Selection : [Ç©³ö] ¼ì²éËø->Ğ´Õ¼Î»->½â³ı±¾µØÖ»¶Á
-'   2. CheckIn_Unlocked   : [Ç©Èë] ËãÖØ->¦¤Mass->±¸×¢->¹éµµ->¸²¸ÇÖ÷¿â->Ğ´Éó¼Æ->ÊÍ·ÅËø
-'   3. PDM_SelfTest       : [×Ô¼ì] ²»ÒÀÀµÎÄµµ, ÑéÖ¤ÅäÖÃ/Ëø/CSV/°æ±¾Âß¼­
-'   4. ViewWeightHistory  : [±¨±í] °´¼şºÅµ¼³öÖØÁ¿ÀúÊ·µ½ Excel (´øÒ»¼üÉ¸Ñ¡)
+' [åŒ…å«å®å‘½ä»¤]
+'   1. CheckOut_Selection : [ç­¾å‡º] æ£€æŸ¥é”->å†™å ä½->è§£é™¤æœ¬åœ°åªè¯»
+'   2. CheckIn_Unlocked   : [ç­¾å…¥] ç®—é‡->Î”Mass->å¤‡æ³¨->å½’æ¡£->è¦†ç›–ä¸»åº“->å†™å®¡è®¡->é‡Šæ”¾é”
+'   3. PDM_SelfTest       : [è‡ªæ£€] ä¸ä¾èµ–æ–‡æ¡£, éªŒè¯é…ç½®/é”/CSV/ç‰ˆæœ¬é€»è¾‘
+'   4. ViewWeightHistory  : [æŠ¥è¡¨] æŒ‰ä»¶å·å¯¼å‡ºé‡é‡å†å²åˆ° Excel (å¸¦ä¸€é”®ç­›é€‰)
 ' ============================================
 Option Explicit
 
@@ -36,7 +35,7 @@ Private Const mdlname As String = "OTH_PDM"
 Private mTestCsv As String   ' self-test CSV redirect (empty = use real config)
 
 '============================================
-' ÅäÖÃ¶ÁÈ¡
+' é…ç½®è¯»å–
 '============================================
 Private Function PdmIniPath() As String
     Dim p As String
@@ -48,10 +47,10 @@ Private Function PdmIniPath() As String
     PdmIniPath = DEFAULT_INI
 End Function
 
-Private Function IniRead(ByVal sec As String, ByVal key As String, ByVal Def As String) As String
+Private Function IniRead(ByVal sec As String, ByVal key As String, ByVal def As String) As String
     Dim buf As String * 512
     Dim n As Long
-    n = GetPrivateProfileString(sec, key, Def, buf, 511, PdmIniPath())
+    n = GetPrivateProfileString(sec, key, def, buf, 511, PdmIniPath())
     IniRead = Left$(buf, n)
 End Function
 
@@ -62,7 +61,7 @@ Private Function CurrentUser() As String
     CurrentUser = u & "-" & c
 End Function
 
-' Ö÷¿âÂ·¾¶: °´ÎÄ¼şÃûÓ³Éäµ½ MasterDir
+' ä¸»åº“è·¯å¾„: æŒ‰æ–‡ä»¶åæ˜ å°„åˆ° MasterDir
 Private Function VaultMasterPath(ByVal docFileName As String) As String
     Dim mDir As String
     mDir = IniRead("Vault", "MasterDir", "")
@@ -88,13 +87,13 @@ Private Sub EnsureFolder(ByVal folderPath As String)
 End Sub
 
 '============================================
-' Ëø±ê¼ÇÎÄ¼ş
+' é”æ ‡è®°æ–‡ä»¶
 '============================================
 Private Function LockPath(ByVal masterPath As String) As String
     LockPath = masterPath & ".lock"
 End Function
 
-' ·µ»Ø "ÓÃ»§|Ê±¼ä"; ²»´æÔÚ·µ»Ø ""
+' è¿”å› "ç”¨æˆ·|æ—¶é—´"; ä¸å­˜åœ¨è¿”å› ""
 Private Function ReadLock(ByVal lockFile As String) As String
     If dir(lockFile) = "" Then
         ReadLock = ""
@@ -125,13 +124,13 @@ Private Sub ReleaseLock(ByVal lockFile As String)
 End Sub
 
 '============================================
-' CSV Éó¼ÆÈÕÖ¾
+' CSV å®¡è®¡æ—¥å¿—
 '============================================
 Private Function CsvEscape(ByVal s As String) As String
     CsvEscape = """" & Replace(s, """", """""") & """"
 End Function
 
-' ½âÎöÒ»ĞĞ CSV -> Êı×é (Ö§³Ö´øÒıºÅ×Ö¶Î)
+' è§£æä¸€è¡Œ CSV -> æ•°ç»„ (æ”¯æŒå¸¦å¼•å·å­—æ®µ)
 Private Function ParseCsvLine(ByVal line As String) As Variant
     Dim fields() As String
     Dim cnt As Long: cnt = 0
@@ -160,8 +159,8 @@ Private Function ParseCsvLine(ByVal line As String) As Variant
     ParseCsvLine = fields
 End Function
 
-' É¨Ãè CSV, ·µ»Ø¸Ã¼şºÅ×îºóÒ»Ìõ¼ÇÂ¼µÄ °æ±¾ºÅ/ÖÊÁ¿/ÈÕÖ¾ĞĞÊı
-Private Sub ReadLastRecord(ByVal PN As String, ByRef outRev As String, ByRef outMass As Double, ByRef outLines As Long)
+' æ‰«æ CSV, è¿”å›è¯¥ä»¶å·æœ€åä¸€æ¡è®°å½•çš„ ç‰ˆæœ¬å·/è´¨é‡/æ—¥å¿—è¡Œæ•°
+Private Sub ReadLastRecord(ByVal pn As String, ByRef outRev As String, ByRef outMass As Double, ByRef outLines As Long)
     outRev = "": outMass = -1: outLines = 0
     Dim p As String: p = CsvPath()
     If p = "" Or dir(p) = "" Then Exit Sub
@@ -185,7 +184,7 @@ Private Sub ReadLastRecord(ByVal PN As String, ByRef outRev As String, ByRef out
         outLines = outLines + 1
         arr = ParseCsvLine(line)
         If UBound(arr) >= 6 Then
-            If arr(1) = PN Then
+            If arr(1) = pn Then
                 outRev = arr(2)
                 outMass = val(arr(6))
             End If
@@ -196,9 +195,9 @@ NextLine:
     On Error GoTo 0
 End Sub
 
-Private Function NextRevFor(ByVal PN As String) As String
+Private Function NextRevFor(ByVal pn As String) As String
     Dim rev As String, mass As Double, lines As Long
-    ReadLastRecord PN, rev, mass, lines
+    ReadLastRecord pn, rev, mass, lines
     If rev = "" Then NextRevFor = "A.01": Exit Function
     Dim dot As Long: dot = InStr(rev, ".")
     If dot = 0 Then NextRevFor = rev & ".02": Exit Function
@@ -208,8 +207,8 @@ Private Function NextRevFor(ByVal PN As String) As String
     NextRevFor = mj & "." & Format$(mn, "00")
 End Function
 
-' ×·¼ÓÒ»ÌõÉó¼Æ¼ÇÂ¼
-Private Sub AppendHistory(ByVal PN As String, ByVal rev As String, ByVal author As String, _
+' è¿½åŠ ä¸€æ¡å®¡è®¡è®°å½•
+Private Sub AppendHistory(ByVal pn As String, ByVal rev As String, ByVal author As String, _
                           ByVal prevMass As Double, ByVal newMass As Double, ByVal deltaG As Double, _
                           ByVal material As String, ByVal thickness As Double, _
                           ByVal note As String, ByVal backupPath As String)
@@ -217,43 +216,43 @@ Private Sub AppendHistory(ByVal PN As String, ByVal rev As String, ByVal author 
     If p = "" Then Exit Sub
     EnsureFolder Left$(p, InStrRev(p, "\") - 1)
     Dim rev2 As String, mass2 As Double, lines As Long
-    ReadLastRecord PN, rev2, mass2, lines
+    ReadLastRecord pn, rev2, mass2, lines
     Dim f As Integer
     f = FreeFile
     Dim isNew As Boolean: isNew = (dir(p) = "")
     Open p For Append As #f
     If isNew Then Print #f, CSV_HEADER
-    Print #f, (lines + 1) & "," & CsvEscape(PN) & "," & CsvEscape(rev) & "," & CsvEscape(author) & "," & _
+    Print #f, (lines + 1) & "," & CsvEscape(pn) & "," & CsvEscape(rev) & "," & CsvEscape(author) & "," & _
               CsvEscape(Format$(Now, "yyyy-mm-dd hh:nn:ss")) & "," & _
               IIf(prevMass < 0, "", CStr(prevMass)) & "," & CStr(newMass) & "," & CStr(deltaG) & "," & _
               CsvEscape(material) & "," & CStr(thickness) & "," & CsvEscape(note) & "," & CsvEscape(backupPath)
     Close #f
 End Sub
 
-' ¹éµµµ±Ç°Ö÷¿âÎÄ¼şµ½ History
-Private Function ArchiveToHistory(ByVal masterPath As String, ByVal PN As String, ByVal rev As String) As String
+' å½’æ¡£å½“å‰ä¸»åº“æ–‡ä»¶åˆ° History
+Private Function ArchiveToHistory(ByVal masterPath As String, ByVal pn As String, ByVal rev As String) As String
     ArchiveToHistory = ""
     If dir(masterPath) = "" Then Exit Function
     Dim hDir As String: hDir = HistoryDir()
     If hDir = "" Then Exit Function
     EnsureFolder hDir
     Dim newName As String
-    newName = hDir & "\" & PN & "_" & rev & "_" & Format$(Now, "yyyymmdd_hhnnss") & "_" & dir(masterPath)
+    newName = hDir & "\" & pn & "_" & rev & "_" & Format$(Now, "yyyymmdd_hhnnss") & "_" & dir(masterPath)
     FileCopy masterPath, newName
     ArchiveToHistory = newName
 End Function
 
 '============================================
-' ÊôĞÔÌáÈ¡ (¸´ÓÃ Cls_PDM)
+' å±æ€§æå– (å¤ç”¨ Cls_PDM)
 '============================================
-Private Sub ExtractPartInfo(ByVal oprd As Object, ByRef PN As String, ByRef mass As Double, _
+Private Sub ExtractPartInfo(ByVal oprd As Object, ByRef pn As String, ByRef mass As Double, _
                             ByRef material As String, ByRef thickness As Double)
-    PN = "": mass = 0: material = "": thickness = 0
+    pn = "": mass = 0: material = "": thickness = 0
     On Error Resume Next
     Dim p As New Cls_PDM
     Dim bl As Bomline
     bl = p.getBomLine(oprd)
-    PN = bl.partNumber
+    pn = bl.partNumber
     mass = bl.mass
     material = bl.material
     thickness = bl.thickness
@@ -261,13 +260,13 @@ Private Sub ExtractPartInfo(ByVal oprd As Object, ByRef PN As String, ByRef mass
 End Sub
 
 '============================================
-' ºê 1: Ç©³ö (Check-Out)
+' å® 1: ç­¾å‡º (Check-Out)
 '============================================
 Sub CheckOut_Selection()
     Dim sel As Selection
     Set sel = CATIA.ActiveDocument.Selection
     If sel Is Nothing Or sel.count = 0 Then
-        MsgBox "ÇëÏÈÔÚ½á¹¹Ê÷ÉÏÑ¡ÔñÒªÇ©³öµÄÁã¼ş!", vbExclamation, "Ç©³ö"
+        MsgBox "è¯·å…ˆåœ¨ç»“æ„æ ‘ä¸Šé€‰æ‹©è¦ç­¾å‡ºçš„é›¶ä»¶!", vbExclamation, "ç­¾å‡º"
         Exit Sub
     End If
 
@@ -296,7 +295,7 @@ Sub CheckOut_Selection()
                 oUser = oParts(0)
                 If UBound(oParts) >= 1 Then oTime = oParts(1)
                 If oUser <> curUser Then
-                    conflict = conflict & "  - " & doc.Name & "  Õ¼ÓÃÕß: " & oUser & "  Ê±¼ä: " & oTime & vbCrLf
+                    conflict = conflict & "  - " & doc.Name & "  å ç”¨è€…: " & oUser & "  æ—¶é—´: " & oTime & vbCrLf
                     GoTo NextSel
                 End If
             Else
@@ -304,7 +303,7 @@ Sub CheckOut_Selection()
                 WriteLock lPath, curUser
             End If
 
-            ' ½â³ı±¾µØ¹¤×÷ÇøÎÄ¼şÖ»¶Á (Áª¶¯¸¸×°ÅäÓÉÓÃ»§×ÔĞĞÔÙÇ©³ö)
+            ' è§£é™¤æœ¬åœ°å·¥ä½œåŒºæ–‡ä»¶åªè¯» (è”åŠ¨çˆ¶è£…é…ç”±ç”¨æˆ·è‡ªè¡Œå†ç­¾å‡º)
             On Error Resume Next
             SetAttr docPath, vbNormal
             On Error GoTo 0
@@ -314,14 +313,14 @@ NextSel:
     Next i
 
     Dim msg As String
-    If okCnt > 0 Then msg = "³É¹¦Ç©³ö " & okCnt & " ¸öÁã¼ş (ÒÑµÇ¼ÇÕ¼ÓÃ²¢½â³ı±¾µØÖ»¶Á)¡£" & vbCrLf
-    If conflict <> "" Then msg = msg & vbCrLf & "ÒÔÏÂÁã¼ş±»ËûÈËÕ¼ÓÃ, ÎŞ·¨Ç©³ö:" & vbCrLf & conflict
-    If msg = "" Then msg = "Î´ÄÜÇ©³öÈÎºÎÁã¼ş¡£ÇëÈ·±£Ñ¡ÖĞµÄÊÇÒÑ±£´æµÄÓĞĞ§Áã¼ş½Úµã¡£"
-    MsgBox msg, vbInformation, "Ç©³ö½á¹û"
+    If okCnt > 0 Then msg = "æˆåŠŸç­¾å‡º " & okCnt & " ä¸ªé›¶ä»¶ (å·²ç™»è®°å ç”¨å¹¶è§£é™¤æœ¬åœ°åªè¯»)ã€‚" & vbCrLf
+    If conflict <> "" Then msg = msg & vbCrLf & "ä»¥ä¸‹é›¶ä»¶è¢«ä»–äººå ç”¨, æ— æ³•ç­¾å‡º:" & vbCrLf & conflict
+    If msg = "" Then msg = "æœªèƒ½ç­¾å‡ºä»»ä½•é›¶ä»¶ã€‚è¯·ç¡®ä¿é€‰ä¸­çš„æ˜¯å·²ä¿å­˜çš„æœ‰æ•ˆé›¶ä»¶èŠ‚ç‚¹ã€‚"
+    MsgBox msg, vbInformation, "ç­¾å‡ºç»“æœ"
 End Sub
 
 '============================================
-' ºê 2: Ç©Èë (Check-In + ÖØÁ¿Éó¼Æ)
+' å® 2: ç­¾å…¥ (Check-In + é‡é‡å®¡è®¡)
 '============================================
 Sub CheckIn_Unlocked()
     Dim docs As Documents
@@ -335,44 +334,44 @@ Sub CheckIn_Unlocked()
     For i = 1 To docs.count
         Set doc = docs.item(i)
         If doc.fullname = "" Then GoTo NextDoc
-        ' ½ö´¦ÀíÁã¼ş/×°ÅäÎÄµµ, Ìø¹ıÄ¿Â¼(Catalog)/Í¼Ö½(Drawing)µÈ
+        ' ä»…å¤„ç†é›¶ä»¶/è£…é…æ–‡æ¡£, è·³è¿‡ç›®å½•(Catalog)/å›¾çº¸(Drawing)ç­‰
         dt = TypeName(doc)
         If dt <> "PartDocument" And dt <> "ProductDocument" Then GoTo NextDoc
-        ' ½ö´¦Àí¿ÉĞ´(ÒÑÇ©³ö)µÄÎÄµµ
+        ' ä»…å¤„ç†å¯å†™(å·²ç­¾å‡º)çš„æ–‡æ¡£
         If (GetAttr(doc.fullname) And vbReadOnly) <> 0 Then GoTo NextDoc
 
-        Dim PN As String, mass As Double, material As String, thickness As Double
-        ExtractPartInfo doc.Product, PN, mass, material, thickness
-        If PN = "" Then PN = Split(dir(doc.fullname), ".")(0)
+        Dim pn As String, mass As Double, material As String, thickness As Double
+        ExtractPartInfo doc.Product, pn, mass, material, thickness
+        If pn = "" Then pn = Split(dir(doc.fullname), ".")(0)
 
-        Dim rev As String: rev = NextRevFor(PN)
+        Dim rev As String: rev = NextRevFor(pn)
         Dim prevRev As String, prevMass As Double, lines As Long
-        ReadLastRecord PN, prevRev, prevMass, lines
+        ReadLastRecord pn, prevRev, prevMass, lines
         Dim deltaG As Double
         If prevMass < 0 Then deltaG = 0 Else deltaG = (mass - prevMass) * 1000
 
-        ' µ¯´°ÌîĞ´ĞŞ¸Ä±¸×¢
+        ' å¼¹çª—å¡«å†™ä¿®æ”¹å¤‡æ³¨
         Dim note As String
-        note = InputBox("Áã¼ş [" & PN & "]  °æ±¾ [" & rev & "]" & vbCrLf & _
-                        "±¾´ÎÖÊÁ¿: " & Format$(mass, "0.000") & " kg" & _
-                        IIf(prevMass >= 0, "   ¦¤Mass = " & Format$(deltaG, "+0.0;-0.0;0.0") & " g", "   (Ê×´ÎÈë¿â)") & _
-                        vbCrLf & vbCrLf & "ÇëÌîĞ´ĞŞ¸Ä±¸×¢:", "Ç©Èë±¸×¢", "")
-        If StrPtr(note) = 0 Then GoTo NextDoc   ' ÓÃ»§È¡Ïû
-        If note = "" Then note = "(Î´ÌîĞ´)"
+        note = InputBox("é›¶ä»¶ [" & pn & "]  ç‰ˆæœ¬ [" & rev & "]" & vbCrLf & _
+                        "æœ¬æ¬¡è´¨é‡: " & Format$(mass, "0.000") & " kg" & _
+                        IIf(prevMass >= 0, "   Î”Mass = " & Format$(deltaG, "+0.0;-0.0;0.0") & " g", "   (é¦–æ¬¡å…¥åº“)") & _
+                        vbCrLf & vbCrLf & "è¯·å¡«å†™ä¿®æ”¹å¤‡æ³¨:", "ç­¾å…¥å¤‡æ³¨", "")
+        If StrPtr(note) = 0 Then GoTo NextDoc   ' ç”¨æˆ·å–æ¶ˆ
+        If note = "" Then note = "(æœªå¡«å†™)"
 
-        ' ±£´æ±¾µØÎÄ¼ş
+        ' ä¿å­˜æœ¬åœ°æ–‡ä»¶
         On Error Resume Next
         If doc.ReadOnly Then doc.SaveAs doc.fullname Else doc.Save
         If Err.Number <> 0 Then
-            failMsg = failMsg & "  - " & doc.Name & " ±£´æÊ§°Ü: " & Err.Description & vbCrLf
+            failMsg = failMsg & "  - " & doc.Name & " ä¿å­˜å¤±è´¥: " & Err.Description & vbCrLf
             Err.Clear: On Error GoTo 0
             GoTo NextDoc
         End If
         On Error GoTo 0
 
-        ' ¹éµµ¾ÉÖ÷¿â -> ¸²¸ÇÖ÷¿â -> ÖØĞÂÖ»¶Á
+        ' å½’æ¡£æ—§ä¸»åº“ -> è¦†ç›–ä¸»åº“ -> é‡æ–°åªè¯»
         Dim mPath As String: mPath = VaultMasterPath(doc.Name)
-        Dim backup As String: backup = ArchiveToHistory(mPath, PN, rev)
+        Dim backup As String: backup = ArchiveToHistory(mPath, pn, rev)
         On Error Resume Next
         EnsureFolder Left$(mPath, InStrRev(mPath, "\") - 1)
         If dir(mPath) <> "" Then SetAttr mPath, vbNormal
@@ -381,24 +380,24 @@ Sub CheckIn_Unlocked()
         SetAttr doc.fullname, vbReadOnly  ' re-lock local file after check-in
         On Error GoTo 0
 
-        ' Ğ´Éó¼Æ + ÊÍ·ÅËø
-        AppendHistory PN, rev, curUser, prevMass, mass, deltaG, material, thickness, note, backup
+        ' å†™å®¡è®¡ + é‡Šæ”¾é”
+        AppendHistory pn, rev, curUser, prevMass, mass, deltaG, material, thickness, note, backup
         ReleaseLock LockPath(mPath)
         okCnt = okCnt + 1
 NextDoc:
     Next i
 
     Dim msg As String
-    If okCnt > 0 Then msg = "Ç©ÈëÍê³É! ³É¹¦Ç©Èë " & okCnt & " ¸öÁã¼ş (ÒÑ¹éµµ/¸²¸ÇÖ÷¿â/Ğ´ÈëÉó¼Æ/ÊÍ·ÅËø)¡£" & vbCrLf
-    If failMsg <> "" Then msg = msg & vbCrLf & "Ê§°ÜÏî:" & vbCrLf & failMsg
-    If msg = "" Then msg = "Ã»ÓĞ¿ÉÇ©ÈëµÄÎÄ¼ş (ËùÓĞÎÄ¼ş¾ùÎªÖ»¶Á, Î´Ç©³ö)¡£"
-    MsgBox msg, vbInformation, "Ç©Èë½á¹û"
+    If okCnt > 0 Then msg = "ç­¾å…¥å®Œæˆ! æˆåŠŸç­¾å…¥ " & okCnt & " ä¸ªé›¶ä»¶ (å·²å½’æ¡£/è¦†ç›–ä¸»åº“/å†™å…¥å®¡è®¡/é‡Šæ”¾é”)ã€‚" & vbCrLf
+    If failMsg <> "" Then msg = msg & vbCrLf & "å¤±è´¥é¡¹:" & vbCrLf & failMsg
+    If msg = "" Then msg = "æ²¡æœ‰å¯ç­¾å…¥çš„æ–‡ä»¶ (æ‰€æœ‰æ–‡ä»¶å‡ä¸ºåªè¯», æœªç­¾å‡º)ã€‚"
+    MsgBox msg, vbInformation, "ç­¾å…¥ç»“æœ"
 End Sub
 
 '============================================
-' ºê 3: ×Ô¼ì (²»ÒÀÀµÈÎºÎ´ò¿ªµÄÎÄµµ)
-' ÑéÖ¤: INI ÅäÖÃ / ËøÎÄ¼şĞ´¶ÁÊÍ·Å / CSV Éó¼Æ×·¼ÓÓë½âÎö / °æ±¾×ÔÔö
-' ÓÃ·¨: ¹¤¾ß->ºê Ö±½ÓÔËĞĞ, ÆÚÍûÈ«²¿ [PASS]
+' å® 3: è‡ªæ£€ (ä¸ä¾èµ–ä»»ä½•æ‰“å¼€çš„æ–‡æ¡£)
+' éªŒè¯: INI é…ç½® / é”æ–‡ä»¶å†™è¯»é‡Šæ”¾ / CSV å®¡è®¡è¿½åŠ ä¸è§£æ / ç‰ˆæœ¬è‡ªå¢
+' ç”¨æ³•: å·¥å…·->å® ç›´æ¥è¿è¡Œ, æœŸæœ›å…¨éƒ¨ [PASS]
 '============================================
 Sub PDM_SelfTest()
     Dim tmpDir As String
@@ -406,21 +405,21 @@ Sub PDM_SelfTest()
     EnsureFolder tmpDir
 
     Dim rpt As String
-    rpt = "PDM ×Ô¼ì±¨¸æ" & vbCrLf & String$(42, "-") & vbCrLf
+    rpt = "PDM è‡ªæ£€æŠ¥å‘Š" & vbCrLf & String$(42, "-") & vbCrLf
 
-    ' 1. INI ÅäÖÃ¼ì²é
+    ' 1. INI é…ç½®æ£€æŸ¥
     Dim iniP As String
     iniP = PdmIniPath()
     If dir(iniP) <> "" Then
-        rpt = rpt & "[PASS] ÅäÖÃÎÄ¼ş: " & iniP & vbCrLf
+        rpt = rpt & "[PASS] é…ç½®æ–‡ä»¶: " & iniP & vbCrLf
     Else
-        rpt = rpt & "[FAIL] ÅäÖÃÎÄ¼ş²»´æÔÚ: " & iniP & vbCrLf
+        rpt = rpt & "[FAIL] é…ç½®æ–‡ä»¶ä¸å­˜åœ¨: " & iniP & vbCrLf
     End If
-    rpt = rpt & "       MasterDir  = " & IniRead("Vault", "MasterDir", "(¿Õ)") & vbCrLf
+    rpt = rpt & "       MasterDir  = " & IniRead("Vault", "MasterDir", "(ç©º)") & vbCrLf
     rpt = rpt & "       HistoryDir = " & HistoryDir() & vbCrLf
-    rpt = rpt & "       CsvLogFile = " & IniRead("Vault", "CsvLogFile", "(¿Õ)") & vbCrLf
+    rpt = rpt & "       CsvLogFile = " & IniRead("Vault", "CsvLogFile", "(ç©º)") & vbCrLf
 
-    ' 2. ËøÎÄ¼şÉúÃüÖÜÆÚ
+    ' 2. é”æ–‡ä»¶ç”Ÿå‘½å‘¨æœŸ
     Dim lk As String, owner As String, ok2 As Boolean
     lk = tmpDir & "\selftest.lock"
     WriteLock lk, CurrentUser()
@@ -429,12 +428,12 @@ Sub PDM_SelfTest()
     ReleaseLock lk
     If dir(lk) <> "" Then ok2 = False
     If ok2 Then
-        rpt = rpt & "[PASS] ËøÎÄ¼ş Ğ´Èë/¶ÁÈ¡/ÊÍ·Å" & vbCrLf
+        rpt = rpt & "[PASS] é”æ–‡ä»¶ å†™å…¥/è¯»å–/é‡Šæ”¾" & vbCrLf
     Else
-        rpt = rpt & "[FAIL] ËøÎÄ¼şÉúÃüÖÜÆÚ, ¶Á»Ø=[" & owner & "]" & vbCrLf
+        rpt = rpt & "[FAIL] é”æ–‡ä»¶ç”Ÿå‘½å‘¨æœŸ, è¯»å›=[" & owner & "]" & vbCrLf
     End If
 
-    ' 3. CSV ×·¼Ó + ½âÎö + °æ±¾µİÔö (ÖØ¶¨Ïòµ½ÁÙÊ±ÎÄ¼ş, ²»ÎÛÈ¾ÕæÊµÈÕÖ¾)
+    ' 3. CSV è¿½åŠ  + è§£æ + ç‰ˆæœ¬é€’å¢ (é‡å®šå‘åˆ°ä¸´æ—¶æ–‡ä»¶, ä¸æ±¡æŸ“çœŸå®æ—¥å¿—)
     mTestCsv = tmpDir & "\selftest_log.csv"
     If dir(mTestCsv) <> "" Then Kill mTestCsv
     AppendHistory "TEST_9999", "A.01", CurrentUser(), -1, 1.25, 0, "DC01", 1.2, "first, with comma", "bak1"
@@ -442,44 +441,44 @@ Sub PDM_SelfTest()
     Dim rev As String, mass As Double, ln As Long
     ReadLastRecord "TEST_9999", rev, mass, ln
     If rev = "A.02" And Abs(mass - 1.205) < 0.0001 And ln = 2 Then
-        rpt = rpt & "[PASS] CSV ×·¼Ó/½âÎö (2ĞĞ, Ä©Ìõ=A.02 / 1.205kg)" & vbCrLf
+        rpt = rpt & "[PASS] CSV è¿½åŠ /è§£æ (2è¡Œ, æœ«æ¡=A.02 / 1.205kg)" & vbCrLf
     Else
         rpt = rpt & "[FAIL] CSV: rev=[" & rev & "] mass=" & mass & " lines=" & ln & vbCrLf
     End If
     Dim nxt As String
     nxt = NextRevFor("TEST_9999")
     If nxt = "A.03" Then
-        rpt = rpt & "[PASS] °æ±¾×ÔÔö A.02 -> A.03" & vbCrLf
+        rpt = rpt & "[PASS] ç‰ˆæœ¬è‡ªå¢ A.02 -> A.03" & vbCrLf
     Else
-        rpt = rpt & "[FAIL] °æ±¾µİÔö½á¹û: [" & nxt & "]" & vbCrLf
+        rpt = rpt & "[FAIL] ç‰ˆæœ¬é€’å¢ç»“æœ: [" & nxt & "]" & vbCrLf
     End If
     mTestCsv = ""
 
-    ' 4. ÇåÀíÁÙÊ±ÎÄ¼ş
+    ' 4. æ¸…ç†ä¸´æ—¶æ–‡ä»¶
     On Error Resume Next
     Kill tmpDir & "\selftest_log.csv"
     On Error GoTo 0
 
-    MsgBox rpt, vbInformation, "PDM ×Ô¼ì"
+    MsgBox rpt, vbInformation, "PDM è‡ªæ£€"
 End Sub
 '============================================
-' ºê 4: ÖØÁ¿ÀúÊ·±¨±í (ViewWeightHistory)
-' ¶ÁÈ¡ PDM_History_Log.csv -> °´¼şºÅÉ¸Ñ¡ -> µ¼³ö Excel
-' ²»ÒÀÀµ Cls_XLM, Ö±½ÓÍí°ó¶¨ Excel; ¦¤Mass ¸ºÖµ(¼õÖØ)ÂÌÉ«/ÕıÖµºìÉ«
+' å® 4: é‡é‡å†å²æŠ¥è¡¨ (ViewWeightHistory)
+' è¯»å– PDM_History_Log.csv -> æŒ‰ä»¶å·ç­›é€‰ -> å¯¼å‡º Excel
+' ä¸ä¾èµ– Cls_XLM, ç›´æ¥æ™šç»‘å®š Excel; Î”Mass è´Ÿå€¼(å‡é‡)ç»¿è‰²/æ­£å€¼çº¢è‰²
 '============================================
 Sub ViewWeightHistory()
     Dim p As String
     p = CsvPath()
     If p = "" Or dir(p) = "" Then
-        MsgBox "Î´ÕÒµ½Éó¼ÆÈÕÖ¾: " & p & vbCrLf & "ÇëÏÈÍê³ÉÖÁÉÙÒ»´ÎÇ©Èë¡£", vbExclamation, "ÖØÁ¿±¨±í"
+        MsgBox "æœªæ‰¾åˆ°å®¡è®¡æ—¥å¿—: " & p & vbCrLf & "è¯·å…ˆå®Œæˆè‡³å°‘ä¸€æ¬¡ç­¾å…¥ã€‚", vbExclamation, "é‡é‡æŠ¥è¡¨"
         Exit Sub
     End If
 
     Dim kw As String
-    kw = Trim$(InputBox("ÊäÈëÁã¼şºÅ (Ö§³Ö²¿·ÖÆ¥Åä, Áô¿Õ = È«²¿):", "ÖØÁ¿ÀúÊ·±¨±í - É¸Ñ¡", ""))
+    kw = Trim$(InputBox("è¾“å…¥é›¶ä»¶å· (æ”¯æŒéƒ¨åˆ†åŒ¹é…, ç•™ç©º = å…¨éƒ¨):", "é‡é‡å†å²æŠ¥è¡¨ - ç­›é€‰", ""))
     If StrPtr(kw) = 0 Then Exit Sub
 
-    ' ¶ÁÈ¡²¢É¸Ñ¡ CSV
+    ' è¯»å–å¹¶ç­›é€‰ CSV
     Dim f As Integer, line As String, arr As Variant
     Dim first As Boolean: first = True
     Dim rows() As Variant
@@ -510,11 +509,11 @@ NR:
     Close #f
 
     If n = 0 Then
-        MsgBox "Ã»ÓĞÆ¥ÅäµÄÉó¼Æ¼ÇÂ¼¡£ (É¸Ñ¡´Ê: [" & kw & "])", vbInformation, "ÖØÁ¿±¨±í"
+        MsgBox "æ²¡æœ‰åŒ¹é…çš„å®¡è®¡è®°å½•ã€‚ (ç­›é€‰è¯: [" & kw & "])", vbInformation, "é‡é‡æŠ¥è¡¨"
         Exit Sub
     End If
 
-    ' Æô¶¯/Á¬½Ó Excel
+    ' å¯åŠ¨/è¿æ¥ Excel
     Dim xl As Object, wb As Object, ws As Object
     On Error Resume Next
     Set xl = GetObject(, "Excel.Application")
@@ -525,25 +524,25 @@ NR:
         On Error GoTo 0
     End If
     If xl Is Nothing Then
-        MsgBox "Î´¼ì²âµ½ Excel, ÎŞ·¨µ¼³ö±¨±í¡£", vbCritical, "ÖØÁ¿±¨±í"
+        MsgBox "æœªæ£€æµ‹åˆ° Excel, æ— æ³•å¯¼å‡ºæŠ¥è¡¨ã€‚", vbCritical, "é‡é‡æŠ¥è¡¨"
         Exit Sub
     End If
 
     Set wb = xl.Workbooks.Add
     Set ws = wb.Worksheets(1)
-    ws.Name = "ÖØÁ¿Ñİ±ä"
+    ws.Name = "é‡é‡æ¼”å˜"
 
-    ' ±íÍ·
+    ' è¡¨å¤´
     Dim hd As Variant
-    hd = Array("ĞòºÅ", "Áã¼şºÅ", "°æ±¾", "ĞŞ¸ÄÈË", "Ç©ÈëÊ±¼ä", "ĞŞ¸ÄÇ°(kg)", "ĞŞ¸Äºó(kg)", "¦¤Mass(g)", "²ÄÖÊ", "ÁÏºñ(mm)", "ĞŞ¸ÄËµÃ÷", "¹éµµÂ·¾¶")
+    hd = Array("åºå·", "é›¶ä»¶å·", "ç‰ˆæœ¬", "ä¿®æ”¹äºº", "ç­¾å…¥æ—¶é—´", "ä¿®æ”¹å‰(kg)", "ä¿®æ”¹å(kg)", "Î”Mass(g)", "æè´¨", "æ–™åš(mm)", "ä¿®æ”¹è¯´æ˜", "å½’æ¡£è·¯å¾„")
     Dim c As Long
     For c = 0 To UBound(hd)
         ws.Cells(1, c + 1).Value = hd(c)
         ws.Cells(1, c + 1).Font.Bold = True
-        ws.Cells(1, c + 1).Interior.Color = 12632256   ' Ç³»Ò
+        ws.Cells(1, c + 1).Interior.Color = 12632256   ' æµ…ç°
     Next c
 
-    ' Êı¾İĞĞ
+    ' æ•°æ®è¡Œ
     Dim r As Long, i As Long, d As Double
     r = 1
     For i = 1 To n
@@ -562,7 +561,7 @@ NR:
         ws.Cells(r, 10).Value = val(arr(9))
         ws.Cells(r, 11).Value = arr(10)
         ws.Cells(r, 12).Value = arr(11)
-        ' ¦¤Mass ×ÅÉ«: ¸º=¼õÖØ(ÂÌ) Õı=ÔöÖØ(ºì)
+        ' Î”Mass ç€è‰²: è´Ÿ=å‡é‡(ç»¿) æ­£=å¢é‡(çº¢)
         If d < 0 Then
             ws.Cells(r, 8).Font.Color = 32768
         ElseIf d > 0 Then
@@ -570,16 +569,16 @@ NR:
         End If
     Next i
 
-    ' ºÏ¼ÆĞĞ
+    ' åˆè®¡è¡Œ
     r = r + 1
-    ws.Cells(r, 2).Value = "ºÏ¼Æ ¦¤Mass"
+    ws.Cells(r, 2).Value = "åˆè®¡ Î”Mass"
     ws.Cells(r, 2).Font.Bold = True
     ws.Cells(r, 8).Value = totalDelta
     ws.Cells(r, 8).Font.Bold = True
     If totalDelta < 0 Then ws.Cells(r, 8).Font.Color = 32768
     If totalDelta > 0 Then ws.Cells(r, 8).Font.Color = 255
 
-    ' ÃÀ»¯: Êı×Ö¸ñÊ½ / ÁĞ¿í / ¶³½áÊ×ĞĞ / ×Ô¶¯É¸Ñ¡
+    ' ç¾åŒ–: æ•°å­—æ ¼å¼ / åˆ—å®½ / å†»ç»“é¦–è¡Œ / è‡ªåŠ¨ç­›é€‰
     ws.Columns("F:H").NumberFormat = "0.000"
     ws.Columns("J:J").NumberFormat = "0.0"
     ws.Columns("A:L").AutoFit
@@ -590,9 +589,7 @@ NR:
     xl.Visible = True
     xl.UserControl = True
 
-    MsgBox "ÒÑµ¼³ö " & n & " Ìõ¼ÇÂ¼µ½ Excel¡£" & vbCrLf & _
-           "ÀÛ¼ÆÖØÁ¿±ä»¯: " & Format$(totalDelta, "+0.0;-0.0;0.0") & " g" & vbCrLf & _
-           "(±íÍ·ÒÑÆôÓÃÉ¸Ñ¡, ¿É°´Áã¼şºÅ/ĞŞ¸ÄÈË/°æ±¾¶ş´Î¹ıÂË)", vbInformation, "ÖØÁ¿±¨±í"
+    MsgBox "å·²å¯¼å‡º " & n & " æ¡è®°å½•åˆ° Excelã€‚" & vbCrLf & _
+           "ç´¯è®¡é‡é‡å˜åŒ–: " & Format$(totalDelta, "+0.0;-0.0;0.0") & " g" & vbCrLf & _
+           "(è¡¨å¤´å·²å¯ç”¨ç­›é€‰, å¯æŒ‰é›¶ä»¶å·/ä¿®æ”¹äºº/ç‰ˆæœ¬äºŒæ¬¡è¿‡æ»¤)", vbInformation, "é‡é‡æŠ¥è¡¨"
 End Sub
-
-

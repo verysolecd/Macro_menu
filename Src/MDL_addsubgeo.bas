@@ -1,9 +1,8 @@
-Attribute VB_Name = "MDL_addsubgeo"
 'Attribute VB_Name = "m20_newgeotree"
 '{GP:4}
 '{Ep:addsubgeo}
-'{Caption:子几何集}
-'{ControlTipText:创建一个子几何集}
+'{Caption:瀛愬嚑浣曢泦}
+'{ControlTipText:鍒涘缓涓�涓瓙鍑犱綍闆唥
 '{BackColor: }
 
 Private Const mdlname As String = "MDL_addsubgeo"
@@ -30,4 +29,3 @@ Sub addsubgeo()
         Error.Clear
     On Error Resume Next
 End Sub
-

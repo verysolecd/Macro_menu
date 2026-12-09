@@ -1,51 +1,59 @@
-Attribute VB_Name = "RW_3initme"
-'Attribute VB_Name = "initme"
 '{GP:1}
 '{Ep:iniThis}
-'{Caption:³õÊ¼»¯Ä£°å}
-'{ControlTipText:½«Ñ¡ÔñµÄ²úÆ·ºÍ×Ó²úÆ·ÎÄµµ°´Ä£°å¸ñÊ½»¯}
+'{Caption:åˆå§‹åŒ–æ¨¡æ¿}
+'{ControlTipText:å°†é€‰æ‹©çš„äº§å“å’Œå­äº§å“æ–‡æ¡£æŒ‰æ¨¡æ¿æ ¼å¼åŒ–}
 '{BackColor:1229803}
+Option Explicit
 
 Private Const mdlname As String = "RW_3initme"
+
 Sub iniThis()
- If Not KCL.CanExecute("ProductDocument,PartDocument") Then Exit Sub
- If Pdm Is Nothing Then Set Pdm = New Cls_PDM
- Set g_allPN = KCL.InitDic(vbTextCompare): g_allPN.RemoveAll  'g_allPN ÊÇÈ«¾Ö±äÁ¿£¬²»ĞèÒª´«µİ
+    If Not KCL.CanExecute("ProductDocument,PartDocument") Then Exit Sub
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
+    
+    Set g_allPN = KCL.InitDic(vbTextCompare)
+    
+    ' 1. å•é›¶ä»¶æ–‡æ¡£ç›´æ¥åˆå§‹åŒ–
     If KCL.checkDocType("PartDocument") Then
         Call initPrtdoc(CATIA.ActiveDocument)
-        Set Pdm = Nothing
+        MsgBox "é›¶ä»¶æ¨¡æ¿å·²ç»åº”ç”¨ï¼", vbInformation, "æç¤º"
         Exit Sub
     End If
-If Pdm.CurrentProduct Is Nothing Then Set Pdm.CurrentProduct = KCL.defPrd
-    Dim iprd: Set iprd = Pdm.CurrentProduct
-     If Not iprd Is Nothing Then
-        On Error Resume Next
-               Call recurInitPrd(iprd)
-               g_allPN.RemoveAll
-          If Error.Number = 0 Then
-                   MsgBox "Áã¼şÄ£°åÒÑ¾­Ó¦ÓÃ"
-             Else
-                   MsgBox "ÖÁÉÙÒ»¸ö²ÎÊı´´½¨´íÎó£¬Çë¼ì²élisence"
-          End If
-         On Error GoTo 0
-      Else
-           MsgBox "Ã»ÓĞÒª³õÊ¼»¯µÄ²úÆ·»òÁã¼ş£¬½«ÍË³ö"
-      End If
-End Sub
-Sub initPrtdoc(doc)
-    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
-    Dim iprd: Set iprd = doc.Product
-    Call Pdm.initPrd(iprd)
-End Sub
-Sub recurInitPrd(oprd)
-    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
-        If g_allPN.Exists(oprd.partNumber) = False Then
-            g_allPN(oprd.partNumber) = 1
-            Call Pdm.initPrd(oprd)
-        End If
-    If oprd.Products.count > 0 Then
-        For Each Product In oprd.Products
-            Call recurInitPrd(Product)
-        Next
+    
+    ' 2. è£…é…ä½“æ–‡æ¡£æ¯æ¬¡é‡æ–°ç¡®è®¤ç›®æ ‡äº§å“ï¼ˆé˜²æ­¢å¤ç”¨æ—§ç¼“å­˜ï¼‰
+    Dim iprd As Object: Set iprd = KCL.defPrd()
+    If iprd Is Nothing Then Exit Sub
+    Set PDM.CurrentProduct = iprd
+    
+    On Error Resume Next
+    Err.Clear
+    Call recurInitPrd(iprd)
+    g_allPN.RemoveAll
+    
+    If Err.Number = 0 Then
+        MsgBox "é›¶ä»¶æ¨¡æ¿å·²ç»åº”ç”¨ï¼", vbInformation, "æç¤º"
+    Else
+        MsgBox "è‡³å°‘ä¸€ä¸ªå‚æ•°åˆ›å»ºé”™è¯¯ï¼Œè¯·æ£€æŸ¥ License æˆ–åªè¯»æƒé™ï¼" & vbCrLf & Err.Description, vbExclamation, "æç¤º"
     End If
+    On Error GoTo 0
+End Sub
+
+Private Sub initPrtdoc(ByVal doc As Object)
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
+    Dim iprd As Object: Set iprd = doc.Product
+    Call PDM.initPrd(iprd)
+End Sub
+
+Private Sub recurInitPrd(ByVal oprd As Object)
+    Dim pn As String: pn = oprd.ReferenceProduct.partNumber
+    If Not g_allPN.Exists(pn) Then
+        g_allPN.Add pn, 1
+        Call PDM.initPrd(oprd)
+    End If
+    
+    Dim children As Products: Set children = oprd.Products
+    Dim i As Long
+    For i = 1 To children.count
+        Call recurInitPrd(children.item(i))
+    Next i
 End Sub

@@ -1,12 +1,11 @@
-Attribute VB_Name = "OTH_3Dmark"
 
 
-' Îª²úÆ·´´½¨3D±êÊ¶
+' ä¸ºäº§å“åˆ›å»º3Dæ ‡è¯†
 '{GP:6}
 '{EP:newlabel}
-'{Caption:´´½¨Áã¼şlabel}
-'{ControlTipText: µã»÷ºóÒ»´ÎĞÔ´´½¨Áã¼ş3Dmakrtext}
-'{±³¾°ÑÕÉ«: 12648447}
+'{Caption:åˆ›å»ºé›¶ä»¶label}
+'{ControlTipText: ç‚¹å‡»åä¸€æ¬¡æ€§åˆ›å»ºé›¶ä»¶3Dmakrtext}
+'{èƒŒæ™¯é¢œè‰²: 12648447}
 ' Purpose: Create a label on a product.
 
 Private rprd
@@ -35,21 +34,21 @@ Sub recurexcute(oprd)
 End Sub
 Sub c3Dmark(oprd)
 If oprd.Products.count < 1 Then
-    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
 Dim info As Bomline
-   info = Pdm.getBomLine(oprd)
+   info = PDM.getBomLine(oprd)
         On Error GoTo 0
         Dim pos(11), sTextString, cMarker3Ds, oMarker3D
         oprd.Position.GetComponents pos
         
         ' Updated for Bomline Typed return
-        Dim Def As String, Mat As String, massStr As String
-        Def = info.Definition
-        Mat = info.material
+        Dim def As String, mat As String, massStr As String
+        def = info.Definition
+        mat = info.material
         massStr = Format(info.mass, "0.000") & " kg" ' Format mass nicely
         
-        sTextString = Def & vbNewLine & _
-                        Mat & vbNewLine & _
+        sTextString = def & vbNewLine & _
+                        mat & vbNewLine & _
                         massStr
         Set cMarker3Ds = rprd.GetTechnologicalObject("Marker3Ds")
 
@@ -72,7 +71,7 @@ Sub Pt_annotation()
 Set oDoc = CATIA.ActiveDocument
  Set oprd = CATIA.ActiveDocument.Product
     Set oprt = oDoc.part
- Set OHB = KCL.SelectItem("ÇëÑ¡Ôñgeoset", "HybridBody")
+ Set OHB = KCL.SelectItem("è¯·é€‰æ‹©geoset", "HybridBody")
   Set oPt = OHB.HybridShapes.item(1)
 Set anSets = oprt.AnnotationSets
 Set anset = anSets.Add("ISO_3D")
@@ -96,6 +95,3 @@ oprt.Update
 '   anote.Text = "tetx1"
     anote.FlagNote = "tetx2"
 End Sub
-
-
-

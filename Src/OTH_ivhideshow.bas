@@ -1,30 +1,29 @@
-Attribute VB_Name = "OTH_ivhideshow"
 '{GP:6}
 '{Ep:setHideshow}
-'{Caption:·´Ñ¡Òş²Ø}
-'{ControlTipText:·´Ñ¡²¢Òş²Ø½á¹¹Ê÷}
+'{Caption:åé€‰éšè—}
+'{ControlTipText:åé€‰å¹¶éšè—ç»“æ„æ ‘}
 '{BackColor:}
 
-'±êÌâ¸ñÊ½Îª %Title <Caption/Text>
-'%Title ÈçºÎÅäÖÃ?
-'------¿Ø¼şÇåµ¥--------------------------------------------------
-'¿Ø¼ş¸ñÊ½Îª %UI <ControlType> <ControlName> <Caption/Text>
-' %UI Label lbL_jpzcs       ¼üÅÌÔì³µÊÖ³öÆ·
-' %UI Button ASMshow_allprd       ÏÔÊ¾ËùÓĞ²úÆ·  #228B22
-' %UI Button ASMhide_allprd        Òş²ØËùÓĞ²úÆ·  #6B7280
-' %UI Button Asmshow_selChild ÏÔÊ¾Ñ¡¶¨²úÆ·(×ÓÊ÷)  #1E88E5
-' %UI Button Asmshow_onlySelChild ½öÏÔÊ¾Ñ¡¶¨²úÆ·(×ÓÊ÷)  #1E88E5
+'æ ‡é¢˜æ ¼å¼ä¸º %Title <Caption/Text>
+'%Title å¦‚ä½•é…ç½®?
+'------æ§ä»¶æ¸…å•--------------------------------------------------
+'æ§ä»¶æ ¼å¼ä¸º %UI <ControlType> <ControlName> <Caption/Text>
+' %UI Label lbL_jpzcs       é”®ç›˜é€ è½¦æ‰‹å‡ºå“
+' %UI Button ASMshow_allprd       æ˜¾ç¤ºæ‰€æœ‰äº§å“  #228B22
+' %UI Button ASMhide_allprd        éšè—æ‰€æœ‰äº§å“  #6B7280
+' %UI Button Asmshow_selChild æ˜¾ç¤ºé€‰å®šäº§å“(å­æ ‘)  #1E88E5
+' %UI Button Asmshow_onlySelChild ä»…æ˜¾ç¤ºé€‰å®šäº§å“(å­æ ‘)  #1E88E5
 ' %UI Label lbL_4 ------
-' %UI Button AsmHide_allPlns   Òş²ØËùÓĞÆ½Ãæ  #78909C
-' %UI Button AsmHide_allaxis   Òş²ØËùÓĞ×ø±êÏµ  #90A4AE
-' %UI Button AsmHide_allGS     Òş²ØËùÓĞ¼¸ºÎ¼¯  #B0BEC5
-' %UI Button Asmshow_allGS     ÏÔÊ¾ËùÓĞ¼¸ºÎ¼¯  #B0BEC5
-' %UI Label lbL_5          --ÒÔÏÂÕë¶ÔÁã¼ş--
-' %UI Button PrtHide_Skt     Òş²ØËùÓĞ²İÍ¼  #5C6BC0
-' %UI Button PrtHide_root_GS Òş²Øpart¼¸ºÎ¼¯  #7986CB
-' %UI Button PrtShow_allGS      ÏÔÊ¾part¼¸ºÎ¼¯  #43A047
-' %UI Button PrtShow_selGS   ÏÔÊ¾Ñ¡¶¨¼°×Ó¼¯  #43A047
-' %UI Button PrtShow_onlyselGS   ½öÏÔÊ¾Ñ¡¶¨¼°×Ó¼¯  #43A047
+' %UI Button AsmHide_allPlns   éšè—æ‰€æœ‰å¹³é¢  #78909C
+' %UI Button AsmHide_allaxis   éšè—æ‰€æœ‰åæ ‡ç³»  #90A4AE
+' %UI Button AsmHide_allGS     éšè—æ‰€æœ‰å‡ ä½•é›†  #B0BEC5
+' %UI Button Asmshow_allGS     æ˜¾ç¤ºæ‰€æœ‰å‡ ä½•é›†  #B0BEC5
+' %UI Label lbL_5          --ä»¥ä¸‹é’ˆå¯¹é›¶ä»¶--
+' %UI Button PrtHide_Skt     éšè—æ‰€æœ‰è‰å›¾  #5C6BC0
+' %UI Button PrtHide_root_GS éšè—partå‡ ä½•é›†  #7986CB
+' %UI Button PrtShow_allGS      æ˜¾ç¤ºpartå‡ ä½•é›†  #43A047
+' %UI Button PrtShow_selGS   æ˜¾ç¤ºé€‰å®šåŠå­é›†  #43A047
+' %UI Button PrtShow_onlyselGS   ä»…æ˜¾ç¤ºé€‰å®šåŠå­é›†  #43A047
 
 Option Explicit
 
@@ -33,8 +32,8 @@ Private Const mdlname As String = "OTH_ivhideshow"
 Private mQuery As String
 Sub setHideshow()
     If Not KCL.CanExecute("ProductDocument,partdocument") Then Exit Sub
-    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
-    '==Éú³ÉUItoolbar-===================
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
+    '==ç”ŸæˆUItoolbar-===================
     Set mWD = New Cls_DynaWD
     mWD.ShowToolbar mdlname
 End Sub
@@ -63,7 +62,7 @@ Sub AsmHide_allPlns_click()
     Asmhide_namedPlane
 End Sub
 Private Sub Asmhide_namedPlane()
-    mQuery = "((CATPrtSearch.Plane + CATPrtSearch.Surface) & (Name='*Æ½Ãæ*' + Name='*plane*')),all"
+    mQuery = "((CATPrtSearch.Plane + CATPrtSearch.Surface) & (Name='*å¹³é¢*' + Name='*plane*')),all"
     showQuery (False)
 End Sub
 Sub AsmHide_allaxis_click()
@@ -96,26 +95,26 @@ Sub Asmshow_selChild_click()
         Loop
     Next i
     If sel.count > 0 Then sel.VisProperties.SetShow 0: sel.Clear
-    ' ²½£ºÀûÓÃµ×²ãSearchµÄ ",sel" Ìõ¼ş¹ıÂË³öÆä×Ó²úÆ·
+    ' æ­¥ï¼šåˆ©ç”¨åº•å±‚Searchçš„ ",sel" æ¡ä»¶è¿‡æ»¤å‡ºå…¶å­äº§å“
     For i = LBound(vSaved) To UBound(vSaved)
         sel.Add vSaved(i)
     Next
-    mQuery = "CATProductSearch.Product,sel"  '×¢Òâ´Ë´¦·¶Î§Îªsel
+    mQuery = "CATProductSearch.Product,sel"  'æ³¨æ„æ­¤å¤„èŒƒå›´ä¸ºsel
     showQuery (True)
 End Sub
 
 
-' ¸ôÀë¹¦ÄÜ£º½öÏÔÊ¾Ñ¡ÖĞµÄÁã²¿¼ş£¨¼°Æä×Ó¼¶£©£¬Òş²ØÆäËûËùÓĞÎŞ¹ØÔªËØ
+' éš”ç¦»åŠŸèƒ½ï¼šä»…æ˜¾ç¤ºé€‰ä¸­çš„é›¶éƒ¨ä»¶ï¼ˆåŠå…¶å­çº§ï¼‰ï¼Œéšè—å…¶ä»–æ‰€æœ‰æ— å…³å…ƒç´ 
 Sub Asmshow_onlySelChild_click()
     Dim vSaved As Variant
     vSaved = GetSavedSelection()
     If Not IsArray(vSaved) Then Exit Sub
     CATIA.RefreshDisplay = False
     On Error Resume Next
-    ' 2. È«³¡Òş²ØËùÓĞ²úÆ·½Úµã
+    ' 2. å…¨åœºéšè—æ‰€æœ‰äº§å“èŠ‚ç‚¹
     mQuery = "CATProductSearch.Product,all"
     showQuery False
-    ' 3. »Ö¸´Ñ¡ÖĞ¶ÔÏó¼°ÆäËùÓĞ¸¸¼¶×°ÅäÂ·¾¶
+    ' 3. æ¢å¤é€‰ä¸­å¯¹è±¡åŠå…¶æ‰€æœ‰çˆ¶çº§è£…é…è·¯å¾„
     Dim sel As Selection
     Set sel = CATIA.ActiveDocument.Selection
     Dim i As Long, parentPrd As Object
@@ -128,7 +127,7 @@ Sub Asmshow_onlySelChild_click()
         Loop
     Next i
     If sel.count > 0 Then sel.VisProperties.SetShow 0
-    ' 4. ÈôÑ¡ÖĞµÄÊÇ×Ó×°ÅäÌå£¬»¹ĞèÏòÏÂ»Ö¸´ÆäËùÓĞ×ÓÁã¼şµÄÏÔÊ¾×´Ì¬
+    ' 4. è‹¥é€‰ä¸­çš„æ˜¯å­è£…é…ä½“ï¼Œè¿˜éœ€å‘ä¸‹æ¢å¤å…¶æ‰€æœ‰å­é›¶ä»¶çš„æ˜¾ç¤ºçŠ¶æ€
     sel.Clear
     For i = LBound(vSaved) To UBound(vSaved)
         sel.Add vSaved(i)
@@ -231,12 +230,12 @@ Sub PrtShow_onlyselGS()
     Dim sel As Selection:    Set sel = CATIA.ActiveDocument.Selection
     CATIA.RefreshDisplay = False
     On Error GoTo Cleanup
-    ' 1. Òş²Øµ±Ç°Áã¼şÏÂµÄËùÓĞ¼¸ºÎÍ¼ĞÎ¼¯
+    ' 1. éšè—å½“å‰é›¶ä»¶ä¸‹çš„æ‰€æœ‰å‡ ä½•å›¾å½¢é›†
     sel.Add oprt
     sel.Search "CATPrtSearch.OpenBodyFeature,sel"
     If sel.Count2 > 0 Then sel.VisProperties.SetShow 1
     sel.Clear
-    ' 2. ·Ö±ğÊÕ¼¯¡°¸¸¼¶Â·¾¶ÉÏµÄ GEO¡±ºÍ¡°Ñ¡ÖĞÏî¼°Æä×Ó¼¶¡±
+    ' 2. åˆ†åˆ«æ”¶é›†â€œçˆ¶çº§è·¯å¾„ä¸Šçš„ GEOâ€å’Œâ€œé€‰ä¸­é¡¹åŠå…¶å­çº§â€
     Dim parentLst, currObj, childLst As Object
     Set parentLst = KCL.Initlst: Set childLst = KCL.Initlst
     Dim i As Long
@@ -245,14 +244,14 @@ Sub PrtShow_onlyselGS()
         childLst.Add selArray(i)
         Set currObj = selArray(i).Parent
         Do While Not currObj Is Nothing
-            If currObj Is currObj.Parent Then Exit Do  ' ·ÀÖ¹ËÀÑ­»·£¨µ±µ½´ï Application »ò Document ¶¥²ãÊ± Parent Ö¸Ïò×ÔÉí£©
+            If currObj Is currObj.Parent Then Exit Do  ' é˜²æ­¢æ­»å¾ªç¯ï¼ˆå½“åˆ°è¾¾ Application æˆ– Document é¡¶å±‚æ—¶ Parent æŒ‡å‘è‡ªèº«ï¼‰
             If TypeName(currObj) = "HybridBodies" Or TypeName(currObj) = "HybridBody" Then parentLst.Add currObj
             If TypeName(currObj) = "Part" Then Exit Do
             Set currObj = currObj.Parent
         Loop
-            recurGEO2lst selArray(i), childLst ' ÏòÏÂµİ¹éÊÕ¼¯×ÓÔªËØ
+            recurGEO2lst selArray(i), childLst ' å‘ä¸‹é€’å½’æ”¶é›†å­å…ƒç´ 
     Next i
-    ' 3. ¡¾¹Ø¼ü¡¿ÏÈÇ¿ÖÆÏÔÊ¾ËùÓĞ¸¸¼¶¼¸ºÎÍ¼ĞÎ¼¯£¨´Ó¸ùµ½µ±Ç°¸¸¼¶£©
+    ' 3. ã€å…³é”®ã€‘å…ˆå¼ºåˆ¶æ˜¾ç¤ºæ‰€æœ‰çˆ¶çº§å‡ ä½•å›¾å½¢é›†ï¼ˆä»æ ¹åˆ°å½“å‰çˆ¶çº§ï¼‰
     Dim itm As Variant
     sel.Clear
     For Each itm In parentLst
@@ -260,7 +259,7 @@ Sub PrtShow_onlyselGS()
     Next itm
     If sel.Count2 > 0 Then sel.VisProperties.SetShow 0
     sel.Clear
-    ' 4. ÔÙÏÔÊ¾Ñ¡ÖĞµÄ¼¸ºÎÍ¼ĞÎ¼¯/ÔªËØ¼°ÆäÄÚ²¿×ÓÏî
+    ' 4. å†æ˜¾ç¤ºé€‰ä¸­çš„å‡ ä½•å›¾å½¢é›†/å…ƒç´ åŠå…¶å†…éƒ¨å­é¡¹
     For Each itm In childLst
         If Not itm Is Nothing Then sel.Add itm
     Next itm
@@ -270,7 +269,7 @@ Cleanup:
     CATIA.RefreshDisplay = True
 End Sub
 
-' ¸¨Öúº¯Êı£º±¸·İµ±Ç°Ñ¡Ôñ¼¯²¢Çå¿Õ£¨·µ»Ø Variant Êı×é£¬ÎŞÑ¡ÖĞÊ±·µ»Ø Empty£©
+' è¾…åŠ©å‡½æ•°ï¼šå¤‡ä»½å½“å‰é€‰æ‹©é›†å¹¶æ¸…ç©ºï¼ˆè¿”å› Variant æ•°ç»„ï¼Œæ— é€‰ä¸­æ—¶è¿”å› Emptyï¼‰
 Private Function GetSavedSelection() As Variant
     Dim sel As Selection:    Set sel = CATIA.ActiveDocument.Selection
     If sel.Count2 = 0 Then Exit Function
@@ -283,5 +282,3 @@ Private Function GetSavedSelection() As Variant
     sel.Clear
     GetSavedSelection = oselArray
 End Function
-
-

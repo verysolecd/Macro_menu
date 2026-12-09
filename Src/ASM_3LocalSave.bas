@@ -1,82 +1,137 @@
-Attribute VB_Name = "ASM_3LocalSave"
-'------∫Í–≈œ¢-----------------------------------------------------
+'------ÂÆè‰ø°ÊÅØ-----------------------------------------------------
 '{GP:3}
 '{EP:Localsave}
-'{Caption:±£¥Ê±æµÿ}
-'{ControlTipText: ∞¥¡„º˛∫≈±£¥ÊŒƒº˛µΩ÷∏∂®ƒø¬º}
+'{Caption:‰øùÂ≠òÊú¨Âú∞}
+'{ControlTipText: ÊåâÈõ∂‰ª∂Âè∑‰øùÂ≠òÊñá‰ª∂Âà∞ÊåáÂÆöÁõÆÂΩï}
 '{BackColor:}
 Option Explicit
-Private docs As Object
 
+Private docs As Object
 Private Const mdlname As String = "ASM_3LocalSave"
+
 Sub Localsave()
     Dim origAlert As Boolean: origAlert = CATIA.DisplayFileAlerts
     CATIA.DisplayFileAlerts = False
-    If Not CanExecute("ProductDocument,partdocument") Then GoTo Cleanup
-    Dim savePath As String: savePath = KCL.selFdl
+    If Not KCL.CanExecute("ProductDocument,PartDocument") Then GoTo Cleanup
+    
+    Dim savePath As String: savePath = KCL.selFdl()
     If savePath = "" Then GoTo Cleanup
-'    On Error GoTo ErrHandler
+    
+    On Error GoTo ErrHandler
     Dim rootProd As Product: Set rootProd = CATIA.ActiveDocument.Product
-    Set docs = KCL.InitDic   ' ≥ı ºªØ◊÷µ‰£¨Ωˆ“ª¥Œ
+    
+    ' 1. Âº∫Âà∂Â∞ÜÊâÄÊúâÂ≠ê‰ª∂Âä†ËΩΩ‰∏∫ËÆæËÆ°Ê®°ÂºèÔºåÈò≤Ê≠¢ ReferenceProduct Ë∞ÉÁî®Â§±Ë¥•
+    On Error Resume Next
+    rootProd.ApplyWorkMode 3   ' 3 = DESIGN_MODE
+    On Error GoTo ErrHandler
+    
+    Set docs = KCL.InitDic(vbTextCompare)
     Dim maxLvl As Integer: maxLvl = 0
+    
     Call recurTreeLV(1, rootProd, docs, maxLvl)
-    Call SaveByLV(docs, maxLvl, savePath)
-    MsgBox "≈˙¡ø±£¥ÊÕÍ≥…£°" & vbCrLf & "±£¥Ê¬∑æ∂£∫" & savePath, vbInformation, "CATIA≈˙¡ø±£¥Ê"
+    Call SaveByLV(docs, maxLvl, savePath, rootProd)
+    MsgBox "ÊâπÈáè‰øùÂ≠òÂÆåÊàêÔºÅ" & vbCrLf & "‰øùÂ≠òË∑ØÂæÑÔºö" & savePath, vbInformation, "CATIAÊâπÈáè‰øùÂ≠ò"
+
 Cleanup:
     CATIA.DisplayFileAlerts = origAlert
     Set docs = Nothing
     Set rootProd = Nothing
     Exit Sub
+
 ErrHandler:
-    MsgBox "±£¥Ê ß∞‹£∫" & Err.Description & vbCrLf & "¥ÌŒÛ¥˙¬Î£∫" & Err.Number, vbCritical, "CATIA≈˙¡ø±£¥Ê"
+    MsgBox "‰øùÂ≠òÂ§±Ë¥•Ôºö" & Err.Description & vbCrLf & "ÈîôËØØ‰ª£Á†ÅÔºö" & Err.Number, vbCritical, "CATIAÊâπÈáè‰øùÂ≠ò"
     Resume Cleanup
 End Sub
 
-' µ›πÈ±È¿˙◊∞≈‰ÃÂ£¨ π”√ ˝◊È (level, product) ◊˜Œ™◊÷µ‰÷µ
-Sub recurTreeLV(ByVal lvl As Integer, ByRef aProd As Product, ByRef dict As Object, ByRef maxLvl As Integer)
+' ÈÄíÂΩíÈÅçÂéÜË£ÖÈÖç‰ΩìÔºöÊåâÈõ∂‰ª∂Âè∑(PartNumber)ÂéªÈáçÔºå‰∏•Ê†ºËøáÊª§ÂÜÖÈÉ®ËôöÊãüÁªÑ‰ª∂ Component
+Private Sub recurTreeLV(ByVal lvl As Integer, ByRef aProd As Product, ByRef dict As Object, ByRef maxLvl As Integer)
     If lvl > maxLvl Then maxLvl = lvl
-    Dim PN As String: PN = Trim(aProd.partNumber)
-    If PN = "" Then PN = "Unnamed_" & Replace(CreateObject("Scriptlet.TypeLib").GUID, "-", "")
     
-    If Not dict.Exists(PN) Then
-        dict.Add PN, Array(lvl, aProd) ' µ⁄0œÓ≤„º∂£¨µ⁄1œÓ≤˙∆∑∂‘œÛ
+    Dim refPrd As Object, refParent As Object
+    On Error Resume Next
+    Set refPrd = aProd.ReferenceProduct
+    If Err.Number <> 0 Or refPrd Is Nothing Then
+        Err.Clear
+        On Error GoTo 0
+        Exit Sub
     End If
+    Set refParent = refPrd.Parent
+    On Error GoTo 0
+    
+    Dim isIndependentDoc As Boolean: isIndependentDoc = False
+    If TypeName(refParent) = "PartDocument" Then
+        isIndependentDoc = True
+    ElseIf TypeName(refParent) = "ProductDocument" Then
+        If refParent.Product Is refPrd Then isIndependentDoc = True
+    End If
+    
+    If isIndependentDoc Then
+        Dim pn As String: pn = Trim$(refPrd.partNumber)
+        If pn = "" Then pn = "Unnamed_" & Replace(CreateObject("Scriptlet.TypeLib").GUID, "-", "")
+        
+        If Not dict.Exists(pn) Then
+            dict.Add pn, Array(lvl, aProd)
+        Else
+            Dim existInfo As Variant: existInfo = dict(pn)
+            If lvl > existInfo(0) Then
+                existInfo(0) = lvl
+                dict(pn) = existInfo
+            End If
+        End If
+    End If
+    
     Dim i As Integer
     For i = 1 To aProd.Products.count
         Call recurTreeLV(lvl + 1, aProd.Products.item(i), dict, maxLvl)
     Next i
 End Sub
 
-' ∞¥≤„º∂¥”…ÓµΩ«≥±£¥Ê£¨∂¡»° ˝◊È÷–µƒ–≈œ¢
-Sub SaveByLV(ByRef dict As Object, ByVal maxLvl As Integer, ByVal folder As String)
-    Dim lvl As Integer, key As Variant, info As Variant, suffix As String, target As Document, fullPath As String, i
+' ÊåâÂ±ÇÁ∫ß‰ªéÊ∑±Âà∞ÊµÖ‰øùÂ≠òÔºàËá™Â∫ïÂêë‰∏äÔºåÊúÄÂêéÊòæÂºèÊõ¥Êñ∞Âπ∂‰øùÂ≠òÈ°∂Â±ÇÊ†π‰∫ßÂìÅÔºâ
+Private Sub SaveByLV(ByRef dict As Object, ByVal maxLvl As Integer, ByVal folder As String, ByVal rootProd As Product)
+    Dim lvl As Integer, key As Variant, info As Variant
+    
     For lvl = maxLvl To 1 Step -1
         For Each key In dict.keys
             info = dict(key) ' info(0)=level, info(1)=product
             If info(0) = lvl Then
                 Dim prod As Product: Set prod = info(1)
-                Select Case TypeName(prod.ReferenceProduct.Parent)
+                Dim targetDoc As Document: Set targetDoc = prod.ReferenceProduct.Parent
+                Dim suffix As String: suffix = ""
+                
+                Select Case TypeName(targetDoc)
                     Case "PartDocument": suffix = ".CATPart"
-                    Case "ProductDocument":
-                            Select Case info(0)
-                                Case 1: suffix = ".CATProduct"
-                                Case Else
-                                    Dim str1: str1 = info(1).ReferenceProduct.Parent.fullname
-                                    Dim ary: ary = Split(str1, ".")
-                                         For i = LBound(ary) To UBound(ary)
-                                              If info(1).ReferenceProduct.partNumber = ary(i) Then suffix = ".CATProduct"
-                                         Next i
-                            End Select
+                    Case "ProductDocument": suffix = ".CATProduct"
                 End Select
                 
-            Dim fileName: fileName = KCL.ReplaceBadChar(key)
                 If suffix <> "" Then
-                    fullPath = folder & "\" & fileName & suffix
-                    Set target = prod.ReferenceProduct.Parent
-                    If target.fullname <> fullPath Then target.SaveAs fullPath
+                    Dim fileName As String: fileName = KCL.ReplaceBadChar(CStr(key))
+                    Dim fullPath As String: fullPath = folder & "\" & fileName & suffix
+                    
+                    If StrComp(targetDoc.fullname, fullPath, vbTextCompare) <> 0 Then
+                        targetDoc.SaveAs fullPath
+                    Else
+                        targetDoc.Save
+                    End If
                 End If
                 dict.Remove key
             End If
         Next key
     Next lvl
+    
+    ' ÊòæÂºèÊõ¥Êñ∞Âπ∂‰øùÂ≠òÈ°∂Â±ÇÊ†π‰∫ßÂìÅÊñáÊ°£ÔºàÁ°Æ‰øùÂÜÖÈÉ® Component ÂèäÂÖ∂Â≠ê‰ª∂ÈìæÊé• 100% ËêΩÁõòÔºâ
+    Dim rootDoc As Document: Set rootDoc = rootProd.ReferenceProduct.Parent
+    Dim rootSuffix As String: rootSuffix = IIf(TypeName(rootDoc) = "PartDocument", ".CATPart", ".CATProduct")
+    Dim rootName As String: rootName = KCL.ReplaceBadChar(Trim$(rootProd.ReferenceProduct.partNumber))
+    If rootName = "" Then rootName = "RootProduct"
+    Dim rootFullPath As String: rootFullPath = folder & "\" & rootName & rootSuffix
+    
+    On Error Resume Next
+    rootProd.Update
+    On Error GoTo 0
+    
+    If StrComp(rootDoc.fullname, rootFullPath, vbTextCompare) <> 0 Then
+        rootDoc.SaveAs rootFullPath
+    Else
+        rootDoc.Save
+    End If
 End Sub

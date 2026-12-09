@@ -1,12 +1,11 @@
-Attribute VB_Name = "MDL_Shapeinfo"
 Private mdict, HSF, osel, oParas, spa
 Private Const mdlname As String = "MDL_Shapeinfo"
 Sub tube()
-'--ÅĞ¶ÏÊÇ·ñÊÇpart£¬µ±Ç°´úÂëÖ»ÄÜÔËĞĞÔÚpartÖĞ£¬ĞŞ¸Äºó²ÅÄÜÔÚ×Ü³ÉÖĞÔËĞĞ£¬ÀıÈçÔö¼Ó±éÀú
+'--åˆ¤æ–­æ˜¯å¦æ˜¯partï¼Œå½“å‰ä»£ç åªèƒ½è¿è¡Œåœ¨partä¸­ï¼Œä¿®æ”¹åæ‰èƒ½åœ¨æ€»æˆä¸­è¿è¡Œï¼Œä¾‹å¦‚å¢åŠ éå†
 If TypeName(CATIA.ActiveDocument) <> "PartDocument" Then
 '        Exit Sub
 End If
-'³õÊ¼»¯¸÷Àà²ÎÊı
+'åˆå§‹åŒ–å„ç±»å‚æ•°
     Set mdict = InitDic
         Set oDoc = CATIA.ActiveDocument
         Set spa = oDoc.GetWorkbench("SPAWorkbench")
@@ -15,24 +14,24 @@ End If
         Set oParas = oprt.Parameters
         Set HSF = oDoc.part.HybridShapeFactory
         Set HBS = oDoc.part.HybridBodies
-'»ñÈ¡ËùÓĞµÄshapes
+'è·å–æ‰€æœ‰çš„shapes
 Set OHB = oprt ' HBS.item(1)
 Call GetShapesByRecursion(oprt)
 'Call GetShapesByParameters(oprt)
-'½«»ñÈ¡µÄshapeÔö¼Óµ½list
+'å°†è·å–çš„shapeå¢åŠ åˆ°list
     Set lst = Initlst
     For Each key In mdict.keys
         Set itube = mdict(key)
         lst.Add itube
     Next
-'¶Ôlst ²úÆ··ÖÀà´¦Àí
+'å¯¹lst äº§å“åˆ†ç±»å¤„ç†
 For Each lstitm In lst
     Select Case LCase(TypeName(lstitm))
-    Case LCase("HybridShapeInstance")  'ÕâÀïÊÇÊµÀı»¯µÄ½ÓÍ·Àà£¬¶ÔÓ¦Áã¼şÄÚUDFÊµÀı
-    'ÒÔÏÂ´úÂë»ñÈ¡ÊµÀıµÄ²ÎÊıĞÅÏ¢£¬Ê¹ÓÃdictÊä³ö£¬Ò²¿ÉÒÔÓÃÆäËûÊä³ö·½Ê½
+    Case LCase("HybridShapeInstance")  'è¿™é‡Œæ˜¯å®ä¾‹åŒ–çš„æ¥å¤´ç±»ï¼Œå¯¹åº”é›¶ä»¶å†…UDFå®ä¾‹
+    'ä»¥ä¸‹ä»£ç è·å–å®ä¾‹çš„å‚æ•°ä¿¡æ¯ï¼Œä½¿ç”¨dictè¾“å‡ºï¼Œä¹Ÿå¯ä»¥ç”¨å…¶ä»–è¾“å‡ºæ–¹å¼
          Dim ipa: Set ipa = InitDic
-            ipa.Add lstitm.Name, "ÎÒÊÇ" & strbflast(lstitm.Name, ".")
-            For i = 1 To 10  'Èç¹ûÊµÀıÓĞ¸ü¶à²ÎÊı£¬10Ôö¼Ó
+            ipa.Add lstitm.Name, "æˆ‘æ˜¯" & strbflast(lstitm.Name, ".")
+            For i = 1 To 10  'å¦‚æœå®ä¾‹æœ‰æ›´å¤šå‚æ•°ï¼Œ10å¢åŠ 
             On Error Resume Next
                 Set pa = lstitm.GetParameterFromPosition(i)
                 If Not pa Is Nothing Then
@@ -44,16 +43,16 @@ For Each lstitm In lst
             On Error GoTo 0
             Next
            showdict ipa
-            'Debug.Print lstitm.Name & "_Ö±¾¶ÊÇ" & "XX" & "_ºñ¶ÈÊÇ" & "XX"
-    Case LCase("ThickSurface")  'ÅĞ¶¨ÎªÊÇ¼ÓºñÇúÃæ
-        'ÒÔÏÂ´úÂë»ñÈ¡¼ÓºñÇúÃæµÄ²ÎÊıĞÅÏ¢£¬Ê¹ÓÃÁËdebug.printÊä³ö£¬¿ÉÒÔĞŞ¸ÄÎªÊä³öµ½excel
-        'À©Õ¹´úÂëÒÔÊä³ö¸ü¶àĞÅÏ¢
-         ' Debug.Print lstitm.Name & "ÊÇ¼ÓºñÇúÃæ"
-             tk = lstitm.TopOffset.Value '»ñÈ¡¼ÓºñÇúÃæµÄºñ¶È
-                Set oSweep = GetParentSweep(oprt, lstitm) '»ñÈ¡¼ÓºñÇúÃæµÄsweep
-                    Set oCurve = GetParentcurve(oprt, oSweep) '»ñÈ¡µÄsweepµÄ¸¸¼¶ÇúÏß
-                    lg = getlength(oCurve)   '»ñÈ¡ÇúÏß³¤¶È
-                Debug.Print lstitm.Name & "_³¤¶ÈÊÇ"; Round(lg, 1) & "_ºñ¶ÈÊÇ" & tk  'Êä³öºñ¶ÈºÍ³¤¶È£¬
+            'Debug.Print lstitm.Name & "_ç›´å¾„æ˜¯" & "XX" & "_åšåº¦æ˜¯" & "XX"
+    Case LCase("ThickSurface")  'åˆ¤å®šä¸ºæ˜¯åŠ åšæ›²é¢
+        'ä»¥ä¸‹ä»£ç è·å–åŠ åšæ›²é¢çš„å‚æ•°ä¿¡æ¯ï¼Œä½¿ç”¨äº†debug.printè¾“å‡ºï¼Œå¯ä»¥ä¿®æ”¹ä¸ºè¾“å‡ºåˆ°excel
+        'æ‰©å±•ä»£ç ä»¥è¾“å‡ºæ›´å¤šä¿¡æ¯
+         ' Debug.Print lstitm.Name & "æ˜¯åŠ åšæ›²é¢"
+             tk = lstitm.TopOffset.Value 'è·å–åŠ åšæ›²é¢çš„åšåº¦
+                Set oSweep = GetParentSweep(oprt, lstitm) 'è·å–åŠ åšæ›²é¢çš„sweep
+                    Set oCurve = GetParentcurve(oprt, oSweep) 'è·å–çš„sweepçš„çˆ¶çº§æ›²çº¿
+                    lg = getlength(oCurve)   'è·å–æ›²çº¿é•¿åº¦
+                Debug.Print lstitm.Name & "_é•¿åº¦æ˜¯"; Round(lg, 1) & "_åšåº¦æ˜¯" & tk  'è¾“å‡ºåšåº¦å’Œé•¿åº¦ï¼Œ
     End Select
  Next
 End Sub

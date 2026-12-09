@@ -1,221 +1,163 @@
-Attribute VB_Name = "RW_Cbom"
-'------ºêĞÅÏ¢-----------------------------------------------------
+'------å®ä¿¡æ¯-----------------------------------------------------
 '{GP:1}
 '{Ep:cBom}
-'{Caption:BOM¹ÜÀí}
-'{ControlTipText:Ò»¼üÉú³ÉBOM(±ê×¼/GX¸ñÊ½)¼°ExcelĞŞ¸ÄË«ÏòÍ¬²½»ØCATIA}
+'{Caption:BOMç®¡ç†}
+'{ControlTipText:ä¸€é”®ç”ŸæˆBOM(æ ‡å‡†/GXæ ¼å¼)åŠExcelä¿®æ”¹åŒå‘åŒæ­¥å›CATIA}
 '{BackColor:16744703}
-'------µ¯´°¿Ø¼ş----------------------------------------------------
-' %UI Label lbL_jpzcs  ¼üÅÌÔì³µÊÖ³öÆ· #FFFF00
-' %UI CheckBox chk_capture   ÊÇ·ñÍ¬Ê±½ØÍ¼µ½catia
-' %UI CheckBox chk_GXfmt   ÊÇ·ñGX¸ñÊ½
-' %UI CheckBox chk_syncInst   »ØĞ´Ê±ÅÅĞòÊµÀıÃû
-' %UI Button btn_GenBOM  Éú³ÉBOMµ½Excel
-' %UI Button btn_SyncBOM  »ØĞ´ĞŞ¸Äµ½CATIA
+'------å¼¹çª—æ§ä»¶----------------------------------------------------
+' %UI Label lbL_jpzcs  é”®ç›˜é€ è½¦æ‰‹å‡ºå“ #FFFF00
+' %UI CheckBox chk_capture   æ˜¯å¦åŒæ—¶æˆªå›¾åˆ°catia
+' %UI CheckBox chk_GXfmt   æ˜¯å¦GXæ ¼å¼
+' %UI CheckBox chk_syncInst   å›å†™æ—¶æ’åºå®ä¾‹å
+' %UI Button btn_GenBOM  ç”ŸæˆBOMåˆ°Excel
+' %UI Button btn_SyncBOM  å›å†™ä¿®æ”¹åˆ°CATIA
 Option Explicit
+
 Private mWD As Cls_DynaWD
 Private Const mdlname As String = "RW_Cbom"
-' Ö÷Èë¿Ú£ºÆô¶¯·ÇÄ£Ì¬Ğü¸¡¹¤¾ßÀ¸
+
+' ä¸»å…¥å£ï¼šå¯åŠ¨éæ¨¡æ€æ‚¬æµ®å·¥å…·æ 
 Sub cBom()
-    If Not KCL.CanExecute("ProductDocument,partdocument") Then Exit Sub
-    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
+    If Not KCL.CanExecute("ProductDocument,PartDocument") Then Exit Sub
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
     Set mWD = New Cls_DynaWD
     mWD.ShowToolbar mdlname
 End Sub
-' ÊµÊ±¶ÁÈ¡¸´Ñ¡¿ò×´Ì¬£¨·ÇÄ£Ì¬¹¤¾ßÀ¸Ö±½Ó¶Á¿Ø¼ş Value£©
-Private Function GetChkState(ByVal ctrlName As String, Optional ByVal defVal As Boolean = False) As Boolean
-    GetChkState = defVal
-    If mWD Is Nothing Then Exit Function
-    Dim chk As Object
-    On Error Resume Next
-    Set chk = mWD.GetCtrlbyname(ctrlName)
-    If Not chk Is Nothing Then
-        GetChkState = CBool(chk.Value)
-    End If
-    On Error GoTo 0
-End Function
-' ¾²Ä¬»ñÈ¡µ±Ç°¼¤»îÎÄµµµÄ¶¥²ã¸ù²úÆ·£¨Ìø¹ı½»»¥Ñ¡Ôñµ¯´°£©
-Private Function GetActiveRootProduct() As Object
-    Set GetActiveRootProduct = Nothing
-    On Error Resume Next
-    If CATIA.Documents.count > 0 Then
-        Set GetActiveRootProduct = CATIA.ActiveDocument.Product
-    End If
-    On Error GoTo 0
-End Function
+
 ' ==============================================================================
-' °´Å¥ 1£ºÉú³É BOM µ½ Excel£¨Áãµ¯´°Ö±½Óµ¼³öÕû¸öµ±Ç°×Ü³É£©
+' æŒ‰é’® 1ï¼šç”Ÿæˆ BOM åˆ° Excel
 ' ==============================================================================
 Sub btn_GenBOM_click()
-    If Not KCL.CanExecute("ProductDocument,partdocument") Then Exit Sub
+    If Not KCL.CanExecute("ProductDocument,PartDocument") Then Exit Sub
     Dim iprd As Object: Set iprd = GetActiveRootProduct()
-    If IsNothing(iprd) Then
-        MsgBox "Î´ÄÜ»ñÈ¡µ½µ±Ç°ÎÄµµµÄ²úÆ·¸ù½Úµã£¬Çë¼ì²éÎÄµµ×´Ì¬£¡", vbExclamation, "ÌáÊ¾"
-        Exit Sub
-    End If
+    If iprd Is Nothing Then Exit Sub
+    
     Dim isCapture As Boolean: isCapture = GetChkState("chk_capture", False)
     Dim isGXFmt As Boolean:   isGXFmt = GetChkState("chk_GXfmt", False)
-    CATIA.StartCommand ("* iso")
-    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
-    Set Pdm.CurrentProduct = iprd
-    ' È·±£ Excel ¹¤×÷±í¶ÔÏóÓĞĞ§
-    If IsNothing(gws) Then
-        Set xlm = New Cls_XLM
-    Else
-        On Error Resume Next
-        Dim testName As String: testName = gws.Name
-        If Err.Number <> 0 Then
-            Err.Clear
-            Set xlm = New Cls_XLM
-        End If
-        On Error GoTo 0
-    End If
+
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
+    If XLM Is Nothing Then Set XLM = New Cls_XLM
+    Set PDM.CurrentProduct = iprd
+    
+    ' 1. æ›´æ–°è´¨é‡å¹¶é‡‡é›† BOM æ•°æ®
     Call Cal_Mass
+    Dim bomlns() As Bomline: bomlns = PDM.ProduceBOM(iprd)
+    
+    ' 2. å¯¼å‡ºåˆ° Excelï¼ˆè½¬æ¢ä¸æ’ç‰ˆå®Œå…¨äº¤ç”± Cls_XLM è‡ªæ²»ï¼‰
     Dim startRow As Long, colPN As Long, colPic As Long
-    Dim bomlns() As Bomline: bomlns = Pdm.ProduceBOM(iprd)
-        If Not isGXFmt Then
-        startRow = 2: colPN = MapBOM.PN: colPic = 7
-        xlm.push2XL_bom ConvertBOM_Standard(bomlns), startRow
+    If Not isGXFmt Then
+        startRow = 2: colPN = MapBOM.pn: colPic = 7
+        XLM.push2XL_bom bomlns, startRow
     Else
-        startRow = 5: colPN = MapGX.PN: colPic = 14
-        xlm.push2XL_gxbom ConvertBOM_GX(bomlns), startRow
+        startRow = 5: colPN = MapGX.pn: colPic = 14
+        XLM.push2XL_gxbom bomlns, startRow
     End If
+        
+
+    ' 3. æŒ‰éœ€æ‰¹é‡æ’å…¥æˆªå›¾
     If isCapture Then
+        CATIA.StartCommand "* iso"
         Call CapPrd(iprd)
-        Call xlm.push2XL_pic(startRow, colPN, colPic, g_Picpath)
+        XLM.push2XL_pic startRow, colPN, colPic, g_Picpath
+        If g_Picpath <> "" Then KCL.ClearDir (g_Picpath): g_Picpath = ""
     End If
-Cleanup:
-    On Error Resume Next
-        Set iprd = Nothing
-        xlm.xlshow
-        If g_Picpath <> "" Then
-            KCL.ClearDir (g_Picpath)
-            g_Picpath = ""
-        End If
-        Err.Clear
-    On Error GoTo 0
+    
+    XLM.xlshow
 End Sub
+
 ' ==============================================================================
-' °´Å¥ 2£º½«µ±Ç° Excel BOM ±íµÄĞŞ¸ÄË«ÏòÍ¬²½»Ø CATIA ½á¹¹Ê÷£¨Áãµ¯´°Ö±½ÓÍ¬²½£©
+' æŒ‰é’® 2ï¼šExcel ä¿®æ”¹åŒå‘åŒæ­¥å› CATIAï¼ˆå…¨å†…å­˜æ•°ç»„æé€Ÿè¯»å–ï¼‰
 ' ==============================================================================
-   Sub btn_SyncBOM_click()
-    If Not KCL.CanExecute("ProductDocument,partdocument") Then Exit Sub
+Sub btn_SyncBOM_click()
+    If Not KCL.CanExecute("ProductDocument,PartDocument") Then Exit Sub
     Dim iprd As Object: Set iprd = GetActiveRootProduct()
-    If IsNothing(iprd) Then
-        MsgBox "Î´ÄÜ»ñÈ¡µ½µ±Ç°ÎÄµµµÄ²úÆ·¸ù½Úµã£¡", vbExclamation, "ÌáÊ¾"
+    If iprd Is Nothing Then Exit Sub
+    
+    ' 1. é”å®šå½“å‰ç”¨æˆ·æ­£åœ¨æŸ¥çœ‹çš„ Excel æ´»åŠ¨è¡¨
+    Dim xlWs As Object: Set xlWs = GetActiveExcelSheet()
+    If xlWs Is Nothing Then
+        MsgBox "æœªæ£€æµ‹åˆ°æ‰“å¼€çš„ Excel è¡¨æ ¼ï¼", vbExclamation, "æç¤º"
         Exit Sub
     End If
-    Dim isSyncInst As Boolean: isSyncInst = GetChkState("chk_syncInst", True)
-    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
-    Set Pdm.CurrentProduct = iprd
-    ' ÓÅÏÈÊ¹ÓÃµ±Ç°¹¤¾ßÀ¸³ÖÓĞµÄÈ«¾Ö¹¤×÷±í gws£¬ÈôÎª¿ÕÔÙ³¢ÊÔ GetObject »ñÈ¡Íâ²¿ Excel
-    Dim xlWs As Object
-    On Error Resume Next
-    If Not IsNothing(gws) Then
-        Dim testN As String: testN = gws.Name
-        If Err.Number = 0 Then Set xlWs = gws
-        Err.Clear
-    End If
-    If xlWs Is Nothing Then
-        Dim xlApp As Object
-        Set xlApp = GetObject(, "Excel.Application")
-        If Not xlApp Is Nothing Then Set xlWs = xlApp.ActiveSheet
-    End If
-    On Error GoTo 0
-    If xlWs Is Nothing Then
-        MsgBox "Î´¼ì²âµ½´ò¿ªµÄ Excel ±í¸ñ£¡", vbExclamation, "ÌáÊ¾"
-        Exit Sub
-    End If
-    ' Ê¶±ğ±íÍ·²¢Ñ¡¶¨¶ÔÓ¦µÄÈ«¾ÖÁĞÓ³ÉäÅäÖÃ
+    
+    If XLM Is Nothing Then Set XLM = New Cls_XLM
+    
+    ' 2. è‡ªåŠ¨è¯†åˆ«æ¨¡æ¿ç±»å‹ï¼ˆæ ‡å‡† BOM æˆ– GX æ ¼å¼ï¼‰
     Dim startRow As Long, curMap As p2col_map
     If Trim$(CStr(xlWs.Cells(1, MapBOM.UID).Value)) = "UID" Then
         startRow = 2: curMap = MapBOM
     ElseIf Trim$(CStr(xlWs.Cells(4, MapGX.UID).Value)) = "UID" Then
         startRow = 5: curMap = MapGX
     Else
-        MsgBox "±íÍ·Ğ£ÑéÎ´Í¨¹ı£¡µ±Ç°»î¶¯±íÃû£º" & xlWs.Name, vbExclamation, "Õï¶ÏÌáÊ¾"
+        MsgBox "å·¥ä½œè¡¨ [" & xlWs.Name & "] è¡¨å¤´æ ¡éªŒæœªé€šè¿‡ï¼", vbExclamation, "è¯Šæ–­æç¤º"
         Exit Sub
     End If
+    
+    ' 3. ä¸€æ¬¡æ€§å°†æ•´ä¸ªè¡¨æ ¼è¯»å…¥å†…å­˜äºŒç»´æ•°ç»„ï¼ˆé¿å…é€æ ¼ COM é€šä¿¡ï¼‰
     Dim uidCol As Long: uidCol = curMap.UID
-    Dim lastRow As Long: lastRow = xlWs.Cells(xlWs.rows.count, uidCol).End(-4162).row
+    Dim lastRow As Long: lastRow = xlWs.Cells(xlWs.rows.count, uidCol).End(xlUp).row
     If lastRow < startRow Then
-        MsgBox "¹¤×÷±í [" & xlWs.Name & "] µÚ " & uidCol & " ÁĞÎ´¶ÁÈ¡µ½Êı¾İ£¡", vbExclamation, "Õï¶ÏÌáÊ¾"
+        MsgBox "å·¥ä½œè¡¨ [" & xlWs.Name & "] æœªè¯»å–åˆ°æœ‰æ•ˆæ•°æ®è¡Œï¼", vbExclamation, "æç¤º"
         Exit Sub
     End If
+    
+    Dim maxCol As Long: maxCol = xlWs.Cells(startRow - 1, xlWs.Columns.count).End(xlToLeft).Column
+    If maxCol < uidCol Then maxCol = uidCol
+    Dim rawArr As Variant: rawArr = xlWs.Range(xlWs.Cells(startRow, 1), xlWs.Cells(lastRow, maxCol)).Value
+    
+    ' 4. åœ¨çº¯å†…å­˜ä¸­æ„å»ºåŒæ­¥æ˜ å°„å­—å…¸
     Dim dictSync As Object: Set dictSync = KCL.InitDic(vbBinaryCompare)
-    Dim r As Long, uKey As String
-    For r = startRow To lastRow
-        uKey = Trim$(CStr(xlWs.Cells(r, uidCol).Value))
-        If uKey <> "" And Not dictSync.Exists(uKey) Then
-            Dim uInfo As Cls_PropInfo: Set uInfo = New Cls_PropInfo
-            uInfo.PN = Trim$(CStr(xlWs.Cells(r, curMap.PN).Value))
-            uInfo.Nom = Trim$(CStr(xlWs.Cells(r, curMap.Nom).Value))
-            uInfo.Def = Trim$(CStr(xlWs.Cells(r, curMap.Def).Value))
-            If curMap.Inst > 0 Then uInfo.Inst = Trim$(CStr(xlWs.Cells(r, curMap.Inst).Value))
-            uInfo.Mat = Trim$(CStr(xlWs.Cells(r, curMap.Mat).Value))
-            If curMap.Dens > 0 Then uInfo.Dens = Trim$(CStr(xlWs.Cells(r, curMap.Dens).Value))
-            If curMap.Thk > 0 Then uInfo.Thk = Trim$(CStr(xlWs.Cells(r, curMap.Thk).Value))
-            uInfo.ExcelRow = r
-            dictSync.Add uKey, uInfo
+    Dim r As Long, uidVal As String
+    For r = 1 To UBound(rawArr, 1)
+        uidVal = Trim$(CStr(rawArr(r, uidCol)))
+        If uidVal <> "" And Not dictSync.Exists(uidVal) Then
+            Dim info As Cls_PropInfo: Set info = New Cls_PropInfo
+            info.pn = Trim$(CStr(rawArr(r, curMap.pn)))
+            info.nom = Trim$(CStr(rawArr(r, curMap.nom)))
+            info.def = Trim$(CStr(rawArr(r, curMap.def)))
+            info.mat = Trim$(CStr(rawArr(r, curMap.mat)))
+            If curMap.dens > 0 Then info.dens = Trim$(CStr(rawArr(r, curMap.dens)))
+            If curMap.thk > 0 Then info.thk = Trim$(CStr(rawArr(r, curMap.thk)))
+            info.xlrow_rv = startRow + r - 1
+            dictSync.Add uidVal, info
         End If
     Next r
-    ' Ö´ĞĞÈ«Ê÷£¨°üº¬¶¥²ã¸ù½Úµã£©Ò»¶ÔÒ»Ë«Ïò»ØĞ´
-    Dim resMsg As String
-    resMsg = Pdm.SyncBomToCatia(iprd, dictSync, xlWs, uidCol, isSyncInst)
-    On Error Resume Next: iprd.Update: On Error GoTo 0
-    MsgBox resMsg, vbInformation, "BOM Ë«ÏòÍ¬²½½á¹û"
+    
+    ' 5. æ‰§è¡Œå…¨æ ‘åŒæ­¥å¹¶æç¤ºç»“æœ
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
+    Dim isSyncInst As Boolean: isSyncInst = GetChkState("chk_syncInst", False)
+    Dim resMsg As String: resMsg = PDM.SyncBomToCatia(iprd, dictSync, xlWs, uidCol, isSyncInst)
+    MsgBox resMsg, vbInformation, "BOM åŒå‘åŒæ­¥ç»“æœ"
 End Sub
+
 ' ==============================================================================
-' Êı¾İ×ª»»º¯Êı£ºBomline() ¡ú ¶şÎ¬Êı×é£¨×Ô¶¯ÂñÈëÒş²ØµÄ .UID Ãªµã£©
+' ç§æœ‰è¾…åŠ©å‡½æ•°ï¼ˆé«˜åº¦å†…èšï¼‰
 ' ==============================================================================
-Private Function ConvertBOM_Standard(data() As Bomline) As Variant
-    Dim rowCount As Long: rowCount = UBound(data)
-    Dim colCount As Long: colCount = 18
-    Dim arr2D As Variant: ReDim arr2D(1 To rowCount, 1 To colCount)
-    Dim i As Long
-    For i = 1 To rowCount
-        With data(i)
-            arr2D(i, 1) = i                     ' No. ±àºÅ
-            arr2D(i, 2) = .level                ' Layout ²ã¼¶
-            arr2D(i, 8) = .Quantity
-            arr2D(i, 9) = .mass
-            arr2D(i, 14) = .material
-            arr2D(i, MapBOM.PN) = .partNumber
-            arr2D(i, MapBOM.Nom) = .Nomenclature
-            arr2D(i, MapBOM.Def) = .Definition
-            arr2D(i, MapBOM.Inst) = .InstanceName
-            arr2D(i, MapBOM.Mat) = .material
-            arr2D(i, MapBOM.Thk) = .thickness
-            arr2D(i, MapBOM.UID) = .UID
-            arr2D(i, MapBOM.Dens) = .Density
-        End With
-    Next i
-    ConvertBOM_Standard = arr2D
+Private Function GetChkState(ByVal ctrlName As String, Optional ByVal defVal As Boolean = False) As Boolean
+    GetChkState = defVal
+    If mWD Is Nothing Then Exit Function
+    On Error Resume Next
+    Dim chk As Object: Set chk = mWD.GetCtrlbyname(ctrlName)
+    If Not chk Is Nothing Then GetChkState = CBool(chk.Value)
+    On Error GoTo 0
 End Function
 
-Private Function ConvertBOM_GX(data() As Bomline) As Variant
-    Dim rowCount As Long: rowCount = UBound(data)
-    Dim colCount As Long: colCount = 20
-    Dim arr2D As Variant: ReDim arr2D(1 To rowCount, 1 To colCount)
-    Dim i As Long
-    For i = 1 To rowCount
-        With data(i)
-            arr2D(i, 1) = i
-            arr2D(i, 2) = IIf(.level = 1, 1, "")
-            arr2D(i, 3) = IIf(.level = 2, 2, "")
-            arr2D(i, 4) = IIf(.level = 3, 3, "")
-            arr2D(i, 5) = IIf(.level = 4, 4, "")
-            arr2D(i, MapGX.PN) = .partNumber
-            arr2D(i, MapGX.Nom) = .Nomenclature
-            arr2D(i, MapGX.Def) = .Definition
-            arr2D(i, MapGX.Inst) = .InstanceName
-            arr2D(i, MapGX.Mat) = .material
-            arr2D(i, 15) = .Quantity
-            arr2D(i, 16) = "PCS"
-            arr2D(i, 17) = .mass * 1000
-            arr2D(i, 18) = "Calculated"
-            arr2D(i, MapGX.UID) = .UID
-        End With
-    Next i
-    ConvertBOM_GX = arr2D
+Private Function GetActiveRootProduct() As Object
+    On Error Resume Next
+    If CATIA.Documents.count > 0 Then Set GetActiveRootProduct = CATIA.ActiveDocument.Product
+    On Error GoTo 0
+    If GetActiveRootProduct Is Nothing Then
+        MsgBox "æœªèƒ½è·å–åˆ°å½“å‰æ–‡æ¡£çš„äº§å“æ ¹èŠ‚ç‚¹ï¼Œè¯·æ£€æŸ¥æ–‡æ¡£çŠ¶æ€ï¼", vbExclamation, "æç¤º"
+    End If
+End Function
+
+Private Function GetActiveExcelSheet() As Object
+    On Error Resume Next
+    Dim extApp As Object: Set extApp = GetObject(, "Excel.Application")
+    If Not extApp Is Nothing Then
+        Set GetActiveExcelSheet = extApp.ActiveSheet
+        Set xlApp = extApp
+        Set gws = GetActiveExcelSheet
+    End If
+    On Error GoTo 0
 End Function

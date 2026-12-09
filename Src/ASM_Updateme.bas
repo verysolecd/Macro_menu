@@ -1,8 +1,7 @@
-Attribute VB_Name = "ASM_Updateme"
 '{GP:3}
 '{Ep:Upall}
-'{Caption:更新零件}
-'{ControlTipText:遍历结构树并更新}
+'{Caption:鏇存柊闆朵欢}
+'{ControlTipText:閬嶅巻缁撴瀯鏍戝苟鏇存柊}
 Private Const mdlname As String = "ASM_Updateme"
 Sub Upall()
    If Not CanExecute("ProductDocument,partdocument") Then Exit Sub
@@ -27,4 +26,3 @@ On Error Resume Next
     Next
 On Error GoTo 0
 End Sub
-

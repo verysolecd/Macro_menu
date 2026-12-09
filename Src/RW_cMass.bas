@@ -1,61 +1,73 @@
-Attribute VB_Name = "RW_cMass"
 '{GP:1}
 '{Ep:Cal_Mass_m}
-'{Caption:µ¸¥˙÷ÿ¡ø}
-'{ControlTipText:—°‘Ò“™±ª∂¡»°ªÚ–ﬁ∏ƒµƒ≤˙∆∑}
+'{Caption:Ëø≠‰ª£ÈáçÈáè}
+'{ControlTipText:ÈÄâÊã©Ë¶ÅË¢´ËØªÂèñÊàñ‰øÆÊîπÁöÑ‰∫ßÂìÅ}
 '{BackColor:}
-'  %UI Label  lblInfo  «Î—°‘Ò≤Ÿ◊˜£∫
-'  %UI Button btna  ∏¸–¬÷ÿ¡ø
-'  %UI Button btnb ∏¸–¬LV2÷ÿ¡ø
+'  %UI Label  lblInfo  ËØ∑ÈÄâÊã©Êìç‰ΩúÔºö
+'  %UI Button btna  Êõ¥Êñ∞ÈáçÈáè
+'  %UI Button btnb Êõ¥Êñ∞LV2ÈáçÈáè
+Option Explicit
+
 Private mWD As Cls_DynaWD
 Private Const mdlname As String = "RW_cMass"
+
 Sub Cal_Mass_m()
     If Not KCL.CanExecute("ProductDocument") Then Exit Sub
-    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
-    '==…˙≥…UItoolbar-===================
-   Set mWD = New Cls_DynaWD
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
+    Set mWD = New Cls_DynaWD
     mWD.ShowToolbar mdlname
 End Sub
+
 Sub btna_click()
- On Error Resume Next
-       Cal_Mass
-   If Err.Number > 0 Then
-        MsgBox "≥Ã–Ú¥ÌŒÛ,«Î»∑»œ¡„º˛ƒ£∞Â «∑Ò”¶”√£∫" & Err.Description, vbCritical
-   Else
-        MsgBox "÷ÿ¡ø“—º∆À„"
-   End If
-     On Error GoTo 0
+    On Error Resume Next
+    Err.Clear
+    Cal_Mass
+    If Err.Number <> 0 Then
+        MsgBox "Á®ãÂ∫èÈîôËØØÔºåËØ∑Á°ÆËÆ§Èõ∂‰ª∂Ê®°ÊùøÊòØÂê¶Â∫îÁî®Ôºö" & Err.Description, vbCritical
+    Else
+        MsgBox "ÈáçÈáèÂ∑≤ËÆ°ÁÆóÔºÅ", vbInformation
+    End If
+    On Error GoTo 0
 End Sub
 
 Sub btnb_click()
     L2Mass
-    MsgBox "LV2÷ÿ¡ø“—º∆À„"
+    MsgBox "LV2ÈáçÈáèÂ∑≤ËÆ°ÁÆóÔºÅ", vbInformation
 End Sub
-Public Sub Cal_Mass()
-   If Pdm.CurrentProduct Is Nothing Then Call setgprd: Err.Clear
-        If Not Pdm.CurrentProduct Is Nothing Then
-        Set oprd = Pdm.CurrentProduct
-            Pdm.Assmass oprd
-        End If
-End Sub
-Sub L2Mass()
-   If Pdm.CurrentProduct Is Nothing Then Call setgprd: Err.Clear
-   Set oprd = Pdm.CurrentProduct
-   Call LV2_Mass(oprd, 1)
-    Set oprd = Nothing
-End Sub
-Function LV2_Mass(oprd, Lv)
-        If Lv <= 3 Then
-                Set children = oprd.Products
-                If children.count > 0 Then
-                    For i = 1 To children.count
-                        Call LV2_Mass(children.item(i), Lv + 1)
-                        total = total + children.item(i).ReferenceProduct.UserRefProperties.item("Mass").Value
-                    Next
-                        oprd.ReferenceProduct.UserRefProperties.item("Mass").Value = total
-                Else
-                        total = oprd.ReferenceProduct.UserRefProperties.item("Mass").Value
-                End If
-        End If
-End Function
 
+Public Sub Cal_Mass()
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
+    If PDM.CurrentProduct Is Nothing Then Set PDM.CurrentProduct = KCL.defPrd()
+    If Not PDM.CurrentProduct Is Nothing Then
+        PDM.Assmass PDM.CurrentProduct
+    End If
+End Sub
+
+Sub L2Mass()
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
+    If PDM.CurrentProduct Is Nothing Then Set PDM.CurrentProduct = KCL.defPrd()
+    If Not PDM.CurrentProduct Is Nothing Then
+        Call LV2_Mass(PDM.CurrentProduct, 1)
+    End If
+End Sub
+
+Private Function LV2_Mass(ByVal oprd As Object, ByVal Lv As Long) As Double
+    Dim total As Double: total = 0
+    On Error Resume Next
+    If Lv <= 3 Then
+        Dim children As Products: Set children = oprd.Products
+        If children.count > 0 Then
+            Dim i As Long
+            For i = 1 To children.count
+                total = total + LV2_Mass(children.item(i), Lv + 1)
+            Next i
+            oprd.ReferenceProduct.UserRefProperties.item("Mass").Value = total
+        Else
+            total = val(oprd.ReferenceProduct.UserRefProperties.item("Mass").Value)
+        End If
+    Else
+        total = val(oprd.ReferenceProduct.UserRefProperties.item("Mass").Value)
+    End If
+    On Error GoTo 0
+    LV2_Mass = total
+End Function

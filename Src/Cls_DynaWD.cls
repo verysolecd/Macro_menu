@@ -1,58 +1,49 @@
-VERSION 1.0 CLASS
-BEGIN
-  MultiUse = -1  'True
-END
-Attribute VB_Name = "Cls_DynaWD"
-Attribute VB_GlobalNameSpace = False
-Attribute VB_Creatable = False
-Attribute VB_PredeclaredId = False
-Attribute VB_Exposed = False
 '===========================================================================
 ' Cls_DynaWD
-' Í³Ò»µÄ¶¯Ì¬UIÒıÇæ ¡ª¡ª °´Å¥Éú³É¡¢ÊÂ¼ş°ó¶¨¡¢½á¹ûÊÕ¼¯
+' ç»Ÿä¸€çš„åŠ¨æ€UIå¼•æ“ â€”â€” æŒ‰é’®ç”Ÿæˆã€äº‹ä»¶ç»‘å®šã€ç»“æœæ”¶é›†
 '===========================================================================
-'----ÒÔÏÂÎªµ¯´°µÄ±êÌâºÍ¿Ø¼ş¸ñÊ½£¬Ğ´ÈëÄ£¿éÍ·²¿×¢ÊÍ¼´¿É----
-'±êÌâ¸ñÊ½Îª %Title <Caption/Text>
-'¿Ø¼ş¸ñÊ½Îª %UI <ControlType> <ControlName> <Caption/Text><16bit_Colorcode>
+'----ä»¥ä¸‹ä¸ºå¼¹çª—çš„æ ‡é¢˜å’Œæ§ä»¶æ ¼å¼ï¼Œå†™å…¥æ¨¡å—å¤´éƒ¨æ³¨é‡Šå³å¯----
+'æ ‡é¢˜æ ¼å¼ä¸º %Title <Caption/Text>
+'æ§ä»¶æ ¼å¼ä¸º %UI <ControlType> <ControlName> <Caption/Text><16bit_Colorcode>
 '===========================================================================
 
-' 2ÖÖÊı¾İ¼ÓÔØÄ£Ê½:
-'   1. getUIcfgfromModDEC  ¡ª¡ª ½âÎöÄ£¿éÍ·²¿ %UI / %Title ×¢ÊÍ (¶ş¼¶µ¯´°)
-'   2. AddUIElement        ¡ª¡ª ´¿´úÂëÊÖ¶¯×·¼Ó¿Ø¼ş¶¨Òå (À©Õ¹)
-' 3ÖÖÏÔÊ¾Ä£Ê½:
-'   Show       ¡ª¡ª Ä£Ì¬/·ÇÄ£Ì¬µ¯´° (Ìæ´ú cls_dynaFrm.Show)
-'   ShowToolbar¡ª¡ª ·ÇÄ£Ì¬¹¤¾ßÀ¸     (Ìæ´ú cls_dynaFrm.ShowToolbar)
-'   Alert      ¡ª¡ª ĞÅÏ¢µ¯´°         (Ìæ´ú cls_dynaFrm.Alert)
+' 2ç§æ•°æ®åŠ è½½æ¨¡å¼:
+'   1. getUIcfgfromModDEC  â€”â€” è§£ææ¨¡å—å¤´éƒ¨ %UI / %Title æ³¨é‡Š (äºŒçº§å¼¹çª—)
+'   2. AddUIElement        â€”â€” çº¯ä»£ç æ‰‹åŠ¨è¿½åŠ æ§ä»¶å®šä¹‰ (æ‰©å±•)
+' 3ç§æ˜¾ç¤ºæ¨¡å¼:
+'   Show       â€”â€” æ¨¡æ€/éæ¨¡æ€å¼¹çª— (æ›¿ä»£ cls_dynaFrm.Show)
+'   ShowToolbarâ€”â€” éæ¨¡æ€å·¥å…·æ      (æ›¿ä»£ cls_dynaFrm.ShowToolbar)
+'   Alert      â€”â€” ä¿¡æ¯å¼¹çª—         (æ›¿ä»£ cls_dynaFrm.Alert)
 
-'showtoolbar¿ÉÒÔÓĞ¶àÖÖÏÔÊ¾Ä£Ê½£¬¾ßÌå²Î¿¼
-'1   MDL_MaterialColors£ºÊµÏÖÍ³Ò»»Øµ÷º¯Êı: CLickHandler() »Ø´«ÁË°´Å¥Ãû×Ö
-'2   ²»Í³Ò»»Øµ÷£¬Ö±½Ó»Øµ÷µ÷ÓÃ¶ÔÓ¦×Óº¯Êı
-'Á½ÖÖ¶¼ĞèÒª»Øµ÷º¯ÊıÊÇ¹«¹²µÄ
+'showtoolbarå¯ä»¥æœ‰å¤šç§æ˜¾ç¤ºæ¨¡å¼ï¼Œå…·ä½“å‚è€ƒ
+'1   MDL_MaterialColorsï¼šå®ç°ç»Ÿä¸€å›è°ƒå‡½æ•°: CLickHandler() å›ä¼ äº†æŒ‰é’®åå­—
+'2   ä¸ç»Ÿä¸€å›è°ƒï¼Œç›´æ¥å›è°ƒè°ƒç”¨å¯¹åº”å­å‡½æ•°
+'ä¸¤ç§éƒ½éœ€è¦å›è°ƒå‡½æ•°æ˜¯å…¬å…±çš„
 
-' ½á¹û»ØÊÕ:
+' ç»“æœå›æ”¶:
 '   Results / btnClicked / IsCancelled
-'µ÷ÓÃ·½Ê½:
-'1.È«ÊÖ¶¯£¬ÊÊºÏÉÙÊı°´Å¥ºÍfunction
+'è°ƒç”¨æ–¹å¼:
+'1.å…¨æ‰‹åŠ¨ï¼Œé€‚åˆå°‘æ•°æŒ‰é’®å’Œfunction
 '    Dim oWD: Set oWD = KCL.new_spWD(mdlname, 1): oWD.Show
 '    Select Case oWD.btnClicked
 '          Case "btn_copy":    Call cpChildren
 '          Case "btn_delete":  Call DeleteChildren
 '          Case Else:          Exit Sub
 '      End Select
-'2. ×Ô¶¯»¯1
-'±äÁ¿ ×÷ÓÃ
-'mWD ¶¯Ì¬´°ÌåÊµÀı(CAT_springWD)
-'mEventCol   ÊÂ¼ş´¦ÀíÆ÷¼¯ºÏ£¨·ÀÖ¹±» GC »ØÊÕ£©
-'mResultDict Ä£Ì¬´°Ìå½á¹û×Öµä(µã»÷°´Å¥?ÊäÈëÖµ)
-'mIsAlertMode ÌáÊ¾¿òÄ£Ê½¿ª¹Ø
+'2. è‡ªåŠ¨åŒ–1
+'å˜é‡ ä½œç”¨
+'mWD åŠ¨æ€çª—ä½“å®ä¾‹(CAT_springWD)
+'mEventCol   äº‹ä»¶å¤„ç†å™¨é›†åˆï¼ˆé˜²æ­¢è¢« GC å›æ”¶ï¼‰
+'mResultDict æ¨¡æ€çª—ä½“ç»“æœå­—å…¸(ç‚¹å‡»æŒ‰é’®?è¾“å…¥å€¼)
+'mIsAlertMode æç¤ºæ¡†æ¨¡å¼å¼€å…³
 
 '===========================================================================
 Option Explicit
-' --- ¿Ø¼ş¶¨ÒåÁĞ±í (ArrayList of Dictionary) ---
-Private mCtrlDefs As Object       ' Ã¿¸öÔªËØ: Dict{Type, Name, Caption, Color}
-' --- ´°Ìå±êÌâ ---
+' --- æ§ä»¶å®šä¹‰åˆ—è¡¨ (ArrayList of Dictionary) ---
+Private mCtrlDefs As Object       ' æ¯ä¸ªå…ƒç´ : Dict{Type, Name, Caption, Color}
+' --- çª—ä½“æ ‡é¢˜ ---
 Private mTitle As String
-Private mWD As Object             ' CAT_springWD ´°ÌåÊµÀı
+Private mWD As Object             ' CAT_springWD çª—ä½“å®ä¾‹
 Private mEventCol As Collection
 Private mResultDict As Object
 Private mExecuted As Boolean
@@ -61,7 +52,7 @@ Private mPassBtn As Boolean
 Private mIsAlertMode As Boolean
 Private mAlertMsg As String
 Private mPjtPath As String
-' --- ¼ôÌù°åÏà¹ØAPI (Alert¸´ÖÆ¹¦ÄÜ) ---
+' --- å‰ªè´´æ¿ç›¸å…³API (Alertå¤åˆ¶åŠŸèƒ½) ---
 Private Declare PtrSafe Function OpenClipboard Lib "user32" (ByVal hwnd As LongPtr) As Long
 Private Declare PtrSafe Function EmptyClipboard Lib "user32" () As Long
 Private Declare PtrSafe Function CloseClipboard Lib "user32" () As Long
@@ -72,10 +63,9 @@ Private Declare PtrSafe Function GlobalUnlock Lib "kernel32" (ByVal hMem As Long
 Private Declare PtrSafe Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (ByVal Destination As LongPtr, ByVal Source As Any, ByVal Length As LongPtr)
 Private Const GMEM_MOVEABLE = &H2
 Private Const CF_TEXT = 1
-' --- AlertÄ£Ê½µÄ¸´ÖÆ°´Å¥ (ĞèÒª WithEvents) ---
+' --- Alertæ¨¡å¼çš„å¤åˆ¶æŒ‰é’® (éœ€è¦ WithEvents) ---
 Private WithEvents mCopyBtn As MSForms.CommandButton
-Attribute mCopyBtn.VB_VarHelpID = -1
-' --- ±êÇ©³£Á¿ ---
+' --- æ ‡ç­¾å¸¸é‡ ---
 Private Const TAG_ENTRYPNT = "ep"
 Private Const TAG_PJTPATH = "pjt_path"
 Private Const TAG_MDLNAME = "mdl_name"
@@ -86,7 +76,7 @@ Private Sub Class_Initialize()
     Set mCtrlDefs = P_Initlst()
     Set mEventCol = New Collection
     Set mResultDict = P_InitDic()
-    mTitle = "ÇëÎÊÈçºÎÖ´ĞĞ"
+    mTitle = "è¯·é—®å¦‚ä½•æ‰§è¡Œ"
     mExecuted = False
     mIsVertical = Empty
     mPassBtn = False
@@ -106,31 +96,31 @@ Private Sub Class_Terminate()
     Set mEventCol = Nothing
     Set mResultDict = Nothing
     Set mCopyBtn = Nothing
-    ' ×¢Òâ: ²»Çå³ı g_frm£¬ÄÇÊÇÀÏµÄ cls_dynaFrm ÏµÍ³µÄÈ«¾Ö±äÁ¿
+    ' æ³¨æ„: ä¸æ¸…é™¤ g_frmï¼Œé‚£æ˜¯è€çš„ cls_dynaFrm ç³»ç»Ÿçš„å…¨å±€å˜é‡
     mExecuted = False
     mIsAlertMode = False
     Err.Clear
     On Error GoTo 0
 End Sub
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Section A: ÅäÖÃÊôĞÔ (Configuration Properties)
-''ÉèÖÃ/»ñÈ¡´°Ìå±êÌâ
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Section A: é…ç½®å±æ€§ (Configuration Properties)
+''è®¾ç½®/è·å–çª—ä½“æ ‡é¢˜
 Public Property Let Title(ByVal val As String)
     mTitle = val
 End Property
 Public Property Get Title() As String
     Title = mTitle
 End Property
-''ÉèÖÃ°´Å¥ÅÅÁĞ·½Ïò£ºTrue=ÊúÅÅ, False=ºáÅÅ, ²»ÉèÖÃ=×Ô¶¯
+''è®¾ç½®æŒ‰é’®æ’åˆ—æ–¹å‘ï¼šTrue=ç«–æ’, False=æ¨ªæ’, ä¸è®¾ç½®=è‡ªåŠ¨
 Public Property Let isVertical(ByVal val As Boolean)
     mIsVertical = val
 End Property
-''ÉèÖÃÊÇ·ñÏò±»µ÷ÓÃºê´«µİ°´Å¥Ãû³Æ
+''è®¾ç½®æ˜¯å¦å‘è¢«è°ƒç”¨å®ä¼ é€’æŒ‰é’®åç§°
 Public Property Let PassBtnName(ByVal val As Boolean)
     mPassBtn = val
 End Property
 
-' ÔÚ Cls_DynaWD.cls ÖĞĞÂÔö£º
+' åœ¨ Cls_DynaWD.cls ä¸­æ–°å¢ï¼š
 Public Function GetCtrlbyname(ByVal ctrlName As String) As Object
     If mWD Is Nothing Then Set GetCtrlbyname = Nothing: Exit Function
     On Error Resume Next
@@ -138,11 +128,11 @@ Public Function GetCtrlbyname(ByVal ctrlName As String) As Object
     On Error GoTo 0
 End Function
 
-''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
-'  Section B: Êı¾İ¼ÓÔØ ¡ª¡ª ÈıÖÖÈë¿Ú
-''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
+''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+'  Section B: æ•°æ®åŠ è½½ â€”â€” ä¸‰ç§å…¥å£
+''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-'' Èë¿Ú1: ´ÓÄ£¿éÃû³Æ¼ÓÔØÄ£¿éµÄ-- %UI / %Title ×¢ÊÍµÈ»ñµÃ¿Ø¼şÅäÖÃ×Öµä
+'' å…¥å£1: ä»æ¨¡å—åç§°åŠ è½½æ¨¡å—çš„-- %UI / %Title æ³¨é‡Šç­‰è·å¾—æ§ä»¶é…ç½®å­—å…¸
 Public Sub getUIcfgfromModDEC(ByVal modName As String)
     Dim rawCode As String
     rawCode = P_getbf1stproc(modName)
@@ -151,30 +141,30 @@ Public Sub getUIcfgfromModDEC(ByVal modName As String)
     Set mCtrlDefs = parseCtrldef(rawCode)
 End Sub
 
-'' Èë¿Ú2: ´¿´úÂëÊÖ¶¯Ìí¼ÓÒÔ»ñµÃ¿Ø¼şÅäÖÃ×Öµä
-'' @param CtrlType  ¿Ø¼şÀàĞÍ±ğÃû: Button/Label/TextBox/CheckBox
-'' @param CtrlName  ¿Ø¼şÎ¨Ò»Ãû³Æ (ÊÂ¼şÖĞÊ¹ÓÃ´ËÃû×ö»Øµ÷±êÊ¶)
-'' @param Caption   ÏÔÊ¾ÎÄ×Ö
-'' @param HexColor  ¿ÉÑ¡16½øÖÆÉ«Öµ Èç "#FF6600"
+'' å…¥å£2: çº¯ä»£ç æ‰‹åŠ¨æ·»åŠ ä»¥è·å¾—æ§ä»¶é…ç½®å­—å…¸
+'' @param CtrlType  æ§ä»¶ç±»å‹åˆ«å: Button/Label/TextBox/CheckBox
+'' @param CtrlName  æ§ä»¶å”¯ä¸€åç§° (äº‹ä»¶ä¸­ä½¿ç”¨æ­¤ååšå›è°ƒæ ‡è¯†)
+'' @param Caption   æ˜¾ç¤ºæ–‡å­—
+'' @param HexColor  å¯é€‰16è¿›åˆ¶è‰²å€¼ å¦‚ "#FF6600"
 
 Public Sub AddUIElement(ByVal CtrlType As String, _
                         ByVal ctrlName As String, _
                         ByVal Caption As String, _
                         Optional ByVal HexColor As String = "")
-    Dim Def As Object: Set Def = P_InitDic()
-    Def.Add "Type", ResolveCtrlType(CtrlType)
-    Def.Add "Name", ctrlName
-    Def.Add "Caption", Caption
-    Def.Add "Color", HexColor
-    mCtrlDefs.Add Def
+    Dim def As Object: Set def = P_InitDic()
+    def.Add "Type", ResolveCtrlType(CtrlType)
+    def.Add "Name", ctrlName
+    def.Add "Caption", Caption
+    def.Add "Color", HexColor
+    mCtrlDefs.Add def
 End Sub
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Section C: ÏÔÊ¾ ¡ª¡ª Show / ShowToolbar / Alert
-'' Í¨ÓÃÏÔÊ¾Èë¿Ú (Ä£Ì¬ / ·ÇÄ£Ì¬)
-'' @param isModal  vbModal »ò vbModeless
-'' @param ModuleMap  ·ÇÄ£Ì¬Ä£Ê½: Dict{btnName -> moduleName}
-'' @param MacroMap   ·ÇÄ£Ì¬Ä£Ê½: Dict{btnName -> entryPoint}
-''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Section C: æ˜¾ç¤º â€”â€” Show / ShowToolbar / Alert
+'' é€šç”¨æ˜¾ç¤ºå…¥å£ (æ¨¡æ€ / éæ¨¡æ€)
+'' @param isModal  vbModal æˆ– vbModeless
+'' @param ModuleMap  éæ¨¡æ€æ¨¡å¼: Dict{btnName -> moduleName}
+'' @param MacroMap   éæ¨¡æ€æ¨¡å¼: Dict{btnName -> entryPoint}
+''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 Public Sub Show(Optional ByVal isModal As FormShowConstants = vbModal, _
                 Optional ByVal ModuleMap As Object = Nothing, _
                 Optional ByVal MacroMap As Object = Nothing)
@@ -190,14 +180,14 @@ Public Sub Show(Optional ByVal isModal As FormShowConstants = vbModal, _
     Else
         isbtnVert = mIsVertical
     End If
-    mWD.setFrm mTitle, mCtrlDefs, isbtnVert     ' äÖÈ¾¿Ø¼şµ½´°Ìå
+    mWD.setFrm mTitle, mCtrlDefs, isbtnVert     ' æ¸²æŸ“æ§ä»¶åˆ°çª—ä½“
     If mIsAlertMode Then
         SetupAlertMode
     Else
         BindEvents mWD, ModuleMap, MacroMap
     End If
     mWD.Show isModal
-    ' Ä£Ì¬´°¹Ø±ÕºóÊÕ¼¯½á¹û
+    ' æ¨¡æ€çª—å…³é—­åæ”¶é›†ç»“æœ
     If isModal = vbModal And mIsAlertMode = False Then
         If mWD.Tag = "" Then
             mWD.Tag = "UserClosed": Unload mWD: Set mWD = Nothing
@@ -209,16 +199,16 @@ Public Sub Show(Optional ByVal isModal As FormShowConstants = vbModal, _
     End If
 End Sub
 
-''±ã½İ·½·¨: ÏÔÊ¾Îª·ÇÄ£Ì¬¹¤¾ßÀ¸ (µÈĞ§ÓÚÔ­ cls_dynaFrm.ShowToolbar)
-'' Map_btn2moddule/map_btn2clickHandler ¿ÉÑ¡:
-''   ²»´« ¡ú ×Ô¶¯°´Ô¼¶¨¹¹½¨: btnName¡úmodName, btnName¡ú"btnName_click"
-''   ´«Èë ¡ú Ê¹ÓÃ×Ô¶¨ÒåÓ³Éä (ÈçÈ«²¿Ö¸Ïò Action_ClickHandler)
+''ä¾¿æ·æ–¹æ³•: æ˜¾ç¤ºä¸ºéæ¨¡æ€å·¥å…·æ  (ç­‰æ•ˆäºåŸ cls_dynaFrm.ShowToolbar)
+'' Map_btn2moddule/map_btn2clickHandler å¯é€‰:
+''   ä¸ä¼  â†’ è‡ªåŠ¨æŒ‰çº¦å®šæ„å»º: btnNameâ†’modName, btnNameâ†’"btnName_click"
+''   ä¼ å…¥ â†’ ä½¿ç”¨è‡ªå®šä¹‰æ˜ å°„ (å¦‚å…¨éƒ¨æŒ‡å‘ Action_ClickHandler)
 Public Sub ShowToolbar(ByVal modName As String, _
                        Optional ByVal Map_btn2moddule As Object = Nothing, _
                        Optional ByVal Map_btn2clickHandler As Object = Nothing)
     getUIcfgfromModDEC modName
     Me.isVertical = True
-    If Map_btn2moddule Is Nothing Or Map_btn2clickHandler Is Nothing Then  ' Î´´«Ó³ÉäÊ±×Ô¶¯¹¹½¨
+    If Map_btn2moddule Is Nothing Or Map_btn2clickHandler Is Nothing Then  ' æœªä¼ æ˜ å°„æ—¶è‡ªåŠ¨æ„å»º
         Dim autoMdl As Object, autoFunc As Object
         BuildDefaultMaps modName, autoMdl, autoFunc
         If Map_btn2moddule Is Nothing Then Set Map_btn2moddule = autoMdl
@@ -227,7 +217,7 @@ Public Sub ShowToolbar(ByVal modName As String, _
     Show vbModeless, Map_btn2moddule, Map_btn2clickHandler
 End Sub
 
-''±ã½İ·½·¨: ÏÔÊ¾ĞÅÏ¢µ¯´° (µÈĞ§ÓÚÔ­ cls_dynaFrm.Alert)
+''ä¾¿æ·æ–¹æ³•: æ˜¾ç¤ºä¿¡æ¯å¼¹çª— (ç­‰æ•ˆäºåŸ cls_dynaFrm.Alert)
 Public Sub Alert(ByVal Content As String)
     mIsAlertMode = True
     mAlertMsg = Content
@@ -235,31 +225,31 @@ Public Sub Alert(ByVal Content As String)
     Show vbModal
 End Sub
 
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Section D: ½á¹û»ØÊÕ (Result Properties)
-''»ñÈ¡ËùÓĞ¿Ø¼şµÄÖµ (ÎÄ±¾¿ò/¸´Ñ¡¿òµÈ) + btn_clicked
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Section D: ç»“æœå›æ”¶ (Result Properties)
+''è·å–æ‰€æœ‰æ§ä»¶çš„å€¼ (æ–‡æœ¬æ¡†/å¤é€‰æ¡†ç­‰) + btn_clicked
 Public Property Get Results() As Object
     EnsureExecuted
     Set Results = mResultDict
 End Property
-''»ñÈ¡±»µã»÷µÄ°´Å¥Ãû³Æ
+''è·å–è¢«ç‚¹å‡»çš„æŒ‰é’®åç§°
 Public Property Get btnClicked() As Variant
     EnsureExecuted
     btnClicked = IIf(mResultDict.Exists("btn_clicked"), mResultDict("btn_clicked"), "")
 End Property
-''ÓÃ»§ÊÇ·ñÈ¡Ïû/¹Ø±ÕÁË´°Ìå
+''ç”¨æˆ·æ˜¯å¦å–æ¶ˆ/å…³é—­äº†çª—ä½“
 Public Property Get IsCancelled() As Boolean
     EnsureExecuted
     IsCancelled = IIf(mResultDict.Exists("btn_clicked") And mResultDict("btn_clicked") <> "UserClosed", False, True)
 End Property
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Internal: ½âñîºóµÄ UI ½âÎö×Óº¯Êı (´Ó KCL.ParseUIConfig ²ğ³ö)
-'' ´ÓÔ­Ê¼´úÂëÖĞÌáÈ¡±êÌâ (%Title ĞĞ)
-'' @param  rawCode  Ä£¿éÉùÃ÷ÇøÔ­Ê¼ÎÄ±¾
-'' @return          ±êÌâ×Ö·û´®, ÎŞÔò·µ»ØÄ¬ÈÏÖµ
-''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Internal: è§£è€¦åçš„ UI è§£æå­å‡½æ•° (ä» KCL.ParseUIConfig æ‹†å‡º)
+'' ä»åŸå§‹ä»£ç ä¸­æå–æ ‡é¢˜ (%Title è¡Œ)
+'' @param  rawCode  æ¨¡å—å£°æ˜åŒºåŸå§‹æ–‡æœ¬
+'' @return          æ ‡é¢˜å­—ç¬¦ä¸², æ— åˆ™è¿”å›é»˜è®¤å€¼
+''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 Private Function ExtractTitle(ByVal rawCode As String) As String
-    ExtractTitle = "ÇëÎÊÈçºÎÖ´ĞĞ"    ' Ä¬ÈÏÖµ
+    ExtractTitle = "è¯·é—®å¦‚ä½•æ‰§è¡Œ"    ' é»˜è®¤å€¼
     Dim regEx As Object: Set regEx = P_getRegexp()
     With regEx
         .Global = True
@@ -275,37 +265,37 @@ Private Function ExtractTitle(ByVal rawCode As String) As String
     Next
 End Function
 
-''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
-'' ´ÓÔ­Ê¼´úÂëÖĞÌáÈ¡ËùÓĞ %UI ¿Ø¼ş¶¨Òå
-'' @param  rawCode  Ä£¿éÉùÃ÷ÇøÔ­Ê¼ÎÄ±¾
-'' @return          ArrayList, Ã¿¸öÔªËØÎª Dict{Type, Name, Caption, Color}
-''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
+''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+'' ä»åŸå§‹ä»£ç ä¸­æå–æ‰€æœ‰ %UI æ§ä»¶å®šä¹‰
+'' @param  rawCode  æ¨¡å—å£°æ˜åŒºåŸå§‹æ–‡æœ¬
+'' @return          ArrayList, æ¯ä¸ªå…ƒç´ ä¸º Dict{Type, Name, Caption, Color}
+''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 Private Function parseCtrldef(ByVal rawCode As String) As Object
     Set parseCtrldef = P_Initlst()
     Dim lines As Variant
     lines = Split(rawCode, vbLf)
     Dim i As Long
-    Dim Def As Object
+    Dim def As Object
     For i = LBound(lines) To UBound(lines)
-        Set Def = ParseSingleUILine(CStr(lines(i)))
-        If Not Def Is Nothing Then
-            parseCtrldef.Add Def
+        Set def = ParseSingleUILine(CStr(lines(i)))
+        If Not def Is Nothing Then
+            parseCtrldef.Add def
         End If
     Next
 End Function
-''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
-'' ½âÎöµ¥ĞĞ %UI ×¢ÊÍ
-'' ¸ñÊ½:  ' %UI <ControlType> <ControlName> <Caption> [#HexColor]
-'' ÀıÈç:  ' %UI Button btnOK  È·¶¨ #FF6600
-'' @param  sLine  µ¥ĞĞÎÄ±¾
-'' @return        Dict{Type, Name, Caption, Color} »ò Nothing
-''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
+''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+'' è§£æå•è¡Œ %UI æ³¨é‡Š
+'' æ ¼å¼:  ' %UI <ControlType> <ControlName> <Caption> [#HexColor]
+'' ä¾‹å¦‚:  ' %UI Button btnOK  ç¡®å®š #FF6600
+'' @param  sLine  å•è¡Œæ–‡æœ¬
+'' @return        Dict{Type, Name, Caption, Color} æˆ– Nothing
+''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 Private Function ParseSingleUILine(ByVal sLine As String) As Object
     Set ParseSingleUILine = Nothing
-    sLine = Trim(Replace(sLine, vbCr, "")) ' È¥µôĞĞÊ×Î²¿Õ°×ºÍ»Ø³µ
-    If Left(sLine, 1) <> "'" Then Exit Function  ' ¿ìËÙÅÅ³ı: ±ØĞëÒÔ ' ¿ªÍ·ÇÒ°üº¬ %UI
+    sLine = Trim(Replace(sLine, vbCr, "")) ' å»æ‰è¡Œé¦–å°¾ç©ºç™½å’Œå›è½¦
+    If Left(sLine, 1) <> "'" Then Exit Function  ' å¿«é€Ÿæ’é™¤: å¿…é¡»ä»¥ ' å¼€å¤´ä¸”åŒ…å« %UI
     If InStr(1, sLine, "%UI", vbTextCompare) < 1 Then Exit Function
-    Dim regEx As Object: Set regEx = P_getRegexp() ' ÓÃÕıÔò¾«È·Æ¥Åä
+    Dim regEx As Object: Set regEx = P_getRegexp() ' ç”¨æ­£åˆ™ç²¾ç¡®åŒ¹é…
     With regEx
         .Global = False
         .MultiLine = False
@@ -322,11 +312,11 @@ Private Function ParseSingleUILine(ByVal sLine As String) As Object
         .Add "Color", Trim(CStr(m.SubMatches(3)))
     End With
 End Function
-''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
-'' ½«¿Ø¼şÀàĞÍ±ğÃû×ª»»Îª MSForms ProgID''
+''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+'' å°†æ§ä»¶ç±»å‹åˆ«åè½¬æ¢ä¸º MSForms ProgID''
 '' @param alias  Button/btn/cmd/Label/lbl/Text/txt/CheckBox/chk
-'' @return       "Forms.CommandButton.1" µÈ
-''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
+'' @return       "Forms.CommandButton.1" ç­‰
+''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 Private Function ResolveCtrlType(ByVal alias As String) As String
     Select Case LCase(alias)
         Case "button", "btn", "cmd":                ResolveCtrlType = "Forms.CommandButton.1"
@@ -345,7 +335,7 @@ Private Function ModuleMethodExists(ByVal mdl As Object, ByVal procName As Strin
     ModuleMethodExists = (line > 0)
     On Error GoTo 0
 End Function
-''¶Ô ArrayList<Dict> °´Ä£¿éÃûÅÅĞò (Ã°ÅİÅÅĞò)
+''å¯¹ ArrayList<Dict> æŒ‰æ¨¡å—åæ’åº (å†’æ³¡æ’åº)
 Private Function SortDictListByModule(ByVal lst As Object) As Object
     Dim i As Long, j As Long, temp As Object
     For i = 0 To lst.count - 1
@@ -359,10 +349,10 @@ Private Function SortDictListByModule(ByVal lst As Object) As Object
     Next i
     Set SortDictListByModule = lst
 End Function
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Internal: ÊÂ¼ş°ó¶¨
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-''Îª´°ÌåÖĞµÄËùÓĞ°´Å¥°ó¶¨ÊÂ¼ş´¦Àí
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Internal: äº‹ä»¶ç»‘å®š
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+''ä¸ºçª—ä½“ä¸­çš„æ‰€æœ‰æŒ‰é’®ç»‘å®šäº‹ä»¶å¤„ç†
 Private Sub BindEvents(frm As Object, Map_btn2moddule As Object, Map_btn2clickHandler As Object)
     Dim ctl As Control, btnName As String
     Dim handler As Cls_allBTNEVT, mBTNinfo As Object
@@ -393,10 +383,10 @@ Private Sub BindEvents(frm As Object, Map_btn2moddule As Object, Map_btn2clickHa
     Next
 End Sub
 
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Internal: Alert Ä£Ê½ÉèÖÃ
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-''½«´°ÌåÇĞ»»ÎªĞÅÏ¢Õ¹Ê¾Ä£Ê½
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Internal: Alert æ¨¡å¼è®¾ç½®
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+''å°†çª—ä½“åˆ‡æ¢ä¸ºä¿¡æ¯å±•ç¤ºæ¨¡å¼
 Private Sub SetupAlertMode()
     Dim ctl As Control
     mWD.Tag = ""
@@ -407,11 +397,11 @@ Private Sub SetupAlertMode()
             ctl.Value = mAlertMsg
         End If
     Next
-    ' ¶¯Ì¬Ìí¼Ó"¸´ÖÆ²¢¹Ø±Õ"°´Å¥
+    ' åŠ¨æ€æ·»åŠ "å¤åˆ¶å¹¶å…³é—­"æŒ‰é’®
     Dim btnCopy As MSForms.CommandButton
     Set btnCopy = mWD.Controls.Add("Forms.CommandButton.1", "btn_Copy", True)
     With btnCopy
-        .Caption = "¸´ÖÆ²¢¹Ø±Õ"
+        .Caption = "å¤åˆ¶å¹¶å…³é—­"
         .Width = 80
         .Height = 24
         .Left = (mWD.InsideWidth - .Width) / 2
@@ -420,7 +410,7 @@ Private Sub SetupAlertMode()
     Set mCopyBtn = btnCopy
 End Sub
 
-''AlertÄ£Ê½¸´ÖÆ°´Å¥µã»÷ÊÂ¼ş
+''Alertæ¨¡å¼å¤åˆ¶æŒ‰é’®ç‚¹å‡»äº‹ä»¶
 Private Sub mCopyBtn_Click()
     On Error Resume Next
     Dim hGlobal As LongPtr, lpGlobal As LongPtr
@@ -440,39 +430,39 @@ Private Sub mCopyBtn_Click()
     End If
     Unload mWD
 End Sub
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Internal: ¸¨Öú
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-''È·±£Ä£Ì¬´°ÒÑÖ´ĞĞ¹ı (¶èĞÔÖ´ĞĞ)
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Internal: è¾…åŠ©
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+''ç¡®ä¿æ¨¡æ€çª—å·²æ‰§è¡Œè¿‡ (æƒ°æ€§æ‰§è¡Œ)
 Private Sub EnsureExecuted()
     If Not mExecuted And mCtrlDefs.count > 0 Then Show vbModal
 End Sub
-''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
-'' ´ÓÒÑ½âÎöµÄ mCtrlDefs ×Ô¶¯¹¹½¨°´Å¥Ó³Éä
-'' µÈĞ§ÓÚÔ­ KCL.setBTNmdl + KCL.setBTNFunc,'' Ä¬ÈÏÔ¼¶¨:
-''   Map_btn2moddule: {btnName ¡ú modName}       (ËùÓĞ°´Å¥ÊôÓÚÍ¬Ò»Ä£¿é)
-''   Map_btn2clickHandler : {btnName ¡ú btnName_click}  (»Øµ÷º¯ÊıÃû = °´Å¥Ãû + "_click")
-''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
+''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+'' ä»å·²è§£æçš„ mCtrlDefs è‡ªåŠ¨æ„å»ºæŒ‰é’®æ˜ å°„
+'' ç­‰æ•ˆäºåŸ KCL.setBTNmdl + KCL.setBTNFunc,'' é»˜è®¤çº¦å®š:
+''   Map_btn2moddule: {btnName â†’ modName}       (æ‰€æœ‰æŒ‰é’®å±äºåŒä¸€æ¨¡å—)
+''   Map_btn2clickHandler : {btnName â†’ btnName_click}  (å›è°ƒå‡½æ•°å = æŒ‰é’®å + "_click")
+''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 Private Sub BuildDefaultMaps(ByVal modName As String, _
                              ByRef Map_btn2moddule As Object, _
                              ByRef Map_btn2clickHandler As Object)
     Set Map_btn2moddule = P_InitDic()
     Set Map_btn2clickHandler = P_InitDic()
-    Dim Def As Object, btnName As String
+    Dim def As Object, btnName As String
     Dim i As Long
     For i = 0 To mCtrlDefs.count - 1
-        Set Def = mCtrlDefs(i)
-        If Def("Type") = "Forms.CommandButton.1" Then
-            btnName = Def("Name")
-            Map_btn2moddule(btnName) = modName  '{btnName ¡ú modName}       (ËùÓĞ°´Å¥ÊôÓÚÍ¬Ò»Ä£¿é)
+        Set def = mCtrlDefs(i)
+        If def("Type") = "Forms.CommandButton.1" Then
+            btnName = def("Name")
+            Map_btn2moddule(btnName) = modName  '{btnName â†’ modName}       (æ‰€æœ‰æŒ‰é’®å±äºåŒä¸€æ¨¡å—)
             Map_btn2clickHandler(btnName) = btnName & "_click"
         End If
     Next
 End Sub
 
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Internal: ×Ô°üº¬¹¤¾ßº¯Êı (Ìæ´ú KCL ÒÀÀµ)
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Internal: è‡ªåŒ…å«å·¥å…·å‡½æ•° (æ›¿ä»£ KCL ä¾èµ–)
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
 Private Function P_Initlst() As Object
     Set P_Initlst = CreateObject("System.Collections.ArrayList")
@@ -489,7 +479,7 @@ Private Function P_getRegexp() As Object
     Set P_getRegexp = CreateObject("VBScript.RegExp")
 End Function
 
-''»ñÈ¡ MSAPC.Apc COM ¶ÔÏó
+''è·å– MSAPC.Apc COM å¯¹è±¡
 Private Function P_GetApc() As Object
     Set P_GetApc = Nothing
     Dim COMObjectName$
@@ -505,7 +495,7 @@ Private Function P_GetApc() As Object
     On Error GoTo 0
 End Function
 
-''»ñÈ¡µ±Ç°VBA¹¤³ÌÎÄ¼şÂ·¾¶
+''è·å–å½“å‰VBAå·¥ç¨‹æ–‡ä»¶è·¯å¾„
 Private Function P_GetVBAprj() As String
     P_GetVBAprj = ""
     Dim oApc As Object: Set oApc = P_GetApc()
@@ -514,7 +504,7 @@ Private Function P_GetVBAprj() As String
         P_GetVBAprj = oApc.ExecutingProject.VBProject.fileName
     On Error GoTo 0
 End Function
-''»ñÈ¡Ö¸¶¨Ä£¿éÖĞµÚÒ»¸ö¹ı³ÌÖ®Ç°µÄËùÓĞ´úÂëĞĞ (ÉùÃ÷Çø+×¢ÊÍ)
+''è·å–æŒ‡å®šæ¨¡å—ä¸­ç¬¬ä¸€ä¸ªè¿‡ç¨‹ä¹‹å‰çš„æ‰€æœ‰ä»£ç è¡Œ (å£°æ˜åŒº+æ³¨é‡Š)
 Private Function P_getbf1stproc(ByVal modName As String) As String
     P_getbf1stproc = ""
     Dim oApc As Object: Set oApc = P_GetApc()
@@ -544,56 +534,56 @@ End Function
 '
 ''===========================================================================
 '' Example_DynaWD_Usage.bas
-'' Cls_DynaWD µ¯´°µ÷ÓÃÊ¾Àı¼¯
-'' º­¸Ç£ºËùÓĞ¿Ø¼şÀàĞÍ / ËùÓĞÄ£Ì¬ÀàĞÍ / AddUIElementÊÖ¶¯¹¹½¨ / %UI×¢ÊÍÇı¶¯ / Alert
+'' Cls_DynaWD å¼¹çª—è°ƒç”¨ç¤ºä¾‹é›†
+'' æ¶µç›–ï¼šæ‰€æœ‰æ§ä»¶ç±»å‹ / æ‰€æœ‰æ¨¡æ€ç±»å‹ / AddUIElementæ‰‹åŠ¨æ„å»º / %UIæ³¨é‡Šé©±åŠ¨ / Alert
 ''===========================================================================
 '
 '
 '
-'' ' ´´½¨·½Ê½
-'' Dim oWD As New Cls_DynaWD          ' Ö±½Ó New
-'' Set oWD = KCL.new_spWD("Ä£¿éÃû")   ' ¹¤³§·½·¨£¨ÍÆ¼ö£©
-'' ' ¿Ø¼şÀàĞÍ±ğÃû£¨AddUIElement µÚÒ»²ÎÊı£©
-'' "Button" / "btn" / "cmd"    ¡ú CommandButton
-'' "Label"  / "lbl"            ¡ú Label
-'' "Text"   / "txt" / "TextBox"¡ú TextBox
-'' "CheckBox"/"chk"            ¡ú CheckBox
-'' ' ÈıÖÖÏÔÊ¾·½Ê½
-'' oWD.Show vbModal              ' ×èÈû£¬µÈÓÃ»§µã»÷
-'' oWD.Show vbModeless           ' ·Ç×èÈû£¬Á¢¼´·µ»Ø
-'' oWD.ShowToolbar "Ä£¿éÃû"      ' ·Ç×èÈû×İÏò¹¤¾ßÀ¸£¬×Ô¶¯°ó¶¨ btnXxx_click
-'' oWD.Alert "´íÎóÄÚÈİ"           ' ÌØÊâ×èÈûÌáÊ¾¿ò£¬º¬¸´ÖÆ°´Å¥
-'' ' ¶ÁÈ¡½á¹û
-'' oWD.btnClicked             ' ±»µã»÷µÄ°´Å¥ Name
-'' oWD.IsCancelled               ' True = Î´µã»÷°´Å¥£¨X ¹Ø±Õ£©
-'' oWD.Results("¿Ø¼şName")       ' TextBox/CheckBox µÄÊäÈëÖµ
+'' ' åˆ›å»ºæ–¹å¼
+'' Dim oWD As New Cls_DynaWD          ' ç›´æ¥ New
+'' Set oWD = KCL.new_spWD("æ¨¡å—å")   ' å·¥å‚æ–¹æ³•ï¼ˆæ¨èï¼‰
+'' ' æ§ä»¶ç±»å‹åˆ«åï¼ˆAddUIElement ç¬¬ä¸€å‚æ•°ï¼‰
+'' "Button" / "btn" / "cmd"    â†’ CommandButton
+'' "Label"  / "lbl"            â†’ Label
+'' "Text"   / "txt" / "TextBox"â†’ TextBox
+'' "CheckBox"/"chk"            â†’ CheckBox
+'' ' ä¸‰ç§æ˜¾ç¤ºæ–¹å¼
+'' oWD.Show vbModal              ' é˜»å¡ï¼Œç­‰ç”¨æˆ·ç‚¹å‡»
+'' oWD.Show vbModeless           ' éé˜»å¡ï¼Œç«‹å³è¿”å›
+'' oWD.ShowToolbar "æ¨¡å—å"      ' éé˜»å¡çºµå‘å·¥å…·æ ï¼Œè‡ªåŠ¨ç»‘å®š btnXxx_click
+'' oWD.Alert "é”™è¯¯å†…å®¹"           ' ç‰¹æ®Šé˜»å¡æç¤ºæ¡†ï¼Œå«å¤åˆ¶æŒ‰é’®
+'' ' è¯»å–ç»“æœ
+'' oWD.btnClicked             ' è¢«ç‚¹å‡»çš„æŒ‰é’® Name
+'' oWD.IsCancelled               ' True = æœªç‚¹å‡»æŒ‰é’®ï¼ˆX å…³é—­ï¼‰
+'' oWD.Results("æ§ä»¶Name")       ' TextBox/CheckBox çš„è¾“å…¥å€¼
 '
 'Option Explicit
 'Private Const mdlname As String = "Example_DynaWD_Usage"
 '
 '' ============================================================
-'' [Ê¾Àı 1] ×î¼òµ¥µÄÄ£Ì¬¶Ô»°¿ò ¡ª¡ª ½ö°´Å¥£¬ÊÖ¶¯ AddUIElement ¹¹½¨
-''          Ä£Ì¬ÀàĞÍ: vbModal£¨×èÈû£¬µÈ´ıÓÃ»§µã»÷ºó¼ÌĞøÖ´ĞĞ£©
+'' [ç¤ºä¾‹ 1] æœ€ç®€å•çš„æ¨¡æ€å¯¹è¯æ¡† â€”â€” ä»…æŒ‰é’®ï¼Œæ‰‹åŠ¨ AddUIElement æ„å»º
+''          æ¨¡æ€ç±»å‹: vbModalï¼ˆé˜»å¡ï¼Œç­‰å¾…ç”¨æˆ·ç‚¹å‡»åç»§ç»­æ‰§è¡Œï¼‰
 '' ============================================================
 '
 'Sub Demo_Modal_ButtonsOnly()
 '    Dim oWD As Cls_DynaWD
 '    Set oWD = New Cls_DynaWD
 '
-'    oWD.Title = "²Ù×÷È·ÈÏ"
+'    oWD.Title = "æ“ä½œç¡®è®¤"
 '
-'    ' Ìí¼Ó°´Å¥¿Ø¼ş (CtrlType Ö§³Ö: "Button" / "btn" / "cmd")
-'    oWD.AddUIElement "Button", "btn_ok", "? È·ÈÏ"
-'    oWD.AddUIElement "Button", "btn_cancel", "? È¡Ïû"
+'    ' æ·»åŠ æŒ‰é’®æ§ä»¶ (CtrlType æ”¯æŒ: "Button" / "btn" / "cmd")
+'    oWD.AddUIElement "Button", "btn_ok", "? ç¡®è®¤"
+'    oWD.AddUIElement "Button", "btn_cancel", "? å–æ¶ˆ"
 '
-'    ' vbModal£ºÏÔÊ¾ºó×èÈû£¬Ö±µ½ÓÃ»§µã»÷°´Å¥»ò¹Ø±Õ´°¿Ú
+'    ' vbModalï¼šæ˜¾ç¤ºåé˜»å¡ï¼Œç›´åˆ°ç”¨æˆ·ç‚¹å‡»æŒ‰é’®æˆ–å…³é—­çª—å£
 '    oWD.Show vbModal
 '
-'    ' Í¨¹ı btnClicked ÅĞ¶ÏÓÃ»§²Ù×÷
+'    ' é€šè¿‡ btnClicked åˆ¤æ–­ç”¨æˆ·æ“ä½œ
 '    Select Case oWD.btnClicked
-'        Case "btn_ok":     MsgBox "ÓÃ»§µã»÷ÁË [È·ÈÏ]"
-'        Case "btn_cancel": MsgBox "ÓÃ»§µã»÷ÁË [È¡Ïû]"
-'        Case Else:         MsgBox "ÓÃ»§Ö±½Ó¹Ø±ÕÁË´°¿Ú£¨IsCancelled = " & oWD.IsCancelled & "£©"
+'        Case "btn_ok":     MsgBox "ç”¨æˆ·ç‚¹å‡»äº† [ç¡®è®¤]"
+'        Case "btn_cancel": MsgBox "ç”¨æˆ·ç‚¹å‡»äº† [å–æ¶ˆ]"
+'        Case Else:         MsgBox "ç”¨æˆ·ç›´æ¥å…³é—­äº†çª—å£ï¼ˆIsCancelled = " & oWD.IsCancelled & "ï¼‰"
 '    End Select
 '
 '    Set oWD = Nothing
@@ -601,44 +591,44 @@ End Function
 '
 '
 '' ============================================================
-'' [Ê¾Àı 2] ´øËùÓĞ¿Ø¼şÀàĞÍµÄÄ£Ì¬¶Ô»°¿ò
-''          ¿Ø¼şÀàĞÍ£ºButton / Label / TextBox / CheckBox
-''          Ä£Ì¬ÀàĞÍ: vbModal
+'' [ç¤ºä¾‹ 2] å¸¦æ‰€æœ‰æ§ä»¶ç±»å‹çš„æ¨¡æ€å¯¹è¯æ¡†
+''          æ§ä»¶ç±»å‹ï¼šButton / Label / TextBox / CheckBox
+''          æ¨¡æ€ç±»å‹: vbModal
 '' ============================================================
 'Sub Demo_Modal_AllControlTypes()
 '    Dim oWD As Cls_DynaWD
 '    Set oWD = New Cls_DynaWD
-'    oWD.Title = "×ÛºÏ¿Ø¼şÑİÊ¾"
-'    oWD.AddUIElement "Label", "lbl_hint", "ÇëÌîĞ´ÒÔÏÂĞÅÏ¢£º"
-'    oWD.AddUIElement "TextBox", "txt_name", "Ä¬ÈÏÎÄ±¾ÄÚÈİ"
-'     oWD.AddUIElement "CheckBox", "chk_option", "ÆôÓÃ¸ß¼¶Ä£Ê½"
-'    oWD.AddUIElement "Button", "btn_ok", "È·  ¶¨", "#1E88E5"         ' À¶É«
-'    oWD.AddUIElement "Button", "btn_cancel", "È¡  Ïû", "#E53935"     ' ºìÉ«
-'    ' ×İÏòÅÅÁĞ£¨¿ÉÑ¡£¬²»ÉèÖÃÊ± Modal Ä¬ÈÏË®Æ½ÅÅÁĞ£©
+'    oWD.Title = "ç»¼åˆæ§ä»¶æ¼”ç¤º"
+'    oWD.AddUIElement "Label", "lbl_hint", "è¯·å¡«å†™ä»¥ä¸‹ä¿¡æ¯ï¼š"
+'    oWD.AddUIElement "TextBox", "txt_name", "é»˜è®¤æ–‡æœ¬å†…å®¹"
+'     oWD.AddUIElement "CheckBox", "chk_option", "å¯ç”¨é«˜çº§æ¨¡å¼"
+'    oWD.AddUIElement "Button", "btn_ok", "ç¡®  å®š", "#1E88E5"         ' è“è‰²
+'    oWD.AddUIElement "Button", "btn_cancel", "å–  æ¶ˆ", "#E53935"     ' çº¢è‰²
+'    ' çºµå‘æ’åˆ—ï¼ˆå¯é€‰ï¼Œä¸è®¾ç½®æ—¶ Modal é»˜è®¤æ°´å¹³æ’åˆ—ï¼‰
 '    ' oWD.isVertical = True
 '
 '    oWD.Show vbModal
 '
 '    If oWD.IsCancelled Then
-'        MsgBox "ÒÑÈ¡Ïû»ò¹Ø±Õ"
+'        MsgBox "å·²å–æ¶ˆæˆ–å…³é—­"
 '        Set oWD = Nothing
 '        Exit Sub
 '    End If
 '
-'    ' Results ×Öµä°üº¬ËùÓĞ¿Ø¼şµÄÖµ£¨TextBox/CheckBox µÄµ±Ç°ÄÚÈİ£©
+'    ' Results å­—å…¸åŒ…å«æ‰€æœ‰æ§ä»¶çš„å€¼ï¼ˆTextBox/CheckBox çš„å½“å‰å†…å®¹ï¼‰
 '    Dim res As Object
 '    Set res = oWD.Results
 '
 '    Dim info As String
-'    info = "µã»÷°´Å¥: " & oWD.btnClicked & vbLf
+'    info = "ç‚¹å‡»æŒ‰é’®: " & oWD.btnClicked & vbLf
 '
-'    ' ¶ÁÈ¡ TextBox µÄÖµ£¨¼ü = ¿Ø¼ş Name£©
+'    ' è¯»å– TextBox çš„å€¼ï¼ˆé”® = æ§ä»¶ Nameï¼‰
 '    If res.Exists("txt_name") Then
-'        info = info & "ÎÄ±¾¿òÄÚÈİ: " & res("txt_name") & vbLf
+'        info = info & "æ–‡æœ¬æ¡†å†…å®¹: " & res("txt_name") & vbLf
 '    End If
-'    ' ¶ÁÈ¡ CheckBox µÄÖµ
+'    ' è¯»å– CheckBox çš„å€¼
 '    If res.Exists("chk_option") Then
-'        info = info & "¸´Ñ¡¿ò¹´Ñ¡: " & res("chk_option") & vbLf
+'        info = info & "å¤é€‰æ¡†å‹¾é€‰: " & res("chk_option") & vbLf
 '    End If
 '
 '    MsgBox info
@@ -647,105 +637,105 @@ End Function
 '
 '
 '' ============================================================
-'' [Ê¾Àı 3] ·ÇÄ£Ì¬¸¡¶¯¹¤¾ßÀ¸
-''          Ä£Ì¬ÀàĞÍ: vbModeless£¨·Ç×èÈû£¬Show ºóÁ¢¼´·µ»Ø¼ÌĞøÖ´ĞĞ£©
-''          Ã¿¸ö°´Å¥µã»÷ºó×Ô¶¯µ÷ÓÃÍ¬Ä£¿éÄÚµÄ btnXxx_click ¹ı³Ì
+'' [ç¤ºä¾‹ 3] éæ¨¡æ€æµ®åŠ¨å·¥å…·æ 
+''          æ¨¡æ€ç±»å‹: vbModelessï¼ˆéé˜»å¡ï¼ŒShow åç«‹å³è¿”å›ç»§ç»­æ‰§è¡Œï¼‰
+''          æ¯ä¸ªæŒ‰é’®ç‚¹å‡»åè‡ªåŠ¨è°ƒç”¨åŒæ¨¡å—å†…çš„ btnXxx_click è¿‡ç¨‹
 '' ============================================================
 ''
-'' %UI ×¢ÊÍÍ·£¨¹© LoadFromModuleName ½âÎö£¬ShowToolbar »á×Ô¶¯¶ÁÈ¡£©£º
-'' %Title ¶¯Ì¬¹¤¾ßÀ¸ÑİÊ¾
-'' %UI Button btn_zoom   ·Å´óÊÓÍ¼
-'' %UI Button btn_fit    ÊÊºÏ´°¿Ú
-'' %UI Button btn_hide   Òş²ØÑ¡ÖĞ
+'' %UI æ³¨é‡Šå¤´ï¼ˆä¾› LoadFromModuleName è§£æï¼ŒShowToolbar ä¼šè‡ªåŠ¨è¯»å–ï¼‰ï¼š
+'' %Title åŠ¨æ€å·¥å…·æ æ¼”ç¤º
+'' %UI Button btn_zoom   æ”¾å¤§è§†å›¾
+'' %UI Button btn_fit    é€‚åˆçª—å£
+'' %UI Button btn_hide   éšè—é€‰ä¸­
 ''
 'Sub Demo_Modeless_Toolbar()
 '    Dim oWD As Cls_DynaWD
 '    Set oWD = New Cls_DynaWD
 '
-'    ' ShowToolbar ÄÚ²¿×Ô¶¯£º
-'    '   1. µ÷ÓÃ LoadFromModuleName(mdlname) ½âÎö±¾Ä£¿éÍ·µÄ %UI ×¢ÊÍ
-'    '   2. Ç¿ÖÆ isVertical = True£¨×İÏòÅÅÁĞ£©
-'    '   3. ÒÔ vbModeless ÏÔÊ¾£¨·Ç×èÈû£©
-'    '   4. ½«Ã¿¸ö btnXxx °ó¶¨µ½±¾Ä£¿éÄÚµÄ btnXxx_click() ¹ı³Ì
+'    ' ShowToolbar å†…éƒ¨è‡ªåŠ¨ï¼š
+'    '   1. è°ƒç”¨ LoadFromModuleName(mdlname) è§£ææœ¬æ¨¡å—å¤´çš„ %UI æ³¨é‡Š
+'    '   2. å¼ºåˆ¶ isVertical = Trueï¼ˆçºµå‘æ’åˆ—ï¼‰
+'    '   3. ä»¥ vbModeless æ˜¾ç¤ºï¼ˆéé˜»å¡ï¼‰
+'    '   4. å°†æ¯ä¸ª btnXxx ç»‘å®šåˆ°æœ¬æ¨¡å—å†…çš„ btnXxx_click() è¿‡ç¨‹
 '    oWD.ShowToolbar mdlname
 '
-'    ' Show Á¢¼´·µ»Ø£¬´Ë´¦´úÂë¼ÌĞøÖ´ĞĞ
-'    MsgBox "¹¤¾ßÀ¸ÒÑµ¯³ö£¨·ÇÄ£Ì¬£©£¬±¾¶Ô»°¿òÓë¹¤¾ßÀ¸²¢´æ"
+'    ' Show ç«‹å³è¿”å›ï¼Œæ­¤å¤„ä»£ç ç»§ç»­æ‰§è¡Œ
+'    MsgBox "å·¥å…·æ å·²å¼¹å‡ºï¼ˆéæ¨¡æ€ï¼‰ï¼Œæœ¬å¯¹è¯æ¡†ä¸å·¥å…·æ å¹¶å­˜"
 '
-'    ' ×¢Òâ£ºoWD Ğè±£³Ö×÷ÓÃÓò£¬·ñÔò´°¿Ú±» GC »ØÊÕ¶ø¹Ø±Õ
-'    '       Êµ¼ÊÊ¹ÓÃÊ±Ó¦½« oWD ÉùÃ÷ÎªÄ£¿é¼¶±äÁ¿
+'    ' æ³¨æ„ï¼šoWD éœ€ä¿æŒä½œç”¨åŸŸï¼Œå¦åˆ™çª—å£è¢« GC å›æ”¶è€Œå…³é—­
+'    '       å®é™…ä½¿ç”¨æ—¶åº”å°† oWD å£°æ˜ä¸ºæ¨¡å—çº§å˜é‡
 '    Set oWD = Nothing
 'End Sub
 '
-'' ¹¤¾ßÀ¸°´Å¥¶ÔÓ¦µÄÏìÓ¦¹ı³Ì£¨Ãû³Æ¹æÔò: °´Å¥Name + "_click"£©
+'' å·¥å…·æ æŒ‰é’®å¯¹åº”çš„å“åº”è¿‡ç¨‹ï¼ˆåç§°è§„åˆ™: æŒ‰é’®Name + "_click"ï¼‰
 'Sub btn_zoom_click()
-'    MsgBox "¡¾¹¤¾ßÀ¸¡¿µã»÷ÁË ·Å´óÊÓÍ¼"
+'    MsgBox "ã€å·¥å…·æ ã€‘ç‚¹å‡»äº† æ”¾å¤§è§†å›¾"
 'End Sub
 'Sub btn_fit_click()
-'    MsgBox "¡¾¹¤¾ßÀ¸¡¿µã»÷ÁË ÊÊºÏ´°¿Ú"
+'    MsgBox "ã€å·¥å…·æ ã€‘ç‚¹å‡»äº† é€‚åˆçª—å£"
 'End Sub
 'Sub btn_hide_click()
-'    MsgBox "¡¾¹¤¾ßÀ¸¡¿µã»÷ÁË Òş²ØÑ¡ÖĞ"
+'    MsgBox "ã€å·¥å…·æ ã€‘ç‚¹å‡»äº† éšè—é€‰ä¸­"
 'End Sub
 '
 '
 '' ============================================================
-'' [Ê¾Àı 4] ·ÇÄ£Ì¬ + ×Ô¶¨Òå ModuleMap / MacroMap
-''          Ä£Ì¬ÀàĞÍ: vbModeless
-''          ÓÃÍ¾£º°´Å¥µã»÷Ö´ĞĞÆäËûÄ£¿éµÄºê£¬¶ø·Ç±¾Ä£¿éµÄ¹ı³Ì
+'' [ç¤ºä¾‹ 4] éæ¨¡æ€ + è‡ªå®šä¹‰ ModuleMap / MacroMap
+''          æ¨¡æ€ç±»å‹: vbModeless
+''          ç”¨é€”ï¼šæŒ‰é’®ç‚¹å‡»æ‰§è¡Œå…¶ä»–æ¨¡å—çš„å®ï¼Œè€Œéæœ¬æ¨¡å—çš„è¿‡ç¨‹
 '' ============================================================
 'Sub Demo_Modeless_CustomMap()
 '    Dim oWD As Cls_DynaWD
 '    Set oWD = New Cls_DynaWD
 '
-'    oWD.Title = "¿çÄ£¿é¹¤¾ßÀ¸"
-'    oWD.isVertical = True                           ' ×İÏòÅÅÁĞ
-'    oWD.AddUIElement "Button", "btn_prt", "ĞÂ½¨Áã¼ş"
-'    oWD.AddUIElement "Button", "btn_asm", "ĞÂ½¨×°Åä"
-'    oWD.AddUIElement "Button", "btn_drw", "ĞÂ½¨¹¤³ÌÍ¼"
+'    oWD.Title = "è·¨æ¨¡å—å·¥å…·æ "
+'    oWD.isVertical = True                           ' çºµå‘æ’åˆ—
+'    oWD.AddUIElement "Button", "btn_prt", "æ–°å»ºé›¶ä»¶"
+'    oWD.AddUIElement "Button", "btn_asm", "æ–°å»ºè£…é…"
+'    oWD.AddUIElement "Button", "btn_drw", "æ–°å»ºå·¥ç¨‹å›¾"
 '
-'    ' ModuleMap: Ã¿¸ö°´Å¥Ãû ¡ú ËùÔÚÄ£¿éÃû
+'    ' ModuleMap: æ¯ä¸ªæŒ‰é’®å â†’ æ‰€åœ¨æ¨¡å—å
 '    Dim Map_btn2moddule As Object
 '    Set Map_btn2moddule = CreateObject("Scripting.Dictionary")
 '    Map_btn2moddule("btn_prt") = "MDL_Part2Product"
 '    Map_btn2moddule("btn_asm") = "ASM_NewBH"
 '    Map_btn2moddule("btn_drw") = "DRW_ShtPage"
 '
-'    ' MacroMap: Ã¿¸ö°´Å¥Ãû ¡ú Êµ¼Êµ÷ÓÃµÄ¹ı³ÌÃû£¨Èë¿Úµã£©
+'    ' MacroMap: æ¯ä¸ªæŒ‰é’®å â†’ å®é™…è°ƒç”¨çš„è¿‡ç¨‹åï¼ˆå…¥å£ç‚¹ï¼‰
 '    Dim macMap As Object
 '    Set macMap = CreateObject("Scripting.Dictionary")
 '    macMap("btn_prt") = "CATMain"
 '    macMap("btn_asm") = "CATMain"
 '    macMap("btn_drw") = "CATMain"
 '
-'    ' vbModeless + ×Ô¶¨ÒåÓ³Éä
+'    ' vbModeless + è‡ªå®šä¹‰æ˜ å°„
 '    oWD.Show vbModeless, Map_btn2moddule, macMap
 '
-'    MsgBox "¿çÄ£¿é¹¤¾ßÀ¸ÒÑµ¯³ö£¨·ÇÄ£Ì¬£©"
+'    MsgBox "è·¨æ¨¡å—å·¥å…·æ å·²å¼¹å‡ºï¼ˆéæ¨¡æ€ï¼‰"
 '    Set oWD = Nothing
 'End Sub
 '
 '
 '' ============================================================
-'' [Ê¾Àı 5] ´ÓÄ£¿é %UI ×¢ÊÍÇı¶¯£¨LoadFromModuleName£©+ vbModal
-''          ÓÃÍ¾£º°´Å¥ÓÉÄ£¿éÍ·×¢ÊÍ×Ô¶¯½âÎö£¬½á¹ûÓÉµ÷ÓÃ·½´¦Àí
+'' [ç¤ºä¾‹ 5] ä»æ¨¡å— %UI æ³¨é‡Šé©±åŠ¨ï¼ˆLoadFromModuleNameï¼‰+ vbModal
+''          ç”¨é€”ï¼šæŒ‰é’®ç”±æ¨¡å—å¤´æ³¨é‡Šè‡ªåŠ¨è§£æï¼Œç»“æœç”±è°ƒç”¨æ–¹å¤„ç†
 '' ============================================================
 ''
-'' ¼ÙÉè OTH_Minibox.bas Í·²¿ÓĞÈçÏÂ×¢ÊÍ£º
-''   ' %Title ×îĞ¡°üÎ§ºĞ¹¤¾ß
-''   ' %UI Label lbl_hint  ÇëÑ¡ÔñÁã¼ş
+'' å‡è®¾ OTH_Minibox.bas å¤´éƒ¨æœ‰å¦‚ä¸‹æ³¨é‡Šï¼š
+''   ' %Title æœ€å°åŒ…å›´ç›’å·¥å…·
+''   ' %UI Label lbl_hint  è¯·é€‰æ‹©é›¶ä»¶
 ''   ' %UI txt  txt_size   null
-''   ' %UI Button btnOK    È·ÈÏ²¢¼ÆËã
-''   ' %UI Button btncancel È¡Ïû
+''   ' %UI Button btnOK    ç¡®è®¤å¹¶è®¡ç®—
+''   ' %UI Button btncancel å–æ¶ˆ
 ''
 'Sub Demo_Modal_LoadFromModule()
 '    Dim oWD As Cls_DynaWD
 '    Set oWD = New Cls_DynaWD
 '
-'    ' ´ÓÖ¸¶¨Ä£¿éÃû½âÎö %UI ºÍ %Title ×¢ÊÍ£¬×Ô¶¯Ìî³ä¿Ø¼ş¶¨Òå
+'    ' ä»æŒ‡å®šæ¨¡å—åè§£æ %UI å’Œ %Title æ³¨é‡Šï¼Œè‡ªåŠ¨å¡«å……æ§ä»¶å®šä¹‰
 '    oWD.LoadFromModuleName "OTH_Minibox"
 '
-'    ' Ä£Ì¬ÏÔÊ¾£¬µÈ´ıÓÃ»§²Ù×÷
+'    ' æ¨¡æ€æ˜¾ç¤ºï¼Œç­‰å¾…ç”¨æˆ·æ“ä½œ
 '    oWD.Show vbModal
 '
 '    If oWD.IsCancelled Then
@@ -753,16 +743,16 @@ End Function
 '        Exit Sub
 '    End If
 '
-'    ' ¸ù¾İµã»÷µÄ°´Å¥·ÖÖ§´¦Àí
+'    ' æ ¹æ®ç‚¹å‡»çš„æŒ‰é’®åˆ†æ”¯å¤„ç†
 '    Select Case oWD.btnClicked
 '        Case "btnOK"
 '            Dim inputVal As String
 '            If oWD.Results.Exists("txt_size") Then
 '                inputVal = oWD.Results("txt_size")
 '            End If
-'            MsgBox "ÓÃ»§ÊäÈë³ß´ç: " & inputVal
+'            MsgBox "ç”¨æˆ·è¾“å…¥å°ºå¯¸: " & inputVal
 '        Case "btncancel"
-'            MsgBox "²Ù×÷ÒÑÈ¡Ïû"
+'            MsgBox "æ“ä½œå·²å–æ¶ˆ"
 '    End Select
 '
 '    Set oWD = Nothing
@@ -770,47 +760,47 @@ End Function
 '
 '
 '' ============================================================
-'' [Ê¾Àı 6] Alert Ä£Ê½ ¡ª¡ª ´íÎó/ĞÅÏ¢ÌáÊ¾¿ò£¨º¬"¸´ÖÆÄÚÈİ"°´Å¥£©
-''          ÕâÊÇÌØÊâµÄÄ£Ì¬¶Ô»°¿ò£¬×¨ÃÅÓÃÓÚÕ¹Ê¾³¤ÎÄ±¾²¢ÔÊĞí¸´ÖÆ
-''          Ä£Ì¬ÀàĞÍ: vbModal£¨ÄÚ²¿¹Ì¶¨£¬Alert ·½·¨×Ô¶¯´¦Àí£©
+'' [ç¤ºä¾‹ 6] Alert æ¨¡å¼ â€”â€” é”™è¯¯/ä¿¡æ¯æç¤ºæ¡†ï¼ˆå«"å¤åˆ¶å†…å®¹"æŒ‰é’®ï¼‰
+''          è¿™æ˜¯ç‰¹æ®Šçš„æ¨¡æ€å¯¹è¯æ¡†ï¼Œä¸“é—¨ç”¨äºå±•ç¤ºé•¿æ–‡æœ¬å¹¶å…è®¸å¤åˆ¶
+''          æ¨¡æ€ç±»å‹: vbModalï¼ˆå†…éƒ¨å›ºå®šï¼ŒAlert æ–¹æ³•è‡ªåŠ¨å¤„ç†ï¼‰
 '' ============================================================
 'Sub Demo_Alert()
 '    Dim oWD As Cls_DynaWD
 '    Set oWD = New Cls_DynaWD
 '
-'    ' ±ØĞëÏÈÖÁÉÙÌí¼ÓÒ»¸ö¿Ø¼ş£¨¹©´°¿Ú¹¹½¨ TextBox ÓÃ£©
+'    ' å¿…é¡»å…ˆè‡³å°‘æ·»åŠ ä¸€ä¸ªæ§ä»¶ï¼ˆä¾›çª—å£æ„å»º TextBox ç”¨ï¼‰
 '    oWD.AddUIElement "TextBox", "txt_msg", ""
 '
-'    ' Alert »á½« Content ÌîÈë TextBox£¬²¢Ìí¼Ó"¸´ÖÆÄÚÈİ"°´Å¥
-'    ' ÓÃ»§µã»÷"¸´ÖÆÄÚÈİ"ºó£¬ÎÄ±¾×Ô¶¯½øÈë¼ôÌù°å£¬´°¿Ú¹Ø±Õ
+'    ' Alert ä¼šå°† Content å¡«å…¥ TextBoxï¼Œå¹¶æ·»åŠ "å¤åˆ¶å†…å®¹"æŒ‰é’®
+'    ' ç”¨æˆ·ç‚¹å‡»"å¤åˆ¶å†…å®¹"åï¼Œæ–‡æœ¬è‡ªåŠ¨è¿›å…¥å‰ªè´´æ¿ï¼Œçª—å£å…³é—­
 '    Dim errInfo As String
-'    errInfo = "´íÎóÏêÇé£º" & vbLf & _
-'              "  ĞĞºÅ: 42" & vbLf & _
-'              "  Ä£¿é: ASM_ChildMng" & vbLf & _
-'              "  ÃèÊö: ÕÒ²»µ½¸ù²úÆ·£¬ÇëÈ·ÈÏÒÑ´ò¿ª×°ÅäÎÄµµ"
+'    errInfo = "é”™è¯¯è¯¦æƒ…ï¼š" & vbLf & _
+'              "  è¡Œå·: 42" & vbLf & _
+'              "  æ¨¡å—: ASM_ChildMng" & vbLf & _
+'              "  æè¿°: æ‰¾ä¸åˆ°æ ¹äº§å“ï¼Œè¯·ç¡®è®¤å·²æ‰“å¼€è£…é…æ–‡æ¡£"
 '
 '    oWD.Alert errInfo
 '
-'    ' Alert ¹Ø±Õºó¼ÌĞøÖ´ĞĞ
-'    MsgBox "Alert ÒÑ¹Ø±Õ£¬ÓÃ»§ÒÑ¿´µ½´íÎóĞÅÏ¢"
+'    ' Alert å…³é—­åç»§ç»­æ‰§è¡Œ
+'    MsgBox "Alert å·²å…³é—­ï¼Œç”¨æˆ·å·²çœ‹åˆ°é”™è¯¯ä¿¡æ¯"
 '    Set oWD = Nothing
 'End Sub
 '
 '
 '' ============================================================
-'' [Ê¾Àı 7] ×ÛºÏ³¡¾°£º¶à²½ÖèÏòµ¼£¨Á½¸öÁ¬ĞøµÄÄ£Ì¬¶Ô»°¿ò£©
-''          ÑİÊ¾ÈçºÎ½« Cls_DynaWD ´®ÁªÊ¹ÓÃ
+'' [ç¤ºä¾‹ 7] ç»¼åˆåœºæ™¯ï¼šå¤šæ­¥éª¤å‘å¯¼ï¼ˆä¸¤ä¸ªè¿ç»­çš„æ¨¡æ€å¯¹è¯æ¡†ï¼‰
+''          æ¼”ç¤ºå¦‚ä½•å°† Cls_DynaWD ä¸²è”ä½¿ç”¨
 '' ============================================================
 'Sub Demo_MultiStep_Wizard()
 '
-'    ' --- Step 1: Ñ¡Ôñ²Ù×÷ÀàĞÍ ---
+'    ' --- Step 1: é€‰æ‹©æ“ä½œç±»å‹ ---
 '    Dim step1 As Cls_DynaWD
 '    Set step1 = New Cls_DynaWD
-'    step1.Title = "Step 1/2 ¡ª Ñ¡Ôñ²Ù×÷"
-'    step1.AddUIElement "Label", "lbl_s1", "ÇëÑ¡ÔñÒªÖ´ĞĞµÄ²Ù×÷ÀàĞÍ£º"
-'    step1.AddUIElement "Button", "btn_copy", "¸´ÖÆ×ÓÁã¼ş", "#43A047"
-'    step1.AddUIElement "Button", "btn_delete", "É¾³ı×ÓÁã¼ş", "#E53935"
-'    step1.AddUIElement "Button", "btn_exit", "ÍË³ö", "#9E9E9E"
+'    step1.Title = "Step 1/2 â€” é€‰æ‹©æ“ä½œ"
+'    step1.AddUIElement "Label", "lbl_s1", "è¯·é€‰æ‹©è¦æ‰§è¡Œçš„æ“ä½œç±»å‹ï¼š"
+'    step1.AddUIElement "Button", "btn_copy", "å¤åˆ¶å­é›¶ä»¶", "#43A047"
+'    step1.AddUIElement "Button", "btn_delete", "åˆ é™¤å­é›¶ä»¶", "#E53935"
+'    step1.AddUIElement "Button", "btn_exit", "é€€å‡º", "#9E9E9E"
 '    step1.Show vbModal
 '
 '    Dim action As String
@@ -819,25 +809,25 @@ End Function
 '
 '    If action = "btn_exit" Or action = "" Then Exit Sub
 '
-'    ' --- Step 2: ÊäÈë²ÎÊı ---
+'    ' --- Step 2: è¾“å…¥å‚æ•° ---
 '    Dim step2 As Cls_DynaWD
 '    Set step2 = New Cls_DynaWD
-'    step2.Title = "Step 2/2 ¡ª ÅäÖÃ²ÎÊı"
-'    step2.AddUIElement "Label", "lbl_s2", "²Ù×÷: " & IIf(action = "btn_copy", "¸´ÖÆ", "É¾³ı")
+'    step2.Title = "Step 2/2 â€” é…ç½®å‚æ•°"
+'    step2.AddUIElement "Label", "lbl_s2", "æ“ä½œ: " & IIf(action = "btn_copy", "å¤åˆ¶", "åˆ é™¤")
 '    step2.AddUIElement "TextBox", "txt_count", "1"
-'    step2.AddUIElement "CheckBox", "chk_log", "¼ÇÂ¼²Ù×÷ÈÕÖ¾"
-'    step2.AddUIElement "Button", "btn_run", "Ö´ĞĞ", "#1E88E5"
-'    step2.AddUIElement "Button", "btn_back", "·µ»Ø"
+'    step2.AddUIElement "CheckBox", "chk_log", "è®°å½•æ“ä½œæ—¥å¿—"
+'    step2.AddUIElement "Button", "btn_run", "æ‰§è¡Œ", "#1E88E5"
+'    step2.AddUIElement "Button", "btn_back", "è¿”å›"
 '    step2.Show vbModal
 '
 '    If step2.IsCancelled Or step2.btnClicked = "btn_back" Then
-'        MsgBox "ÒÑ·µ»Ø»òÈ¡Ïû"
+'        MsgBox "å·²è¿”å›æˆ–å–æ¶ˆ"
 '    Else
 '        Dim cnt As String: cnt = ""
 '        If step2.Results.Exists("txt_count") Then cnt = step2.Results("txt_count")
 '        Dim doLog As Boolean: doLog = False
 '        If step2.Results.Exists("chk_log") Then doLog = CBool(step2.Results("chk_log"))
-'        MsgBox "Ö´ĞĞ²Ù×÷: " & action & vbLf & "ÊıÁ¿: " & cnt & vbLf & "¼ÇÂ¼ÈÕÖ¾: " & doLog
+'        MsgBox "æ‰§è¡Œæ“ä½œ: " & action & vbLf & "æ•°é‡: " & cnt & vbLf & "è®°å½•æ—¥å¿—: " & doLog
 '    End If
 '
 '    Set step2 = Nothing
@@ -845,28 +835,28 @@ End Function
 '
 '
 '' ============================================================
-'' [Ê¾Àı 8] Ê¹ÓÃ KCL.new_spWD ¹¤³§·½·¨£¨ÍÆ¼öĞ´·¨£©
-''          µÈĞ§ÓÚ New Cls_DynaWD + LoadFromModuleName
+'' [ç¤ºä¾‹ 8] ä½¿ç”¨ KCL.new_spWD å·¥å‚æ–¹æ³•ï¼ˆæ¨èå†™æ³•ï¼‰
+''          ç­‰æ•ˆäº New Cls_DynaWD + LoadFromModuleName
 '' ============================================================
 'Sub Demo_KCL_Factory()
-'    ' Ğ´·¨A£ºÖ±½Ó´ÓÄ£¿éÃû´´½¨£¨×î¼ò£©
+'    ' å†™æ³•Aï¼šç›´æ¥ä»æ¨¡å—ååˆ›å»ºï¼ˆæœ€ç®€ï¼‰
 '    Dim oWD As Object
 '    Set oWD = KCL.new_spWD("OTH_Minibox")
 '    oWD.Show vbModal
 '
 '    If Not oWD.IsCancelled Then
-'        MsgBox "µã»÷ÁË: " & oWD.btnClicked
+'        MsgBox "ç‚¹å‡»äº†: " & oWD.btnClicked
 '    End If
 '    Set oWD = Nothing
 '
-'    ' Ğ´·¨B£º¿Õ°×´´½¨ºóÊÖ¶¯Ìí¼Ó¿Ø¼ş£¨Á´Ê½·ç¸ñ£©
+'    ' å†™æ³•Bï¼šç©ºç™½åˆ›å»ºåæ‰‹åŠ¨æ·»åŠ æ§ä»¶ï¼ˆé“¾å¼é£æ ¼ï¼‰
 '    Dim oWD2 As Object
-'    Set oWD2 = KCL.new_spWD()      ' ²»´«Ä£¿éÃû = ¿Õ°×»­²¼
-'    oWD2.Title = "¹¤³§·½·¨Ê¾Àı"
-'    oWD2.AddUIElement "Button", "btn_yes", "ÊÇ"
-'    oWD2.AddUIElement "Button", "btn_no", "·ñ"
+'    Set oWD2 = KCL.new_spWD()      ' ä¸ä¼ æ¨¡å—å = ç©ºç™½ç”»å¸ƒ
+'    oWD2.Title = "å·¥å‚æ–¹æ³•ç¤ºä¾‹"
+'    oWD2.AddUIElement "Button", "btn_yes", "æ˜¯"
+'    oWD2.AddUIElement "Button", "btn_no", "å¦"
 '    oWD2.Show vbModal
-'    MsgBox "½á¹û: " & oWD2.btnClicked
+'    MsgBox "ç»“æœ: " & oWD2.btnClicked
 '    Set oWD2 = Nothing
 'End Sub
 '

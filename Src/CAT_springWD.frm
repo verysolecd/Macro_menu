@@ -1,47 +1,32 @@
-VERSION 5.00
-Begin {C62A69F0-16DC-11CE-9E98-00AA00574A4F} CAT_springWD 
-   Caption         =   "UserForm1"
-   ClientHeight    =   915
-   ClientLeft      =   120
-   ClientTop       =   465
-   ClientWidth     =   1800
-   OleObjectBlob   =   "CAT_springWD.frx":0000
-   StartUpPosition =   1  'CenterOwner
-End
-Attribute VB_Name = "CAT_springWD"
-Attribute VB_GlobalNameSpace = False
-Attribute VB_Creatable = False
-Attribute VB_PredeclaredId = True
-Attribute VB_Exposed = False
      Option Explicit
-    Private Const Frm_LH_gap As Integer = 4 ' ËùÓĞ¿Ø¼ş×ó¶ÔÆëµÄ×ó±ß¾à
+    Private Const Frm_LH_gap As Integer = 4 ' æ‰€æœ‰æ§ä»¶å·¦å¯¹é½çš„å·¦è¾¹è·
     Private Const ItmGap As Integer = 2
-    ' ¿Ø¼şÄ¬ÈÏ³ß´ç
-    Private Const cls_H As Integer = 14 ' ¸ß¶È
-    Private Const cls_W As Integer = 160 ' ¿í¶È
+    ' æ§ä»¶é»˜è®¤å°ºå¯¸
+    Private Const cls_H As Integer = 14 ' é«˜åº¦
+    Private Const cls_W As Integer = 160 ' å®½åº¦
     
-    Private Const Btn_W As Integer = 60 ' °´Å¥¿í¶È
-    Private Const Btn_H As Integer = 1.4 * cls_H ' ¸ß¶È
+    Private Const Btn_W As Integer = 60 ' æŒ‰é’®å®½åº¦
+    Private Const Btn_H As Integer = 1.4 * cls_H ' é«˜åº¦
     
     Private Const Text_W As Integer = 220
     Private Const cls_frontsize = 10
     Private lst, cfg, ctr
     Private reqHeight, reqWidth, curRH, curBtm, curTop
     Private BtnTop, BtnLeft
-    ' ÑùÊ½³£Á¿£¨±£³ÖÃÀ¹Û£©
+    ' æ ·å¼å¸¸é‡ï¼ˆä¿æŒç¾è§‚ï¼‰
     Private Const FONT_NAME As String = "Thoma"
-    Private Const Frm_color As Long = &H8000000F ' Ç³»Ò±³¾°
-    Private Const BTN_color As Long = &H8000000F ' °´Å¥»ÒÀ¶
+    Private Const Frm_color As Long = &H8000000F ' æµ…ç°èƒŒæ™¯
+    Private Const BTN_color As Long = &H8000000F ' æŒ‰é’®ç°è“
 Private Const mdlname As String = "CAT_springWD"
 
-' --- Ö÷¹¹½¨º¯Êı ---
+' --- ä¸»æ„å»ºå‡½æ•° ---
 Sub setFrm(ttl, cfgs, Optional ByVal isVert As Boolean = False)
     Dim Btnlst As Object: Set Btnlst = KCL.Initlst
     Dim txt_label_lst As Object: Set txt_label_lst = KCL.Initlst
     Dim cfg, ctr As Control
-    BtnTop = 0: curTop = 0: BtnLeft = Frm_LH_gap ' ÖØÖÃÈ«¾Ö×´Ì¬
+    BtnTop = 0: curTop = 0: BtnLeft = Frm_LH_gap ' é‡ç½®å…¨å±€çŠ¶æ€
     
-    ' 2. ºËĞÄ¹¹½¨Ñ­»·
+    ' 2. æ ¸å¿ƒæ„å»ºå¾ªç¯
     For Each cfg In cfgs
     KCL.showdict cfg
         Set ctr = Me.Controls.Add(cfg("Type"), cfg("Name"), True)
@@ -53,8 +38,8 @@ Sub setFrm(ttl, cfgs, Optional ByVal isVert As Boolean = False)
                 If cfg("Color") <> "" Then .BackColor = KCL.ParseHex(cfg("Color"))
                 Error.Clear
             On Error GoTo 0
-            ' --- ²¼¾ÖÂß¼­¿ªÊ¼ ---
-            If isVert Then  ' === ÊúÅÅÄ£Ê½ ===
+            ' --- å¸ƒå±€é€»è¾‘å¼€å§‹ ---
+            If isVert Then  ' === ç«–æ’æ¨¡å¼ ===
                 .Left = Frm_LH_gap: .Width = Btn_W: .Top = curTop
                 .Height = Btn_H:
                 Select Case cfg("Type")
@@ -68,11 +53,11 @@ Sub setFrm(ttl, cfgs, Optional ByVal isVert As Boolean = False)
                         .AutoSize = True
                 End Select
                 curTop = curTop + .Height + ItmGap
-            Else  ' === ºáÅÅÄ£Ê½ ===
+            Else  ' === æ¨ªæ’æ¨¡å¼ ===
                 If cfg("Type") = "Forms.CommandButton.1" Then
-                    Btnlst.Add ctr    ' °´Å¥ĞĞÔİ´æ
+                    Btnlst.Add ctr    ' æŒ‰é’®è¡Œæš‚å­˜
                 Else
-                    .Left = Frm_LH_gap:  .Top = curTop  ' ·Ç°´Å¥Ö±½Ó·ÅÖÃ
+                    .Left = Frm_LH_gap:  .Top = curTop  ' éæŒ‰é’®ç›´æ¥æ”¾ç½®
                     Select Case cfg("Type")
                         Case "Forms.TextBox.1"
                             .Height = 2 * cls_H
@@ -87,11 +72,11 @@ Sub setFrm(ttl, cfgs, Optional ByVal isVert As Boolean = False)
                     curTop = curTop + .Height + ItmGap
                 End If
             End If
-            ' --- ²¼¾ÖÂß¼­½áÊø ---
+            ' --- å¸ƒå±€é€»è¾‘ç»“æŸ ---
         End With
     Next
     
-    ' 3. ºó´¦Àí£ººáÅÅ°´Å¥ĞĞ
+    ' 3. åå¤„ç†ï¼šæ¨ªæ’æŒ‰é’®è¡Œ
     If Not isVert And Btnlst.count > 0 Then
         curTop = curTop + ItmGap
         Dim btn
@@ -103,25 +88,25 @@ Sub setFrm(ttl, cfgs, Optional ByVal isVert As Boolean = False)
         curTop = curTop + cls_H + ItmGap
     End If
     
-    ' 4. ´°Ìå×îÖÕ¶¨ĞÍ (Call Helper)
+    ' 4. çª—ä½“æœ€ç»ˆå®šå‹ (Call Helper)
     FinalizeForm ttl, txt_label_lst
 End Sub
 
-' ¼òµ¥µÄHelper·ÀÖ¹Ñ­»·ÄÚ´úÂëÌ«ÂÒ
+' ç®€å•çš„Helperé˜²æ­¢å¾ªç¯å†…ä»£ç å¤ªä¹±
 Private Sub ConfigButtons(ctr, col)
     col.Add ctr
 End Sub
 
-' --- ¶ÀÁ¢³öÀ´µÄ´°Ìå¶¨ĞÍÓë¼ÆËãº¯Êı ---
+' --- ç‹¬ç«‹å‡ºæ¥çš„çª—ä½“å®šå‹ä¸è®¡ç®—å‡½æ•° ---
 Private Sub FinalizeForm(ttl, txt_label_lst)
     Dim maxW!, maxH!, ctr As Control
-    For Each ctr In Me.Controls    ' ¼ÆËãÄÚÈİ±ß½ç
+    For Each ctr In Me.Controls    ' è®¡ç®—å†…å®¹è¾¹ç•Œ
         If ctr.Visible Then
             If ctr.Left + ctr.Width > maxW Then maxW = ctr.Left + ctr.Width
             If ctr.Top + ctr.Height > maxH Then maxH = ctr.Top + ctr.Height
         End If
     Next
-    With Me    ' ÉèÖÃ´°ÌåÊôĞÔ
+    With Me    ' è®¾ç½®çª—ä½“å±æ€§
         .Caption = ttl: .BackColor = Frm_color
         .Font.Name = FONT_NAME: .Font.Size = cls_frontsize
         .StartUpPosition = 2
@@ -129,7 +114,7 @@ Private Sub FinalizeForm(ttl, txt_label_lst)
         .Height = maxH + (.Height - .InsideHeight) + 1.5 * Frm_LH_gap
     End With
     Dim t
-    For Each t In txt_label_lst ' ×ÔÊÊÓ¦À­ÉìÎÄ±¾¿ò
+    For Each t In txt_label_lst ' è‡ªé€‚åº”æ‹‰ä¼¸æ–‡æœ¬æ¡†
         t.Width = Me.InsideWidth - 2 * Frm_LH_gap
     Next
 End Sub
@@ -148,4 +133,3 @@ End Sub
 Private Sub lbL_jpzcs_Click()
      toMP
 End Sub
-

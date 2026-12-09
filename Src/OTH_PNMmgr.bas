@@ -1,19 +1,18 @@
-Attribute VB_Name = "OTH_PNMmgr"
 '{GP:3}
 '{Ep:PNMmgr}
-'{Caption:¼şºÅÅúÁ¿ĞŞ¸Ä}
-'{ControlTipText:È«¾ÖÁã¼şºÅÅúÁ¿¹ÜÀí}
+'{Caption:ä»¶å·æ‰¹é‡ä¿®æ”¹}
+'{ControlTipText:å…¨å±€é›¶ä»¶å·æ‰¹é‡ç®¡ç†}
 '{BackColor:}
-'¿Ø¼ş¸ñÊ½Îª %UI <ControlType> <ControlName> <Caption/Text>
-' %UI Label lbL_jpzcs  ¼üÅÌÔì³µÊÖ³öÆ·
-' %UI TextBox  txt_oldstr ÊäÈë±»Ìæ»»×Ö·û´®»òÁô¿Õ
-' %UI TextBox  txt_str ×Ö·û´®
-' %UI CheckBox chk_prefix  ×Ö·û´®Ôö¼ÓÎªÇ°×º
-' %UI CheckBox  chk_suffix  ×Ö·û´®Ôö¼ÓÎªPN+RV+×Ö·û´®ºó×º
-' %UI CheckBox  chk_rep  Ìæ»»Áã¼şÃûÄÚ×Ö·û´®
-' %UI CheckBox chk_delete  É¾³ıÁã¼şÃûÄÚ×Ö·û´®
-' %UI Button btnOK  È·¶¨
-' %UI Button btncancel  È¡Ïû
+'æ§ä»¶æ ¼å¼ä¸º %UI <ControlType> <ControlName> <Caption/Text>
+' %UI Label lbL_jpzcs  é”®ç›˜é€ è½¦æ‰‹å‡ºå“
+' %UI TextBox  txt_oldstr è¾“å…¥è¢«æ›¿æ¢å­—ç¬¦ä¸²æˆ–ç•™ç©º
+' %UI TextBox  txt_str å­—ç¬¦ä¸²
+' %UI CheckBox chk_prefix  å­—ç¬¦ä¸²å¢åŠ ä¸ºå‰ç¼€
+' %UI CheckBox  chk_suffix  å­—ç¬¦ä¸²å¢åŠ ä¸ºPN+RV+å­—ç¬¦ä¸²åç¼€
+' %UI CheckBox  chk_rep  æ›¿æ¢é›¶ä»¶åå†…å­—ç¬¦ä¸²
+' %UI CheckBox chk_delete  åˆ é™¤é›¶ä»¶åå†…å­—ç¬¦ä¸²
+' %UI Button btnOK  ç¡®å®š
+' %UI Button btncancel  å–æ¶ˆ
 
 Option Explicit
 Private prj, mWD
@@ -22,26 +21,26 @@ Private Const mdlname As String = "OTH_PNMmgr"
 
 Sub PNMmgr()
     If Not KCL.CanExecute("ProductDocument,partdocument") Then Exit Sub
-    If Pdm Is Nothing Then Set Pdm = New Cls_PDM
-    If Pdm.CurrentProduct Is Nothing Then Set Pdm.CurrentProduct = KCL.defPrd
-    Dim oprd As Object: Set oprd = Pdm.CurrentProduct
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
+    If PDM.CurrentProduct Is Nothing Then Set PDM.CurrentProduct = KCL.defPrd
+    Dim oprd As Object: Set oprd = PDM.CurrentProduct
     If oprd Is Nothing Then Exit Sub
-    Set mWD = New Cls_DynaWD   '´´½¨´°¿ÚÊµÀı
-    mWD.getUIcfgfromModDEC mdlname '»ñÈ¡´°¿Ú¿Ø¼şÅäÖÃ
-    mWD.Show 'ÏÔÊ¾´°¿Ú
+    Set mWD = New Cls_DynaWD   'åˆ›å»ºçª—å£å®ä¾‹
+    mWD.getUIcfgfromModDEC mdlname 'è·å–çª—å£æ§ä»¶é…ç½®
+    mWD.Show 'æ˜¾ç¤ºçª—å£
     Dim istr As String, oldstr As String
     Select Case mWD.btnClicked
         Case "btnOK"
             istr = ""
-            If mWD.Results("txt_str") <> "" And Not KCL.ExistsKey(mWD.Results("txt_str"), "×Ö·û") Then
+            If mWD.Results("txt_str") <> "" And Not KCL.ExistsKey(mWD.Results("txt_str"), "å­—ç¬¦") Then
                 istr = mWD.Results("txt_str")  'Trim(mWD.Results("txt_str"))
             End If
-            If mWD.Results("txt_oldstr") <> "" And Not KCL.ExistsKey(mWD.Results("txt_oldstr"), "×Ö·û") Then
+            If mWD.Results("txt_oldstr") <> "" And Not KCL.ExistsKey(mWD.Results("txt_oldstr"), "å­—ç¬¦") Then
                 oldstr = mWD.Results("txt_oldstr")  'Trim(mWD.Results("txt_str"))
             End If
             
             If istr = "" Then
-                MsgBox "ÇëÊäÈëÓĞĞ§×Ö·û´®£¡", vbExclamation
+                MsgBox "è¯·è¾“å…¥æœ‰æ•ˆå­—ç¬¦ä¸²ï¼", vbExclamation
                 Exit Sub
             End If
             Set allPN = KCL.InitDic
@@ -56,18 +55,18 @@ Sub PNMmgr()
                 Call rep_pn_midx(oprd, oldstr, istr)
             End If
             Set allPN = Nothing
-            MsgBox "Áã¼şÃûÅúÁ¿ĞŞ¸ÄÍê³É£¡", vbInformation
+            MsgBox "é›¶ä»¶åæ‰¹é‡ä¿®æ”¹å®Œæˆï¼", vbInformation
         Case Else: Exit Sub
     End Select
 End Sub
 
 Private Sub c_pn_Prefix(oprd As Object, istr As String)
-    Dim PN As String, purePN As String, newPN As String
+    Dim pn As String, purePN As String, newPN As String
     Dim childProduct As Object
-    PN = oprd.Name
+    pn = oprd.Name
 '    If Not allPN.Exists(pn) Then
         'allPN(pn) = 1
-        purePN = KCL.StrAF(PN, "_._")
+        purePN = KCL.StrAF(pn, "_._")
         newPN = istr & "_._" & purePN
         oprd.partNumber = newPN
        ' allPN(newPn) = 1
@@ -80,12 +79,12 @@ Private Sub c_pn_Prefix(oprd As Object, istr As String)
 End Sub
 
 Private Sub c_pn_suffix(oprd As Object, istr As String)
-    Dim purePN, PN, newPN As String
+    Dim purePN, pn, newPN As String
     Dim childProduct As Object
-    PN = oprd.Name
+    pn = oprd.Name
 '    If Not allPN.Exists(pn) Then
         'allPN(pn) = 1
-        purePN = KCL.StrBF(PN, "_._")
+        purePN = KCL.StrBF(pn, "_._")
         newPN = purePN & "_._" & istr
         oprd.Name = newPN
         'allPN(newPn) = 1
@@ -97,12 +96,12 @@ Private Sub c_pn_suffix(oprd As Object, istr As String)
     End If
 End Sub
 Private Sub del_pn_midx(oprd As Object, istr As String)
-    Dim PN As String, newPN As String
+    Dim pn As String, newPN As String
     Dim childProduct As Object
-    PN = oprd.Name
+    pn = oprd.Name
 '    If Not allPN.Exists(pn) Then
         'allPN(pn) = 1
-        newPN = Replace(PN, istr, "")
+        newPN = Replace(pn, istr, "")
         If newPN <> "" Then
             oprd.Name = newPN
         End If
@@ -116,12 +115,12 @@ Private Sub del_pn_midx(oprd As Object, istr As String)
 End Sub
 
 Private Sub rep_pn_midx(oprd, oldstr, istr)
-    Dim PN As String, newPN As String
+    Dim pn As String, newPN As String
     Dim childProduct As Object
-    PN = oprd.Name
+    pn = oprd.Name
 '    If Not allPN.Exists(pn) Then
 '        'allPN(pn) = 1
-        newPN = Replace(PN, oldstr, istr)
+        newPN = Replace(pn, oldstr, istr)
         If newPN <> "" Then
             oprd.Name = newPN
         End If
@@ -133,8 +132,3 @@ Private Sub rep_pn_midx(oprd, oldstr, istr)
         Next
     End If
 End Sub
-
-
-
-
-

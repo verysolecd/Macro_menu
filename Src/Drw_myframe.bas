@@ -1,4 +1,3 @@
-Attribute VB_Name = "Drw_myframe"
 'COPYRIGHT DASSAULT SYSTEMES 2001
 ' ****************************************************************************
 ' Purpose:       To draw a Frame and TitleBlock
@@ -39,33 +38,33 @@ Sub CATDrawMain()
     CATExit targetsheet
 End Sub
 
-Function CreateLine(iX1, iY1, iX2, iY2, iName) As Curve2D
+Function CreateLine(iX1, iY1, iX2, iY2, iname) As Curve2D
   '-------------------------------------------------------------------------------
   ' Creates a sketcher lines thanks to the current 2D factory set to the global variable Fact
   ' The created line is reneamed to the given iName
   ' Start point  and End point are created and renamed iName&"_start", iName&"_end"
   '-------------------------------------------------------------------------------
   Set CreateLine = Fact.CreateLine(iX1, iY1, iX2, iY2)
-  CreateLine.Name = iName
+  CreateLine.Name = iname
   Set Point = CreateLine.StartPoint 'Create the start point
-  Point.Name = iName & "_start"
+  Point.Name = iname & "_start"
   Set Point = CreateLine.EndPoint 'Create the start point
-  Point.Name = iName & "_end"
+  Point.Name = iname & "_end"
 End Function
-Function CreateText(iCaption, iX, iY, iName)
+Function CreateText(iCaption, iX, iY, iname)
   '-------------------------------------------------------------------------------
   'How to create a text
   '-------------------------------------------------------------------------------
   Set CreateText = Texts.Add(iCaption, iX, iY)
-  CreateText.Name = iName
+  CreateText.Name = iname
   CreateText.AnchorPosition = catMiddleCenter
 End Function
-Function CreateTextAF(iCaption, iX, iY, iName, iAnchorPosition, iFontSize)
+Function CreateTextAF(iCaption, iX, iY, iname, iAnchorPosition, iFontSize)
   '-------------------------------------------------------------------------------
   'How to create a text
   '-------------------------------------------------------------------------------
   Set CreateTextAF = Texts.Add(iCaption, iX, iY)
-  CreateTextAF.Name = iName
+  CreateTextAF.Name = iname
   CreateTextAF.AnchorPosition = iAnchorPosition
   CreateTextAF.SetFontSize 0, 0, iFontSize
 End Function
@@ -857,7 +856,3 @@ End Function
 Function GetRevLetter(index)
    GetRevLetter = Chr(Asc("A") + index - 1)
 End Function
-
-
-
-

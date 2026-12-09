@@ -1,0 +1,98 @@
+# Cat5Dev configuration file
+
+[project]
+# Target CATIA VBA project name
+target_project = "CAT_MENU"
+
+# Language (ja / en)
+language = "en"
+
+# Local folder for Pull/Push modules. Default: "modules". Relative (e.g. "vba") or absolute path inside the workspace allowed; ".." is forbidden
+modules_dir = "src"
+
+[lint]
+enabled = false
+
+[lint.rules]
+# Warn when Option Explicit is not declared
+option_explicit = true
+
+# Warn on usage of On Error Resume Next
+on_error_resume_next = false
+
+# Warn on GoTo usage (On Error GoTo is excluded)
+goto = false
+
+# Warn when a line exceeds the specified character count (0 = disabled)
+max_line_length = 100
+
+# Warn when a variable is declared with Dim but never used
+unused_variables = true
+
+# Warn when nesting depth exceeds the threshold (0 = disabled)
+max_nesting_depth = 5
+
+# Warn when a Sub/Function exceeds the line count threshold (0 = disabled)
+max_function_lines = 300
+
+# Report mismatched parentheses as an error
+unmatched_parens = true
+
+# Report missing End If / End Sub / End Function etc. as an error
+unmatched_blocks = true
+
+# Warn about characters that CATIA VBA (the Windows ANSI code page) cannot represent (Push replaces them with ? or similar)
+non_ansi_character = true
+
+# Code page used by non_ansi_character (932 = Japanese, 1252 = English, 936 = Simplified Chinese, 0 = detect the system setting, etc.)
+# Switching the language rewrites this to the value for that language (ja = 932 / en = 1252 / zh = 936)
+# Not related to the former [project] encoding setting
+ansi_code_page = 1252
+
+[formatter]
+# Enable or disable the formatter entirely
+enabled = false
+
+# Number of spaces per indentation level
+indent_size = 4
+
+# Capitalize VBA keywords (If, Dim, Sub, etc.)
+capitalize_keywords = true
+
+# Fix incorrect indentation
+fix_indentation = true
+
+# Remove trailing whitespace from each line
+trim_trailing_space = true
+
+# Ensure a space before line continuation character (_)
+ensure_continuation_space = true
+
+# Indent continuation lines by one level
+indent_continuation_lines = true
+
+# Maximum number of consecutive blank lines (0 = disabled)
+max_blank_lines = 2
+
+# Normalize spacing around operators (=, +, -, etc.)
+normalize_operator_spacing = false
+
+# Normalize spacing after commas
+normalize_comma_spacing = false
+
+# Ensure a space after comment character (')
+normalize_comment_space = false
+
+# Expand type suffix shorthand (% → Integer, $ → String, etc.)
+expand_type_suffixes = false
+
+# Automatically format on save
+format_on_save = false
+
+# Automatically format files pulled from CATIA
+format_on_pull = false
+
+[editor]
+# Symbol order in the breadcrumbs (position = source order / name = by name / type = by kind)
+# Written to the workspace settings (.vscode/settings.json) and applies to every file in this workspace
+breadcrumbs_sort = "name"
