@@ -160,6 +160,7 @@ Private Function SortDictList(ByVal lst As Object) As Object
     Set SortDictList = lst
 End Function
 
+
 ' Identical to m0_dataMenu's parser for the Group Definitions string
 Private Function get_Tagcfg(ByVal txt As String, Optional ByVal KeyToLong As Boolean = False) As Object
     Dim dic As Object: Set dic = KCL.InitDic(vbTextCompare)

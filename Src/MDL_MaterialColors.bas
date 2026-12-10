@@ -15,13 +15,13 @@
 ' %UI Button btn_uhss  超高强(590-980)     #FF8C00
 ' %UI Button btn_Gpa   Gpa钢(980-1200)     #B22222
 ' %UI Button btn_HF    热成型(>1200)       #8B008B
-' %UI Label  lb_steel  ------------------
+' %UI Label  lb_Alu  ------------------
 ' %UI Button btn_Alu1  铝合金(<180)        #98FB98
 ' %UI Button btn_Alu2  铝合金(180~240)     #3CB371
 ' %UI Button btn_Alu3  铝合金(>240)        #006400
 ' %UI Button btn_Fas   紧固件              #708090
 ' %UI Button btn_glue  胶水                #FF00FF
-' %UI Label bl_steel   ------------------
+' %UI Label lb_bbb   ------------------
 ' %UI Button btn_blue CATIA蓝色 #2196f3
 ' %UI Button btn_white CATIA白色 #FFFFFF
 ' %UI Button btn_cyan CATIA青色 #00FFFF
@@ -107,9 +107,8 @@ Sub MaterialPainter()
     On Error Resume Next
         Set m_Doc = CATIA.ActiveDocument
         Dim adoc
-        For Each adoc In CATIA.Documents
-            If TypeName(adoc) = "PartDocument" Then: Set a_Prt = adoc.part: Exit For
-        Next
+        Set adoc = KCL.get_aPartDoc
+            If Not IsNothing(adoc) Then: Set a_Prt = adoc.part
         Err.Clear
     On Error GoTo 0
     If IsNothing(a_Prt) Then: MsgBox "No part found": Exit Sub
@@ -143,6 +142,8 @@ Sub ApplyColor2Body(ary As Variant)
     If osel.count = 0 Then
         Set osel = KCL.Selectmulti("请选择BODY")
     End If
+    If osel Is Nothing Then Exit Sub
+    If osel.count = 0 Then Exit Sub
   Dim lst: Set lst = KCL.Initlst
   Dim itm, itp
    For i = 1 To osel.count
@@ -174,6 +175,7 @@ Private Sub ResetToDefaultColor()
     If osel.count = 0 Then
         Set osel = KCL.Selectmulti("请选择要重置颜色的对象")
     End If
+    If osel Is Nothing Then Exit Sub
     If osel.count = 0 Then Exit Sub
     ' Inheritance = 1 → 颜色回退到父级继承，即"默认色"
     osel.VisProperties.SetRealColor 0, 0, 0, 1
@@ -218,8 +220,7 @@ Private Sub SetThreadColor()
     Dim oDoc As Document
     Set oDoc = oCatia.ActiveDocument
     Set m_sel = oDoc.Selection
-    oCatia.DisplayFileAlerts = False
-    oCatia.RefreshDisplay = False
+    KCL.CatiaFreeze True
     
     Call initThreadSpec
     Select Case TypeName(oDoc)
@@ -231,8 +232,7 @@ Private Sub SetThreadColor()
         MsgBox "此宏仅能在 Part 或 Product 环境下运行。", vbExclamation
     End Select
 Cleanup:
-    oCatia.RefreshDisplay = True
-    oCatia.DisplayFileAlerts = True
+    KCL.CatiaFreeze False
     MsgBox "螺纹染色处理完成！", vbInformation
     Exit Sub
 ErrorHandler:

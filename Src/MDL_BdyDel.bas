@@ -1,42 +1,77 @@
-
-'Attribute VB_Name = "MDL_BdyDel"
 '{GP:4}
 '{Ep:delwithBody}
 '{Caption:实体处理}
-'{ControlTipText:各种实体处理}
-'{BackColor: }
+'{ControlTipText:实体复制、重心创建与批量删除}
+'{BackColor:}
 
-'%Title 实体操作配置?
-'------控件清单--------------------------------------------------
-'控件格式为 %UI <ControlType> <ControlName> <Caption/Text>
-' %UI Label lbL_jpzcs  键盘造车手出品
-' %UI CheckBox chk_bysel  按选择筛选(同体积)
-' %UI Button btn_copy 实体复制
-' %UI Button btn_COG  创建重心
-' %UI Button btn_delbysel  删除实体(同体积)
-' %UI Button btn_delrecur 删除实体(含子级)
-' %UI Button btncancel  取消
+'%Title 实体批量处理
+' %UI CheckBox chk_bysel    按选中实体筛选(同体积) [False]
+' %UI Button   btn_copy     复制实体
+' %UI Button   btn_COG      创建实体重心
+' %UI Button   btn_delbysel 删除同体积实体
+' %UI Button   btn_delrecur 删除实体(含布尔子级)
+
+Option Explicit
 
 Private m_Doc        As Document
 Private m_workPrtDoc As PartDocument
 Private m_prt        As part
 Private m_sel        As Selection
-Private m_HSF  As HybridShapeFactory
-Private m_spa
-Private m_Bds
+Private m_HSF        As HybridShapeFactory
+Private m_Bds        As bodies
+Private mWD          As Cls_DynaWD
 
-Private mWD As Cls_DynaWD
-Private Const m_defvol = 998877.99
-Private m_coord(2)
-Private Const type_vol = "volume"
-Private Const mdlname As String = "MDL_BdyDel"
+Private Const type_vol As String = "volume"
+Private Const mdlname  As String = "MDL_BdyDel"
+
 Sub delwithBody()
-    If Not initVar Then Exit Sub
+    If Not initVar() Then Exit Sub
     Set mWD = New Cls_DynaWD
     mWD.ShowToolbar mdlname
 End Sub
 
-'=== 辅助：实时读勾选框值（非模态下不能用 Results） ===
+' === 独立按钮回调 ===
+Sub btn_COG_click()
+    If Not initVar() Then Exit Sub
+    Dim picklst As Object: Set picklst = ResolveTargetBodies(getBysel())
+    If picklst Is Nothing Or picklst.count = 0 Then Exit Sub
+    CreateCOGby picklst
+End Sub
+
+Sub btn_copy_click()
+    If Not initVar() Then Exit Sub
+    Dim picklst As Object: Set picklst = ResolveTargetBodies(getBysel())
+    If picklst Is Nothing Or picklst.count = 0 Then Exit Sub
+    Dim itm As Object
+    m_sel.Clear
+    For Each itm In picklst
+        m_sel.Add itm
+    Next itm
+    m_sel.Copy
+    MsgBox "已复制 " & picklst.count & " 个实体到剪贴板。", vbInformation, "完成"
+End Sub
+
+Sub btn_delbysel_click()
+    If Not initVar() Then Exit Sub
+    Dim picklst As Object: Set picklst = ResolveTargetBodies(True)
+    If picklst Is Nothing Or picklst.count = 0 Then Exit Sub
+    If MsgBox("将删除 " & picklst.count & " 个同体积实体，确认？", vbYesNo + vbExclamation, "确认删除") <> vbYes Then Exit Sub
+    delinlst picklst
+End Sub
+
+Sub btn_delrecur_click()
+    If Not initVar() Then Exit Sub
+    Dim bdysel As Object: Set bdysel = GetSingleSelectedBody()
+    If bdysel Is Nothing Then Exit Sub
+
+    Dim visited As Object: Set visited = KCL.InitDic()
+    Dim del_lst As Object: Set del_lst = recurBD2lst(bdysel, visited)
+    If del_lst Is Nothing Or del_lst.count = 0 Then Exit Sub
+    If MsgBox("将删除 " & del_lst.count & " 个实体(含子级)，确认？", vbYesNo + vbExclamation, "确认删除") <> vbYes Then Exit Sub
+    delinlst del_lst
+End Sub
+
+' === 核心筛选与辅助逻辑 ===
 Private Function getBysel() As Boolean
     getBysel = False
     If mWD Is Nothing Then Exit Function
@@ -44,210 +79,160 @@ Private Function getBysel() As Boolean
     If Not chk Is Nothing Then getBysel = CBool(chk.Value)
 End Function
 
-'=== 辅助：统一计算筛选参数 ===
-Private Sub applyFilter(ByRef typeFilter As String, ByRef selitmValue As Double)
-    typeFilter = ""
-    selitmValue = 0
-    If getBysel() Then
-        typeFilter = type_vol
-        selitmValue = Round(getSelmeas.Volume * 1000000000, 4)
-    End If
-End Sub
-
-'=== 独立按钮回调 ===
-Sub btn_COG_click()
-    If Not initVar Then Exit Sub
-    Dim typeFilter As String, selitmValue As Double
-    applyFilter typeFilter, selitmValue
-    Dim mlst As Object, picklst As Object
-    Set mlst = getBdyLst
-    Set picklst = getpicklst(mlst, typeFilter, selitmValue)
-    Call CreateCOGby(picklst)
-End Sub
-
-Sub btn_copy_click()
-    If Not initVar Then Exit Sub
-    Dim typeFilter As String, selitmValue As Double
-    applyFilter typeFilter, selitmValue
-    Dim mlst As Object, picklst As Object, itm As Object
-    Set mlst = getBdyLst
-    Set picklst = getpicklst(mlst, typeFilter, selitmValue)
-    m_sel.Clear
-    For Each itm In picklst
-        m_sel.Add itm
-    Next
-    m_sel.Copy
-End Sub
-
-Sub btn_delbysel_click()
-    If Not initVar Then Exit Sub
-    Dim typeFilter As String, selitmValue As Double
-    ' 同体积删除：强制 type_vol
-    typeFilter = type_vol
-    selitmValue = Round(getSelmeas.Volume * 1000000000, 4)
-    Dim mlst As Object, picklst As Object
-    Set mlst = getBdyLst
-    Set picklst = getpicklst(mlst, typeFilter, selitmValue)
-    If picklst Is Nothing Or picklst.count = 0 Then Exit Sub
-    If MsgBox("将删除 " & picklst.count & " 个同体积实体，确认？", vbYesNo + vbExclamation) <> vbYes Then Exit Sub
-    delinlst picklst
-End Sub
-
-Sub btn_delrecur_click()
-    If Not initVar Then Exit Sub
-    Dim bdysel As Object: Set bdysel = Nothing
+Private Function GetSingleSelectedBody() As Object
+    Set GetSingleSelectedBody = Nothing
     If m_sel.Count2 = 1 Then
-        Set bdysel = m_sel.Item2(1).Value
-    Else
-        Set bdysel = KCL.SelectItem("请选择实体", "Body")
-    End If
-    If bdysel Is Nothing Then Exit Sub
-    Dim del_lst As Object: Set del_lst = recurBD2lst(bdysel)
-    If del_lst Is Nothing Or del_lst.count = 0 Then Exit Sub
-    If MsgBox("将删除 " & del_lst.count & " 个实体(含子级)，确认？", vbYesNo + vbExclamation) <> vbYes Then Exit Sub
-    delinlst del_lst
-End Sub
-
-Sub btncancel_click()
-    Set mWD = Nothing
-End Sub
-
-Private Function getSelmeas()
-      Set getSelmeas = Nothing
-      Dim bdysel:  Set bdysel = Nothing
-        If m_sel.Count2 = 1 Then
-            Set bdysel = m_sel.Item2(1).Value
-        Else
-            Set bdysel = KCL.SelectItem("请选择实体", "Body")
+        If LCase$(TypeName(m_sel.Item2(1).Value)) = "body" Then
+            Set GetSingleSelectedBody = m_sel.Item2(1).Value
+            Exit Function
         End If
+    End If
+    Set GetSingleSelectedBody = KCL.SelectItem("请选择目标实体 (Body)", "Body")
+End Function
+
+Private Function ResolveTargetBodies(ByVal filterByVol As Boolean) As Object
+    Set ResolveTargetBodies = Nothing
+    Dim targetVol As Double: targetVol = 0
+
+    If filterByVol Then
+        Dim bdysel As Object: Set bdysel = GetSingleSelectedBody()
         If bdysel Is Nothing Then Exit Function
-    Set getSelmeas = KCL.GetMeas(bdysel)
+        Dim meas As Object: Set meas = KCL.GetMeas(bdysel)
+        If meas Is Nothing Then Exit Function
+        targetVol = Round(meas.Volume * 1000000000#, 4)
+    End If
+
+    Dim mlst As Object: Set mlst = getBdyLst()
+    Set ResolveTargetBodies = getpicklst(mlst, IIf(filterByVol, type_vol, ""), targetVol)
 End Function
-Function getBdyLst()
-    Set getBdyLst = KCL.Initlst
-        For i = 1 To m_Bds.count
-            Set itm = m_Bds.item(i)
-            If itm.Shapes.count <> 0 And itm.InBooleanOperation = False Then getBdyLst.Add itm
-        Next
+
+Private Function getBdyLst() As Object
+    Set getBdyLst = KCL.Initlst()
+    Dim i As Long, itm As body
+    For i = 1 To m_Bds.count
+        Set itm = m_Bds.item(i)
+        If itm.Shapes.count <> 0 And itm.InBooleanOperation = False Then
+            getBdyLst.Add itm
+        End If
+    Next i
 End Function
-Function getpicklst(mlst, Optional ByVal iType As String, Optional ByVal flValue As Double = 0)
-        Set getpicklst = Nothing
-        Set picklst = KCL.Initlst
-    Dim omeas, itmValue, itm
+
+Private Function getpicklst(ByVal mlst As Object, Optional ByVal iType As String = "", Optional ByVal flValue As Double = 0) As Object
+    Set getpicklst = KCL.Initlst()
+    Dim omeas As Object, itmValue As Double, itm As Object
     For Each itm In mlst
-          If itm.Shapes.count <> 0 And itm.InBooleanOperation = False Then
-                    itmValue = 0
-                 Select Case iType
-                    Case type_vol
-                        Set omeas = KCL.GetMeas(itm)
-                        itmValue = Round(omeas.Volume * 1000000000, 4)
-                    Case Else
-                        itmValue = 0
-                  End Select
-               If itmValue <> 0 Then
-                        If Abs(itmValue - flValue) <= 0.0003 Then picklst.Add itm
-               Else
-                        picklst.Add itm
-               End If
-         End If
-     Next
-    Set getpicklst = picklst
+        If itm.Shapes.count <> 0 And itm.InBooleanOperation = False Then
+            If iType = type_vol Then
+                Set omeas = KCL.GetMeas(itm)
+                If Not omeas Is Nothing Then
+                    itmValue = Round(omeas.Volume * 1000000000#, 4)
+                    If Abs(itmValue - flValue) <= 0.0003 Then getpicklst.Add itm
+                End If
+            Else
+                getpicklst.Add itm
+            End If
+        End If
+    Next itm
 End Function
-Sub CreateCOGby(lst)
-    Set m_hB = m_prt.HybridBodies.Add()
+
+' === 高性能批量创建重心点 ===
+Private Sub CreateCOGby(ByVal lst As Object)
+    On Error GoTo ErrHandler
+    KCL.CatiaFreeze True
+
+    Dim m_hB As HybridBody: Set m_hB = m_prt.HybridBodies.Add()
     m_hB.Name = "cog_bodies"
+
+    Dim coord(2) As Double
+    Dim itm As Object, pt As HybridShapePointCoord
+    Dim okCnt As Long: okCnt = 0
+
     For Each itm In lst
-        If GetBodyCOG(itm, m_coord) Then Set pt = CreatePt(m_coord)
-        If Not KCL.IsNothing(pt) Then m_hB.AppendHybridShape pt
-    Next
+        Set pt = Nothing
+        If GetBodyCOG(itm, coord) Then
+            Set pt = m_HSF.AddNewPointCoord(coord(0), coord(1), coord(2))
+            If Not pt Is Nothing Then
+                m_hB.AppendHybridShape pt
+                okCnt = okCnt + 1
+            End If
+        End If
+    Next itm
+
     m_prt.Update
+    KCL.CatiaFreeze False
+    MsgBox "重心点创建完成！共生成 " & okCnt & " 个点（位于 cog_bodies 几何集）。", vbInformation, "完成"
+    Exit Sub
+
+ErrHandler:
+    KCL.CatiaFreeze False
+    MsgBox "创建重心点失败：" & Err.Description, vbCritical, "错误"
 End Sub
 
-' ════════════════════════════════════════════
-'  单元函数 1：获取 Body 质心坐标
-'  输入：oBody  — 目标 Body
-'  输出：arrCOG — Double(2)，(X, Y, Z)，单位 mm
-'         返回 True 表示成功
-' ════════════════════════════════════════════
-Private Function GetBodyCOG(ByVal oBody As body, ByRef Arrcord()) As Boolean
+Private Function GetBodyCOG(ByVal oBody As body, ByRef arrCoord() As Double) As Boolean
     GetBodyCOG = False
-    On Error GoTo ErrHandler
-    Set omeas = KCL.GetMeas(oBody)
-    omeas.GetCOG Arrcord()
-    GetBodyCOG = True
-    Exit Function
-ErrHandler:
-    MsgBox "GetBodyCOG失败：" & Err.Description, vbExclamation: Err.Clear
-End Function
-' ════════════════════════════════════════════
-'  单元函数 2：在指定几何集中按坐标创建点
-'  输入：oHB    — 目标 HybridBody（几何集）
-'         arrCOG — Double(2)，(X, Y, Z)，单位 mm
-'         sName  — 点名称（可选，默认 "Point"）
-'  输出：返回创建的 HybridShapePointExplicit
-' ════════════════════════════════════════════
-
-Function CreatePt(ByRef arrCOG)
- If Not CanExecute("Productdocument,PartDocument") Then Exit Function
     On Error Resume Next
-        Dim oDoc: Set oDoc = CATIA.ActiveDocument
-        Dim workPrtDoc: Set workPrtDoc = KCL.get_workPartDoc
-        Dim oprt: Set oprt = Nothing: Set oprt = workPrtDoc.part
+    Dim omeas As Object: Set omeas = KCL.GetMeas(oBody)
+    If omeas Is Nothing Then Exit Function
+    omeas.GetCOG arrCoord
+    GetBodyCOG = (Err.Number = 0)
     Err.Clear
     On Error GoTo 0
-    If IsNothing(oprt) Then: MsgBox "No activated Part": Exit Function
-    Set HSF = oprt.HybridShapeFactory
-    On Error GoTo ErrHandler
-    Dim oPoint
-    Set oPoint = HSF.AddNewPointCoord(arrCOG(0), arrCOG(1), arrCOG(2))
-    Set CreatePt = oPoint
-    oprt.Update
-    Exit Function
-ErrHandler:
-    MsgBox "[" & mdlname & "] CreatePointInSet 失败：" & Err.Description, vbExclamation
-    Set CreatePt = Nothing
-Exit Function
-
 End Function
 
-Function recurBD2lst(ByVal bd As body, Optional ByRef lst = Nothing)
-   If lst Is Nothing Then Set lst = KCL.Initlst
-   Dim ibd: Set ibd = bd
-   lst.Add ibd
-    If ibd.Shapes.count <> 0 Then
-        For i = 1 To ibd.Shapes.count
-        On Error Resume Next
-            Set itm = ibd.Shapes.item(i).body
-            If LCase(TypeName(itm)) = "body" Then
-                Call recurBD2lst(itm, lst)
+' === 带去重保护的递归收集子级实体 ===
+Private Function recurBD2lst(ByVal bd As body, ByRef visited As Object, Optional ByRef lst As Object = Nothing) As Object
+    If lst Is Nothing Then Set lst = KCL.Initlst()
+    Dim key As String: key = KCL.GetInternalName(bd)
+    If visited.Exists(key) Then
+        Set recurBD2lst = lst
+        Exit Function
+    End If
+    visited(key) = 1
+    lst.Add bd
+
+    Dim i As Long, subBd As Object
+    If bd.Shapes.count <> 0 Then
+        For i = 1 To bd.Shapes.count
+            On Error Resume Next
+            Set subBd = Nothing
+            Set subBd = bd.Shapes.item(i).body
+            Err.Clear
+            On Error GoTo 0
+            If Not subBd Is Nothing Then
+                If LCase$(TypeName(subBd)) = "body" Then
+                    recurBD2lst subBd, visited, lst
+                End If
             End If
-        Next
+        Next i
     End If
     Set recurBD2lst = lst
 End Function
 
-Sub delinlst(lst)
-        Dim isel: Set isel = CATIA.ActiveDocument.Selection: isel.Clear
-        KCL.CatiaFreeze
-        On Error Resume Next
-            For Each itm In lst
-                isel.Add itm
-            Next
-            isel.Delete: isel.Clear
-          Err.Clear
-        On Error GoTo 0
+Private Sub delinlst(ByVal lst As Object)
+    Dim isel As Selection: Set isel = CATIA.ActiveDocument.Selection
+    isel.Clear
+    KCL.CatiaFreeze True
+    On Error Resume Next
+    Dim itm As Object
+    For Each itm In lst
+        isel.Add itm
+    Next itm
+    If isel.Count2 > 0 Then isel.Delete
+    isel.Clear
+    Err.Clear
+    On Error GoTo 0
     KCL.CatiaFreeze False
 End Sub
-Function initVar()
+
+Private Function initVar() As Boolean
     initVar = False
     On Error GoTo ErrHandler
     If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_sel) Then Exit Function
     Set m_HSF = m_prt.HybridShapeFactory
     Set m_Bds = m_prt.bodies
-    Set m_spa = m_workPrtDoc.GetWorkbench("SPAWorkbench")
     initVar = True
     Exit Function
 ErrHandler:
-    MsgBox "初始化失败：" & Err.Description, vbExclamation: Error.Clear
-    Exit Function
+    MsgBox "初始化失败：" & Err.Description, vbExclamation
+    Err.Clear
 End Function

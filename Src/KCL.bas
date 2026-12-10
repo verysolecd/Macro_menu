@@ -984,9 +984,13 @@ Public Function GetApc() As Object
     Set GetApc = Apc
 End Function
 Function GetVBAprj() As String
-    Dim oApc As Object
-    Set oApc = GetApc()
+    GetVBAprj = ""
+    Dim oApc As Object: Set oApc = GetApc()
+    If oApc Is Nothing Then Exit Function
+    On Error Resume Next
     GetVBAprj = oApc.ExecutingProject.VBProject.fileName
+    If GetVBAprj = "" Then GetVBAprj = oApc.ExecutingProject.DisplayName
+    On Error GoTo 0
 End Function
 ' 智能打开路径（优先激活已存在窗口）
 Sub SmartOPenPath(ByVal strPath As String)
@@ -1141,8 +1145,11 @@ Public Function getbf1stproc(modName)
     If mdl Is Nothing Then Exit Function
     Set codemod = mdl.CodeModule
     For i = 1 To codemod.CountOfLines
-        procName = codemod.ProcOfLine(i, prockind)
-        If procName <> "" Then startline = codemod.ProcBodyLine(procName, prockind)  ' procKind是枚举:sub/function/property
+    procName = codemod.ProcOfLine(i, prockind)
+        If procName <> "" Then
+            startline = codemod.ProcBodyLine(procName, prockind)
+            Exit For
+        End If
     Next
     If startline < 1 Then Exit Function
         getbf1stproc = codemod.lines(1, startline) ' 获取到第一个函数的所有代码行

@@ -8,9 +8,9 @@ Private Const BtnGap As Single = 4           ' 横排按钮水平间距
 
 ' --- 控件基准尺寸 ---
 Private Const cls_H As Single = 16           ' 单行控件基准高度
-Private Const cls_W As Single = 7.5 * 15        ' 默认控件基准宽度
+Private Const cls_W As Single = 92        ' 默认控件基准宽度
 Private Const Btn_H As Single = 20          ' 按钮高度（与主程序完全一致）
-Private Const Btn_W As Single = Btn_H / 0.618      ' 横排按钮默认宽度
+Private Const Btn_W As Single = 76      ' 横排按钮默认宽度
 
 ' --- 底部品牌署名 ---
 Private Const lb_H As Single = 15

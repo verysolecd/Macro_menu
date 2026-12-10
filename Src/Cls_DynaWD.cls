@@ -378,19 +378,30 @@ End Sub
 
 Private Sub mCopyBtn_Click()
     On Error Resume Next
-    Dim ansiBytes() As Byte
-    ansiBytes = StrConv(mAlertMsg & vbNullChar, vbFromUnicode)
-    Dim byteLen As LongPtr: byteLen = UBound(ansiBytes) - LBound(ansiBytes) + 1
+    ' 方式一：优先使用 MSForms.DataObject（原生支持 Unicode 中文，无需手动分配内存）
+    Dim objData As Object
+    Set objData = CreateObject("New:{1C3B4210-F441-11CE-B9EA-00AA006B1A69}")
+    If Not objData Is Nothing Then
+        objData.SetText mAlertMsg
+        objData.PutInClipboard
+        Set objData = Nothing
+        Unload mWD
+        Exit Sub
+    End If
+
+    ' 方式二：回退到 Win32 API（通过 StrPtr 直接按 Unicode 写入，彻底避免 Byte() 赋值 Type Mismatch）
+    Dim strWithNull As String: strWithNull = mAlertMsg & vbNullChar
+    Dim byteLen As LongPtr: byteLen = LenB(strWithNull)
     Dim hGlobal As LongPtr, lpGlobal As LongPtr
     hGlobal = GlobalAlloc(GMEM_MOVEABLE, byteLen)
     If hGlobal <> 0 Then
         lpGlobal = GlobalLock(hGlobal)
         If lpGlobal <> 0 Then
-            CopyMemory lpGlobal, ansiBytes(0), byteLen
+            CopyMemory lpGlobal, ByVal StrPtr(strWithNull), byteLen
             GlobalUnlock hGlobal
             If OpenClipboard(0) <> 0 Then
                 EmptyClipboard
-                If SetClipboardData(CF_TEXT, hGlobal) = 0 Then
+                If SetClipboardData(13, hGlobal) = 0 Then ' 13 = CF_UNICODETEXT
                     GlobalFree hGlobal
                 End If
                 CloseClipboard
@@ -401,8 +412,10 @@ Private Sub mCopyBtn_Click()
             GlobalFree hGlobal
         End If
     End If
+    On Error GoTo 0
     Unload mWD
 End Sub
+
 
 ' ═══════════════════════════════════════════════════════════════
 '  Internal: 辅助函数

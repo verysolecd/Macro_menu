@@ -1,4 +1,3 @@
-'Attribute VB_Name = "m20_newgeotree"
 '{GP:4}
 '{Ep:addsubgeo}
 '{Caption:子几何集}
@@ -9,7 +8,6 @@ Private Const mdlname As String = "MDL_addsubgeo"
 Sub addsubgeo()
  If Not CanExecute("Productdocument,PartDocument") Then Exit Sub
     On Error Resume Next
-        Dim oDoc: Set oDoc = CATIA.ActiveDocument
         Dim workPrtDoc: Set workPrtDoc = KCL.get_workPartDoc
         Dim oprt: Set oprt = Nothing: Set oprt = workPrtDoc.part
     Err.Clear

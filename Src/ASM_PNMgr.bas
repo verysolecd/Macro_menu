@@ -4,13 +4,13 @@
 '{ControlTipText:批量修改结构树零件号、实例名及实例序号重排}
 '{BackColor:}
 '  %Title 件号与实例名批量管理
-'  %UI Label    lbl_new      前后缀/新字符/实例名:
+'  %UI Label    lbl_new      前后缀/新字符/实例名: #FFFF00
 '  %UI TextBox  txt_new
 '  %UI Option   opt_prefix   更新 _. 前缀 [False]
 '  %UI Option   opt_suffix   更新 ._ 后缀 [True]
 '  %UI Option   opt_replace  替换指定字符 [False]
 '  %UI Option   opt_delete   删除指定字符 [False]
-'  %UI Label    lbl_old      替换/删除的旧字符:
+'  %UI Label    lbl_old      替换/删除的旧字符: #FFFF00
 '  %UI TextBox  txt_old
 '  %UI Button   btn_pn       批处理零件号
 '  %UI Button   btn_inst     批处理实例名

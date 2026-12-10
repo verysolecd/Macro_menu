@@ -6,9 +6,8 @@ Private Const mdlname As String = "ASM_Updateme"
 Sub Upall()
    If Not CanExecute("ProductDocument,partdocument") Then Exit Sub
     Dim part, doc
-    For Each doc In CATIA.Documents
-        If TypeName(doc) = "PartDocument" Then Set part = doc.part: Exit For
-    Next
+    Set part = KCL.get_aPartDoc.part
+
 
 On Error Resume Next
     For Each doc In CATIA.Documents
