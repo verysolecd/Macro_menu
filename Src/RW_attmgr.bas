@@ -4,7 +4,6 @@ Attribute VB_Name = "RW_attmgr"
 '{Caption:属性管理}
 '{ControlTipText: 读取和写入产品属性（悬浮工具栏）}
 '{BackColor:}
-'  %UI Label  lblInfo  属性管理工具 #FFFF00
 '  %UI Button btnRead  读取属性
 '  %UI Button btnWrite 写回属性
 Option Explicit
