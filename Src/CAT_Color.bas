@@ -1,9 +1,8 @@
-Attribute VB_Name = "CAT_Color"
 
 '{GP:7}
 '{Ep:swbcgColor}
-'{Caption:±³¾°ÑÕÉ«}
-'{ControlTipText:°×ºÚÉ«±³¾°ÇĞ»»}
+'{Caption:èƒŒæ™¯é¢œè‰²}
+'{ControlTipText:ç™½é»‘è‰²èƒŒæ™¯åˆ‡æ¢}
 '{BackColor: }
 
 Private Const mdlname As String = "CAT_Color"
@@ -11,7 +10,7 @@ Private Const mdlname As String = "CAT_Color"
 Sub swbcgColor()
     On Error GoTo ErrorHandler
     If CATIA.Windows.count < 1 Then
-        MsgBox "Ã»ÓĞ´ò¿ªµÄ´°¿Ú"
+        MsgBox "æ²¡æœ‰æ‰“å¼€çš„çª—å£"
         Exit Sub
     End If
     Dim oWindow, oViewer
@@ -23,17 +22,17 @@ Sub swbcgColor()
     Dim currentColor(2)
     MyViewer.GetBackgroundColor currentColor
     Dim btnCaption As String
-    ' ¸ù¾İµ±Ç°±³¾°É«Ö±½ÓÇĞ»»
+    ' æ ¹æ®å½“å‰èƒŒæ™¯è‰²ç›´æ¥åˆ‡æ¢
     If currentColor(0) = 1 And currentColor(1) = 1 And currentColor(2) = 1 Then
-        ' µ±Ç°ÊÇ°×É«±³¾°£¬ÇĞ»»µ½Ä¬ÈÏ±³¾°
+        ' å½“å‰æ˜¯ç™½è‰²èƒŒæ™¯ï¼Œåˆ‡æ¢åˆ°é»˜è®¤èƒŒæ™¯
         MyViewer.PutBackgroundColor Array(0.2, 0.2, 0.4)
         oWindow.Layout = catWindowSpecsAndGeom
-        btnCaption = "±³¾°ÑÕÉ«(Ä¬ÈÏ)"
+        btnCaption = "èƒŒæ™¯é¢œè‰²(é»˜è®¤)"
     Else
-        ' µ±Ç°ÊÇÄ¬ÈÏ±³¾°£¬ÇĞ»»µ½°×É«±³¾°
+        ' å½“å‰æ˜¯é»˜è®¤èƒŒæ™¯ï¼Œåˆ‡æ¢åˆ°ç™½è‰²èƒŒæ™¯
         MyViewer.PutBackgroundColor Array(1, 1, 1)
         oWindow.Layout = catWindowGeomOnly
-        btnCaption = "±³¾°ÑÕÉ«(°×)"
+        btnCaption = "èƒŒæ™¯é¢œè‰²(ç™½)"
     End If
     If Not g_Btn Is Nothing Then
         g_Btn.Caption = btnCaption
@@ -44,11 +43,10 @@ ErrorHandler:
     If Err.Number <> 0 Then
         Select Case Err.Number
         Case 1001
-            MsgBox "CATIA ´íÎó£º" & Err.Description, vbCritical
+            MsgBox "CATIA é”™è¯¯ï¼š" & Err.Description, vbCritical
             Err.Clear
             Exit Sub
         Case 1002
         End Select
     End If
 End Sub
-

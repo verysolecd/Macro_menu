@@ -1,4 +1,3 @@
-Attribute VB_Name = "DRW_ShtPage"
 Private Const mdlname As String = "DRW_ShtPage"
 Sub Main()
     CATIA.RefreshDisplay = False
@@ -32,9 +31,9 @@ Sub Main()
             Next
             
             Set Pg1 = odict("gongxxzhang")
-            Pg1.text = "¹²" & shts.count - 1 & "Ò³"
+            Pg1.text = "å…±" & shts.count - 1 & "é¡µ"
             Set Pg2 = odict("dixxzhang")
-            Pg2.text = "µÚ" & i & "Ò³"
+            Pg2.text = "ç¬¬" & i & "é¡µ"
             oView.SaveEdition
         End If
     Next

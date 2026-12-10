@@ -1,39 +1,38 @@
-Attribute VB_Name = "OTH_NewBH"
 'Attribute VB_Name = "OTH_NewBH"
 '{GP:6}
 '{Ep:NewBH}
-'{Caption:ĞÂµç³ØÏäÌå}
-'{ControlTipText:ĞÂ½¨Ò»¸öµç³ØÏäÌåµÄ½á¹¹Ê÷}
+'{Caption:æ–°ç”µæ± ç®±ä½“}
+'{ControlTipText:æ–°å»ºä¸€ä¸ªç”µæ± ç®±ä½“çš„ç»“æ„æ ‘}
 '{BackColor:}
-'======Áã¼şºÅĞÅÏ¢
-' %info P,_0000, _Housing_Asm,ÏäÌå×é¼ş,Housing_Asm
-      ' %info T,_0001,locator,¶¨Î»Áã¼ş,locator
-      ' %info P,_Pack,Pack_system,Õû°ü·½°¸,Pack_system
-      ' %info P,_Packaging, packaging,°üÂç¶¨Òå,packaging
-      ' %info P,_9000, Upper_Housing_Asm,ÉÏÏäÌå×Ü³É,Upper_Housing_Asm
-            '%info t,_9101, Upper_Housing, ÉÏÏäÌå, Upper_Housing
-      ' %info P,_8000,Lower_Housing_Asm,ÏÂÏäÌå×Ü³É,Lower_Housing_Asm
-           ' %info t,_ref, Ref,²Î¿¼,Ref
-           ' %info P,_G8100,Frames,¿ò¼Ü×é¼ş,Frames
-                ' %info T,_8101,FRONT FRAME,Ç°±ß¿ò,FRONT FRAME
-                ' %info T,_8102,REAR FRAME,ºó±ß¿ò,REAR FRAME
-                ' %info T,_8103,RH FRAME,ÓÒ±ß¿ò,RH FRAME
-                ' %info T,_8104,LH FRAME,×ó±ß¿ò,LH FRAME
-                ' %info T,_8111,Xmember 1,ºáÁº1,Xmember 1
-                ' %info T,_8112,Xmember 2,ºáÁº2,Xmember 2
-                ' %info T,_8113,Xmember 3,ºáÁº3,Xmember 3
-           ' %info C,_G8200,Group_others,ÆäËû×é¼ş,Group_others
-           ' %info P,_G8400,Bottom_components,µ×²¿×é¼ş,Bottom_components
-           ' %info t,_8501,Welding_Seams, º¸·ì,Welding_Seams
-           ' %info t,_8502,SPot_Welding,µãº¸,Spot_Welding
-           ' %info t,_8503,Adhesive,½ºË®,adhesive
-           ' %info C,_G8600,Group_fasteners,½ô¹Ì¼ş×éºÏ,Group_Fasteners
-      ' %info c,_Abandon,Abandoned,·Ï°¸,Abandoned
-      ' %info c,_Patterns,Fasteners,½ô¹Ì¼şÕóÁĞ,Fasteners_Pattern
+'======é›¶ä»¶å·ä¿¡æ¯
+' %info P,_0000, _Housing_Asm,ç®±ä½“ç»„ä»¶,Housing_Asm
+      ' %info T,_0001,locator,å®šä½é›¶ä»¶,locator
+      ' %info P,_Pack,Pack_system,æ•´åŒ…æ–¹æ¡ˆ,Pack_system
+      ' %info P,_Packaging, packaging,åŒ…ç»œå®šä¹‰,packaging
+      ' %info P,_9000, Upper_Housing_Asm,ä¸Šç®±ä½“æ€»æˆ,Upper_Housing_Asm
+            '%info t,_9101, Upper_Housing, ä¸Šç®±ä½“, Upper_Housing
+      ' %info P,_8000,Lower_Housing_Asm,ä¸‹ç®±ä½“æ€»æˆ,Lower_Housing_Asm
+           ' %info t,_ref, Ref,å‚è€ƒ,Ref
+           ' %info P,_G8100,Frames,æ¡†æ¶ç»„ä»¶,Frames
+                ' %info T,_8101,FRONT FRAME,å‰è¾¹æ¡†,FRONT FRAME
+                ' %info T,_8102,REAR FRAME,åè¾¹æ¡†,REAR FRAME
+                ' %info T,_8103,RH FRAME,å³è¾¹æ¡†,RH FRAME
+                ' %info T,_8104,LH FRAME,å·¦è¾¹æ¡†,LH FRAME
+                ' %info T,_8111,Xmember 1,æ¨ªæ¢1,Xmember 1
+                ' %info T,_8112,Xmember 2,æ¨ªæ¢2,Xmember 2
+                ' %info T,_8113,Xmember 3,æ¨ªæ¢3,Xmember 3
+           ' %info C,_G8200,Group_others,å…¶ä»–ç»„ä»¶,Group_others
+           ' %info P,_G8400,Bottom_components,åº•éƒ¨ç»„ä»¶,Bottom_components
+           ' %info t,_8501,Welding_Seams, ç„Šç¼,Welding_Seams
+           ' %info t,_8502,SPot_Welding,ç‚¹ç„Š,Spot_Welding
+           ' %info t,_8503,Adhesive,èƒ¶æ°´,adhesive
+           ' %info C,_G8600,Group_fasteners,ç´§å›ºä»¶ç»„åˆ,Group_Fasteners
+      ' %info c,_Abandon,Abandoned,åºŸæ¡ˆ,Abandoned
+      ' %info c,_Patterns,Fasteners,ç´§å›ºä»¶é˜µåˆ—,Fasteners_Pattern
 Private prj
 Private Const mdlname As String = "OTH_NewBH"
 Sub NewBH()
-    prj = KCL.getuserInput("ÇëÊäÈëÏîÄ¿Ãû³Æ"): If prj = "" Then Exit Sub
+    prj = KCL.getuserInput("è¯·è¾“å…¥é¡¹ç›®åç§°"): If prj = "" Then Exit Sub
     Dim Tree As Object: Set Tree = ParsePn(KCL.getDecCode(mdlname))
     Dim PStack As Object: Set PStack = KCL.InitDic
     Dim k, oprd As Object, ref As Object, fast As Object
@@ -101,5 +100,3 @@ Private Function GetLev(ByVal i As Integer, ByVal L As Integer, ByRef h() As Int
     End If
     GetLev = L
 End Function
-
-

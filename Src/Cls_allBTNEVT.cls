@@ -1,33 +1,17 @@
-VERSION 1.0 CLASS
-BEGIN
-  MultiUse = -1  'True
-END
-Attribute VB_Name = "Cls_allBTNEVT"
-Attribute VB_GlobalNameSpace = False
-Attribute VB_Creatable = False
-Attribute VB_PredeclaredId = False
-Attribute VB_Exposed = False
 Option Explicit
 ' --- Variables ---
 Private WithEvents mBTN_SM As MSForms.CommandButton      ' For Script Mode
-Attribute mBTN_SM.VB_VarHelpID = -1
 Private WithEvents mBTN_RM As MSForms.CommandButton ' For Result Mode
-Attribute mBTN_RM.VB_VarHelpID = -1
-
-Private mFrm_SM As Object   ' [Script Mode] ¹¤¾ßÀ¸´°ÌåÒıÓÃ£¨ÓÃÓÚ Unload£© Private mFrm_Script As Object
-Private mFrm_RM As Object   ' [Result Mode] Ä£Ì¬´°ÌåÒıÓÃ£¨ÓÃÓÚ Hide + ÊÕ¼¯½á¹û£© Private mFrm_Result As Object
-
+Private mFrm_SM As Object   ' [Script Mode] å·¥å…·æ çª—ä½“å¼•ç”¨ï¼ˆç”¨äº Unloadï¼‰
+Private mFrm_RM As Object   ' [Result Mode] æ¨¡æ€çª—ä½“å¼•ç”¨ï¼ˆç”¨äº Hide + æ”¶é›†ç»“æœï¼‰
 Private mInfo As Object
 Private mKeepOpen As Boolean
-
 Private mControlID As String
 Private mResultDict As Object
-
-Private Const TAG_ENTRYPNT = "ep"           ' Èë¿Úµã±êÇ©
-Private Const TAG_PJTPATH = "pjt_path"      ' ÏîÄ¿Â·¾¶±êÇ©
-Private Const TAG_MDLNAME = "mdl_name"      ' Ä£¿éÃû³Æ±êÇ©
-Private Const TAG_PASS_BTN = "springwdBTN"  ' ´«µİ°´Å¥Ãû³Æ¿ª¹Ø
-
+Private Const TAG_ENTRYPNT = "ep"           ' å…¥å£ç‚¹æ ‡ç­¾
+Private Const TAG_PJTPATH = "pjt_path"      ' é¡¹ç›®è·¯å¾„æ ‡ç­¾
+Private Const TAG_MDLNAME = "mdl_name"      ' æ¨¡å—åç§°æ ‡ç­¾
+Private Const TAG_PASS_BTN = "springwdBTN"  ' ä¼ é€’æŒ‰é’®åç§°å¼€å…³
 Private Const mdlname As String = "Cls_allBTNEVT"
 Public Property Set ParentFrm(ByVal Frm As Object)
     Set mFrm_RM = Frm
@@ -46,40 +30,35 @@ Sub set_ButtonEvent(ByVal btn As MSForms.CommandButton, _
                     ByVal BtnInfo As Object, _
                     ByVal ParentForm As Object, _
                     ByVal keepOpen As Boolean)
-        Set mBTN_SM = btn
-        Set mInfo = BtnInfo
-        Set mFrm_SM = ParentForm
-        mKeepOpen = keepOpen
+    Set mBTN_SM = btn
+    Set mInfo = BtnInfo
+    Set mFrm_SM = ParentForm
+    mKeepOpen = keepOpen
 End Sub
-'Ä£Ì¬µ¯´°£¨½á¹ûÄ£Ê½£©' Handler for Result Mode (mBTN_RM) Ä£Ì¬°´Å¥µÄ´¦Àí
+' æ¨¡æ€å¼¹çª—ï¼ˆç»“æœæ¨¡å¼ï¼‰Handler for Result Mode (mBTN_RM)
 Private Sub mBTN_RM_Click()
     If mFrm_RM Is Nothing Then Exit Sub
-        mFrm_RM.Tag = mControlID
+    mFrm_RM.Tag = mControlID
     If Not mResultDict Is Nothing Then
         Dim ctl As Control
         For Each ctl In mFrm_RM.Controls
             On Error Resume Next
-            If TypeName(ctl) = "CheckBox" Then
-                 mResultDict(ctl.Name) = ctl.Value
-            ElseIf TypeName(ctl) = "TextBox" Then
-                 mResultDict(ctl.Name) = ctl.text
-            End If
+            Select Case TypeName(ctl)
+                Case "CheckBox", "OptionButton"
+                    mResultDict(ctl.Name) = ctl.Value
+                Case "TextBox"
+                    mResultDict(ctl.Name) = ctl.text
+            End Select
             On Error GoTo 0
         Next
     End If
     mFrm_RM.Hide
 End Sub
-' Handler for Script Mode (mBTN_SM) ·ÇÄ£Ì¬°´Å¥µÄ´¦Àí
+' Handler for Script Mode (mBTN_SM) éæ¨¡æ€æŒ‰é’®çš„å¤„ç†
 Private Sub mBTN_SM_click()
     If Not mKeepOpen Then
         If Not mFrm_SM Is Nothing Then Unload mFrm_SM
     End If
-'Func ExecuteScript( iLibraryName,iLibraryType,iProgramName,iFunctionName,iParameters)
-'    iLibraryName: The library in which the script is contained
-'    iLibraryType: The type of the library
-'    iProgramName: The name of the program in the library
-'    iFunctionName:The name of the function to invoke
-'    IParameters: An array of parameters for the function
     Dim ss As Object: Set ss = CATIA.SystemService
     Dim params As Variant
     If mInfo.Exists(TAG_PASS_BTN) And mInfo(TAG_PASS_BTN) = True Then
@@ -87,16 +66,14 @@ Private Sub mBTN_SM_click()
     Else
         params = Array()
     End If
-   On Error Resume Next
-   
-   '×¢ÒâËùÓĞmoduleµÄÃû×Ö´óĞ¡Ğ´Ò²»áÓ°ÏìbtnevtµÄµ÷ÓÃ
-        Set g_Btn = mBTN_SM
-        Call ss.ExecuteScript(mInfo(TAG_PJTPATH), _
-                              catScriptLibraryTypeVBAProject, _
-                              mInfo(TAG_MDLNAME), _
-                              mInfo(TAG_ENTRYPNT), _
-                              params)
-         Err.Clear
-    '×¢ÒâËùÓĞmoduleµÄÃû×Ö´óĞ¡Ğ´Ò²»áÓ°ÏìbtnevtµÄµ÷ÓÃ
+    On Error Resume Next
+    ' æ³¨æ„æ‰€æœ‰moduleçš„åå­—å¤§å°å†™ä¹Ÿä¼šå½±å“btnevtçš„è°ƒç”¨
+    Set g_Btn = mBTN_SM
+    Call ss.ExecuteScript(mInfo(TAG_PJTPATH), _
+                          catScriptLibraryTypeVBAProject, _
+                          mInfo(TAG_MDLNAME), _
+                          mInfo(TAG_ENTRYPNT), _
+                          params)
+    Err.Clear
     On Error GoTo 0
 End Sub

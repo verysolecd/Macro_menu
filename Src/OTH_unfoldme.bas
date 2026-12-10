@@ -1,9 +1,8 @@
-Attribute VB_Name = "OTH_unfoldme"
 'Attribute VB_Name = "OTH_unfoldme"
 '{GP:6}
 '{Ep:unfold_children}
-'{Caption:展开子图形}
-'{ControlTipText:遍历几何图形集的图形并展开}
+'{Caption:灞曞紑瀛愬浘褰
+'{ControlTipText:閬嶅巻鍑犱綍鍥惧舰闆嗙殑鍥惧舰骞跺睍寮�}
 '{BackColor:16744703}
 
 
@@ -16,7 +15,7 @@ Set oprt = CATIA.ActiveDocument.part
 Set HSF = oprt.HybridShapeFactory: Set HBS = oprt.HybridBodies
 Dim uFold As HybridShapeUnfold: Set uFold = HSF.AddNewUnfold()
 Dim imsg, filter(0)
-imsg = "请先选择body，再选择平面"
+imsg = "璇峰厛閫夋嫨body锛屽啀閫夋嫨骞抽潰"
 filter(0) = "HybridBody"
 Set itm = KCL.SelectItem(imsg, filter)
 If Not itm Is Nothing Then
@@ -83,4 +82,3 @@ Next
 oprt.Update
 
 End Sub
-

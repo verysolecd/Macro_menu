@@ -1,101 +1,100 @@
-Attribute VB_Name = "MDL_MaterialColors"
 '{GP:4}
 '{EP:MaterialPainter}
-'{Caption:ÔªËØÉÏÉ«}
-'{ControlTipText: ÉÏÉ«Toolbar}
-'------¿Ø¼şÇåµ¥--------------------------------------------------
-'¿Ø¼ş¸ñÊ½Îª %UI <Type> <Name> <Caption/Text><Color:HEX16>
+'{Caption:å…ƒç´ ä¸Šè‰²}
+'{ControlTipText: ä¸Šè‰²Toolbar}
+'------æ§ä»¶æ¸…å•--------------------------------------------------
+'æ§ä»¶æ ¼å¼ä¸º %UI <Type> <Name> <Caption/Text><Color:HEX16>
 '------Buttons------------------------------
-' %UI Button btn_weld  º¸·ì±ä»ÆÉ«     #800080
-' %UI Button btn_thread ÂİÎÆ¿×·ÖÑÕÉ«  #008040
-' %UI Button  ResetToDefaultColor ÖØÖÃÑÕÉ«
+' %UI Button btn_weld  ç„Šç¼å˜é»„è‰²     #800080
+' %UI Button btn_thread èºçº¹å­”åˆ†é¢œè‰²  #008040
+' %UI Button  ResetToDefaultColor é‡ç½®é¢œè‰²
 ' %UI Label  lb_steel  ------------------
-' %UI Button btn_mild  Èí¸Ö(<210Mpa)       #008080
-' %UI Button btn_hss   ¸ßÇ¿¸Ö(210-340)     #00CED1
-' %UI Button btn_ahss  ÏÈ½ø¸ßÇ¿(340-590)   #FFFF00
-' %UI Button btn_uhss  ³¬¸ßÇ¿(590-980)     #FF8C00
-' %UI Button btn_Gpa   Gpa¸Ö(980-1200)     #B22222
-' %UI Button btn_HF    ÈÈ³ÉĞÍ(>1200)       #8B008B
+' %UI Button btn_mild  è½¯é’¢(<210Mpa)       #008080
+' %UI Button btn_hss   é«˜å¼ºé’¢(210-340)     #00CED1
+' %UI Button btn_ahss  å…ˆè¿›é«˜å¼º(340-590)   #FFFF00
+' %UI Button btn_uhss  è¶…é«˜å¼º(590-980)     #FF8C00
+' %UI Button btn_Gpa   Gpaé’¢(980-1200)     #B22222
+' %UI Button btn_HF    çƒ­æˆå‹(>1200)       #8B008B
 ' %UI Label  lb_steel  ------------------
-' %UI Button btn_Alu1  ÂÁºÏ½ğ(<180)        #98FB98
-' %UI Button btn_Alu2  ÂÁºÏ½ğ(180~240)     #3CB371
-' %UI Button btn_Alu3  ÂÁºÏ½ğ(>240)        #006400
-' %UI Button btn_Fas   ½ô¹Ì¼ş              #708090
-' %UI Button btn_glue  ½ºË®                #FF00FF
+' %UI Button btn_Alu1  é“åˆé‡‘(<180)        #98FB98
+' %UI Button btn_Alu2  é“åˆé‡‘(180~240)     #3CB371
+' %UI Button btn_Alu3  é“åˆé‡‘(>240)        #006400
+' %UI Button btn_Fas   ç´§å›ºä»¶              #708090
+' %UI Button btn_glue  èƒ¶æ°´                #FF00FF
 ' %UI Label bl_steel   ------------------
-' %UI Button btn_blue CATIAÀ¶É« #2196f3
-' %UI Button btn_white CATIA°×É« #FFFFFF
-' %UI Button btn_cyan CATIAÇàÉ« #00FFFF
+' %UI Button btn_blue CATIAè“è‰² #2196f3
+' %UI Button btn_white CATIAç™½è‰² #FFFFFF
+' %UI Button btn_cyan CATIAé’è‰² #00FFFF
 
-'  catiaµÄbasicÑÕÉ«¶ÔÓ¦±í
-'ĞòºÅ    ÑÕÉ«Ãû³Æ (ÖĞÎÄ + Ó¢ÎÄ)  HEX É«Öµ    RGB ÊıÖµ
-'»ù´¡±ê×¼´¿É«
-'1   ºÚÉ« Black  #000000 0,0,0
-'2   °×É« White  #FFFFFF 255,255,255
-'3   ºìÉ« Red    #FF0000 255,0,0
-'4   »ÆÉ« Yellow #FFFF00 255,255,0
-'5   ÂÌÉ« Green  #00FF00 0,255,0
-'6   À¶É« Blue   #0000FF 0,0,255
-'7   ÇàÉ« Cyan   #00FFFF 0,255,255
-'8   Æ·ºìÉ« Magenta  #FF00FF 255,0,255
-'9   ³ÈÉ« Orange #FF8000 255,128,0
-'10  ÉîÂÌÉ« Dark Green   #008000 0,128,0
-'11  ÉîÀ¶É« Dark Blue    #0000A0 0,0,160
-'12  ×ÏÉ« Purple #800080 128,0,128
-'13  ×ÏÂŞÀ¼É« Violet #8000FF 128,0,255
-'14  ¾ÆºìÉ« Burgundy #800000 128,0,0
-'Ç³µ÷³£ÓÃÉ«
-'15  µ­»ÆÉ« Pale Yellow  #FFFF80 255,255,128
-'16  µ­ÂÌÉ« Pale Green   #80FF80 128,255,128
-'17  µ­À¶É« Pale Blue    #8080FF 128,128,255
-'18  Ç³×ÏÉ« Light Purple #FF0080 255,0,128
-'19  ´ºÂÌÉ« Spring Green #00FF80 0,255,128
-'20  »ÆÂÌÉ« Chartreuse   #80FF00 128,255,0
-'21  ÇàÂÌÉ« Blue Green   #00FF40 0,255,64
-'22  ±ÌÂÌÉ« Aquamarine   #008040 0,128,64
-'23  Ë®Ñ¼Çà Teal #008080 0,128,128
-'24  ±¦À¶É« Royal Blue   #0080C0 0,128,192
-'25  µÀÆæÀ¶ Dodger Blue  #0080FF 0,128,255
-'26  ÉîÑÒÀ¶ Dark Slate Blue  #8080C0 128,128,192
-'27  ÉîÑÒ»Ò Dark Slate Grey  #80FFFF 128,255,255
-'28  ÁÁ·ÛÉ« Hot Pink #FF80C0 255,128,192
-'29  À¼»¨×Ï Orchid   #FF80FF 255,128,255
-'30  ·Û³ÈÉ« Pink Orange  #FF8040 255,128,64
-'31  ÏÊÈâÉ« Salmon   #FF8080 255,128,128
-'32  Ã·×ÓÉ« Plum #800040 128,0,64
-'33  ÀõÉ« Maroon #804040 128,64,64
-'34  À¶»ÒÉ« Blue Grey    #333366 51,51,102
-'35  28% »ÒÉ« Grey-28%   #C1C4C0 193,196,192
-'Ğ¡ÖÚÌØÊâÔÓÉ«
-'36  É³»ÆÉ« Sandy Yellow #FFBE47 255,190,71
-'37  ½ğ»ÆÉ« Golden Yellow    #FABE47 250,190,71
-'38  ³ÈÈâÉ« Orange Salmon    #F2A257 242,162,87
-'39  ·ÛÈâÉ« Pink Salmon  #EA8466 234,132,102
-'40  Ç³µ­×ÏÉ« Light Lavender #C4B3D1 196,179,209
-'41  Éîµ­×ÏÉ« Dark Lavender  #9993BF 153,147,191
-'42  ÑÒÀ¶É« Slate Blue   #83AAD6 131,170,214
-'43  ÌìÀ¶É« Sky Blue #81C0E8 129,192,232
-'44  º£ÂÌÉ« Sea Green    #94C9BF 148,201,191
-'45  Ç³º£ÂÌ Light Sea Green  #AED19B 174,209,155
-'46  Ç³¿¨ÆäÂÌ Light Khaki Green  #BFC990 191,205,144
-'47  Éî»ÒÂÌ Dark Grey Green  #7EA297 126,162,151
-'48  É³×ØÉ« Sandy Brown  #D3B27D 211,178,125
+'  catiaçš„basicé¢œè‰²å¯¹åº”è¡¨
+'åºå·    é¢œè‰²åç§° (ä¸­æ–‡ + è‹±æ–‡)  HEX è‰²å€¼    RGB æ•°å€¼
+'åŸºç¡€æ ‡å‡†çº¯è‰²
+'1   é»‘è‰² Black  #000000 0,0,0
+'2   ç™½è‰² White  #FFFFFF 255,255,255
+'3   çº¢è‰² Red    #FF0000 255,0,0
+'4   é»„è‰² Yellow #FFFF00 255,255,0
+'5   ç»¿è‰² Green  #00FF00 0,255,0
+'6   è“è‰² Blue   #0000FF 0,0,255
+'7   é’è‰² Cyan   #00FFFF 0,255,255
+'8   å“çº¢è‰² Magenta  #FF00FF 255,0,255
+'9   æ©™è‰² Orange #FF8000 255,128,0
+'10  æ·±ç»¿è‰² Dark Green   #008000 0,128,0
+'11  æ·±è“è‰² Dark Blue    #0000A0 0,0,160
+'12  ç´«è‰² Purple #800080 128,0,128
+'13  ç´«ç½—å…°è‰² Violet #8000FF 128,0,255
+'14  é…’çº¢è‰² Burgundy #800000 128,0,0
+'æµ…è°ƒå¸¸ç”¨è‰²
+'15  æ·¡é»„è‰² Pale Yellow  #FFFF80 255,255,128
+'16  æ·¡ç»¿è‰² Pale Green   #80FF80 128,255,128
+'17  æ·¡è“è‰² Pale Blue    #8080FF 128,128,255
+'18  æµ…ç´«è‰² Light Purple #FF0080 255,0,128
+'19  æ˜¥ç»¿è‰² Spring Green #00FF80 0,255,128
+'20  é»„ç»¿è‰² Chartreuse   #80FF00 128,255,0
+'21  é’ç»¿è‰² Blue Green   #00FF40 0,255,64
+'22  ç¢§ç»¿è‰² Aquamarine   #008040 0,128,64
+'23  æ°´é¸­é’ Teal #008080 0,128,128
+'24  å®è“è‰² Royal Blue   #0080C0 0,128,192
+'25  é“å¥‡è“ Dodger Blue  #0080FF 0,128,255
+'26  æ·±å²©è“ Dark Slate Blue  #8080C0 128,128,192
+'27  æ·±å²©ç° Dark Slate Grey  #80FFFF 128,255,255
+'28  äº®ç²‰è‰² Hot Pink #FF80C0 255,128,192
+'29  å…°èŠ±ç´« Orchid   #FF80FF 255,128,255
+'30  ç²‰æ©™è‰² Pink Orange  #FF8040 255,128,64
+'31  é²œè‚‰è‰² Salmon   #FF8080 255,128,128
+'32  æ¢…å­è‰² Plum #800040 128,0,64
+'33  æ —è‰² Maroon #804040 128,64,64
+'34  è“ç°è‰² Blue Grey    #333366 51,51,102
+'35  28% ç°è‰² Grey-28%   #C1C4C0 193,196,192
+'å°ä¼—ç‰¹æ®Šæ‚è‰²
+'36  æ²™é»„è‰² Sandy Yellow #FFBE47 255,190,71
+'37  é‡‘é»„è‰² Golden Yellow    #FABE47 250,190,71
+'38  æ©™è‚‰è‰² Orange Salmon    #F2A257 242,162,87
+'39  ç²‰è‚‰è‰² Pink Salmon  #EA8466 234,132,102
+'40  æµ…æ·¡ç´«è‰² Light Lavender #C4B3D1 196,179,209
+'41  æ·±æ·¡ç´«è‰² Dark Lavender  #9993BF 153,147,191
+'42  å²©è“è‰² Slate Blue   #83AAD6 131,170,214
+'43  å¤©è“è‰² Sky Blue #81C0E8 129,192,232
+'44  æµ·ç»¿è‰² Sea Green    #94C9BF 148,201,191
+'45  æµ…æµ·ç»¿ Light Sea Green  #AED19B 174,209,155
+'46  æµ…å¡å…¶ç»¿ Light Khaki Green  #BFC990 191,205,144
+'47  æ·±ç°ç»¿ Dark Grey Green  #7EA297 126,162,151
+'48  æ²™æ£•è‰² Sandy Brown  #D3B27D 211,178,125
 
 '------------------------------------------
 Option Explicit
-Private m_Doc         As Document       ' µ±Ç°¼¤»îÎÄµµ
-Private m_workPrtDoc   As PartDocument   ' µ±Ç°¼¤»îµÄÁã¼şÎÄµµ
-Private m_prt         As part           ' µ±Ç°¼¤»îµÄPart¶ÔÏó
-Private a_Prt     ' µ±Ç°ÈÎÒâÒ»¸öÁã¼ş¶ÔÏó
-Private m_sel         As Selection      ' Ñ¡Ôñ¼¯¶ÔÏó
+Private m_Doc         As Document       ' å½“å‰æ¿€æ´»æ–‡æ¡£
+Private m_workPrtDoc   As PartDocument   ' å½“å‰æ¿€æ´»çš„é›¶ä»¶æ–‡æ¡£
+Private m_prt         As part           ' å½“å‰æ¿€æ´»çš„Partå¯¹è±¡
+Private a_Prt     ' å½“å‰ä»»æ„ä¸€ä¸ªé›¶ä»¶å¯¹è±¡
+Private m_sel         As Selection      ' é€‰æ‹©é›†å¯¹è±¡
 Private mHSF
 Private Const TYPE_SWEEP As Long = 7
 Private Type Threadspec
-    MinDia As Double                             ' ×îĞ¡Ö±¾¶ (°üº¬)
-    MaxDia As Double                             ' ×î´óÖ±¾¶ (°üº¬)
-    r As Integer                                 ' ºìÉ«Í¨µÀ (0-255)
-    G As Integer                                 ' ÂÌÉ«Í¨µÀ (0-255)
-    B As Integer                                 ' À¶É«Í¨µÀ (0-255)
+    MinDia As Double                             ' æœ€å°ç›´å¾„ (åŒ…å«)
+    MaxDia As Double                             ' æœ€å¤§ç›´å¾„ (åŒ…å«)
+    r As Integer                                 ' çº¢è‰²é€šé“ (0-255)
+    G As Integer                                 ' ç»¿è‰²é€šé“ (0-255)
+    B As Integer                                 ' è“è‰²é€šé“ (0-255)
 End Type
 Private oSpec() As Threadspec
 Private Colormap
@@ -115,13 +114,13 @@ Sub MaterialPainter()
     On Error GoTo 0
     If IsNothing(a_Prt) Then: MsgBox "No part found": Exit Sub
     Set mWD = New Cls_DynaWD
-    initMaps mdlname  '³õÊ¼»¯°´Å¥ºÍÑÕÉ«map
+    initMaps mdlname  'åˆå§‹åŒ–æŒ‰é’®å’Œé¢œè‰²map
     mWD.PassBtnName = True ' <--- The Magic Switch
-    mWD.ShowToolbar mdlname, , funcMap   ' 4. Show Toolbar (Modeless) ¡ª modMap ×Ô¶¯¹¹½¨, ½ö´«×Ô¶¨Òå macMap
+    mWD.ShowToolbar mdlname, , funcMap   ' 4. Show Toolbar (Modeless) â€” modMap è‡ªåŠ¨æ„å»º, ä»…ä¼ è‡ªå®šä¹‰ macMap
 End Sub
 Sub Clickhandler(ByVal btnName As String)
     If btnName = "btn_cancel" Then: Set mWD = Nothing: Exit Sub
-    'ÏÈ¼ì²é´«Èë°´Å¥µÄÃû×Ö¾ß±¸¶ÔÓ¦ÑÕÉ«
+    'å…ˆæ£€æŸ¥ä¼ å…¥æŒ‰é’®çš„åå­—å…·å¤‡å¯¹åº”é¢œè‰²
     Dim mcolor
     If funcMap(btnName) <> "" Then mcolor = KCL.ParseBDcolor(Colormap(btnName))
     Select Case btnName
@@ -142,7 +141,7 @@ Sub ApplyColor2Body(ary As Variant)
     Dim r, G, B, i
     r = ary(0): G = ary(1): B = ary(2)
     If osel.count = 0 Then
-        Set osel = KCL.Selectmulti("ÇëÑ¡ÔñBODY")
+        Set osel = KCL.Selectmulti("è¯·é€‰æ‹©BODY")
     End If
   Dim lst: Set lst = KCL.Initlst
   Dim itm, itp
@@ -173,10 +172,10 @@ Private Sub ResetToDefaultColor()
     Dim osel As Object
     Set osel = CATIA.ActiveDocument.Selection
     If osel.count = 0 Then
-        Set osel = KCL.Selectmulti("ÇëÑ¡ÔñÒªÖØÖÃÑÕÉ«µÄ¶ÔÏó")
+        Set osel = KCL.Selectmulti("è¯·é€‰æ‹©è¦é‡ç½®é¢œè‰²çš„å¯¹è±¡")
     End If
     If osel.count = 0 Then Exit Sub
-    ' Inheritance = 1 ¡ú ÑÕÉ«»ØÍËµ½¸¸¼¶¼Ì³Ğ£¬¼´"Ä¬ÈÏÉ«"
+    ' Inheritance = 1 â†’ é¢œè‰²å›é€€åˆ°çˆ¶çº§ç»§æ‰¿ï¼Œå³"é»˜è®¤è‰²"
     osel.VisProperties.SetRealColor 0, 0, 0, 1
     osel.Clear
 End Sub
@@ -213,7 +212,7 @@ Private Sub SetThreadColor()
     Dim oCatia As Object
     Set oCatia = CATIA
     If oCatia.Documents.count = 0 Then
-        MsgBox "ÇëÏÈ´ò¿ªÒ»¸ö Part »ò Product ÎÄµµ¡£", vbExclamation
+        MsgBox "è¯·å…ˆæ‰“å¼€ä¸€ä¸ª Part æˆ– Product æ–‡æ¡£ã€‚", vbExclamation
         Exit Sub
     End If
     Dim oDoc As Document
@@ -229,33 +228,33 @@ Private Sub SetThreadColor()
     Case "ProductDocument"
         Call ProcessProduct(oDoc.Product)
     Case Else
-        MsgBox "´Ëºê½öÄÜÔÚ Part »ò Product »·¾³ÏÂÔËĞĞ¡£", vbExclamation
+        MsgBox "æ­¤å®ä»…èƒ½åœ¨ Part æˆ– Product ç¯å¢ƒä¸‹è¿è¡Œã€‚", vbExclamation
     End Select
 Cleanup:
     oCatia.RefreshDisplay = True
     oCatia.DisplayFileAlerts = True
-    MsgBox "ÂİÎÆÈ¾É«´¦ÀíÍê³É£¡", vbInformation
+    MsgBox "èºçº¹æŸ“è‰²å¤„ç†å®Œæˆï¼", vbInformation
     Exit Sub
 ErrorHandler:
-    MsgBox "ÔËĞĞÆÚ¼ä·¢ÉúÒâÍâ´íÎó: " & Err.Description, vbCritical
+    MsgBox "è¿è¡ŒæœŸé—´å‘ç”Ÿæ„å¤–é”™è¯¯: " & Err.Description, vbCritical
     Resume Cleanup
 End Sub
 
 Private Sub initThreadSpec()
     ReDim oSpec(3)
-    With oSpec(0) '  M4 (D=4.0, ·¶Î§ 3.6 ~ 4.4) -> »ÆÉ« (Yellow)
+    With oSpec(0) '  M4 (D=4.0, èŒƒå›´ 3.6 ~ 4.4) -> é»„è‰² (Yellow)
         .MinDia = 3.6: .MaxDia = 4.4
         .r = 255: .G = 255: .B = 0
     End With
-    With oSpec(1) 'M5 (D=5.0, ·¶Î§ 4.6 ~ 5.4) -> ×ÏÉ« (Purple)
+    With oSpec(1) 'M5 (D=5.0, èŒƒå›´ 4.6 ~ 5.4) -> ç´«è‰² (Purple)
         .MinDia = 4.6: .MaxDia = 5.4
         .r = 255: .G = 0: .B = 255
     End With
-    With oSpec(2) 'M6 (D=6.0, ·¶Î§ 5.6 ~ 6.4) -> ÂÌÉ« (Green)
+    With oSpec(2) 'M6 (D=6.0, èŒƒå›´ 5.6 ~ 6.4) -> ç»¿è‰² (Green)
         .MinDia = 5.6: .MaxDia = 6.4
         .r = 0: .G = 255: .B = 0
     End With
-    With oSpec(3) 'M8¼°ÒÔÉÏ (D=8.0+, ·¶Î§ 7.6 ~ 100) -> À¶É« (Blue)
+    With oSpec(3) 'M8åŠä»¥ä¸Š (D=8.0+, èŒƒå›´ 7.6 ~ 100) -> è“è‰² (Blue)
         .MinDia = 7.6: .MaxDia = 100
         .r = 0: .G = 0: .B = 255
     End With
@@ -270,7 +269,7 @@ Private Sub ProcessProduct(ByVal oProd As Product)
         Set oPart = TryGetPartFromProduct(oProd)
         If Not oPart Is Nothing Then
             On Error GoTo ErrorHandler
-            oProd.ApplyWorkMode 2  ' 2 = DESIGN_MODE (Ó¦ÓÃÉè¼ÆÄ£Ê½ÒÔ¼ÓÔØÁã¼şÍêÕûÌØÕ÷)
+            oProd.ApplyWorkMode 2  ' 2 = DESIGN_MODE (åº”ç”¨è®¾è®¡æ¨¡å¼ä»¥åŠ è½½é›¶ä»¶å®Œæ•´ç‰¹å¾)
             Call ProcessPart(oPart)
         End If
     Else
@@ -290,7 +289,7 @@ Private Sub ProcessPart(ByVal oPart As part)
     Dim dThreadDia As Double
     Dim bIsThread As Boolean
     Dim r As Integer, G As Integer, B As Integer
-    ' ©¤©¤ ¸Ä¶¯£º°´ÑÕÉ«·Ö×é´æ´¢ÌØÕ÷£¬key = "R,G,B"
+    ' â”€â”€ æ”¹åŠ¨ï¼šæŒ‰é¢œè‰²åˆ†ç»„å­˜å‚¨ç‰¹å¾ï¼Œkey = "R,G,B"
     Dim colorGroups As Object
     Set colorGroups = CreateObject("Scripting.Dictionary")
     For i = 1 To oPart.bodies.count
@@ -311,7 +310,7 @@ Private Sub ProcessPart(ByVal oPart As part)
                     bIsThread = True
                 End If
             End Select
-            ' ©¤©¤ ¸Ä¶¯£º²»Á¢¿ÌÉÏÉ«£¬°´ÑÕÉ« key ¹é×é
+            ' â”€â”€ æ”¹åŠ¨ï¼šä¸ç«‹åˆ»ä¸Šè‰²ï¼ŒæŒ‰é¢œè‰² key å½’ç»„
             If bIsThread Then
                 If GetColorByDia(dThreadDia, r, G, B) Then
                     Dim colorKey As String
@@ -325,7 +324,7 @@ Private Sub ProcessPart(ByVal oPart As part)
             End If
         Next j
     Next i
-    ' ©¤©¤ ¸Ä¶¯£ºÃ¿ÖÖÑÕÉ«Ö»µ÷ÓÃÒ»´Î SetRealColor£¨ÅúÁ¿£©
+    ' â”€â”€ æ”¹åŠ¨ï¼šæ¯ç§é¢œè‰²åªè°ƒç”¨ä¸€æ¬¡ SetRealColorï¼ˆæ‰¹é‡ï¼‰
     Dim key As Variant
     Dim rgb() As String
     Dim shapeList As Object

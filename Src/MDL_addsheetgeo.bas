@@ -1,14 +1,13 @@
-Attribute VB_Name = "MDL_addsheetgeo"
 '{GP:4}
 '{Ep:sheetgeo_Tree}
-'{Caption:îÓ½ğ¼¸ºÎ¼¯}
-'{ControlTipText:´´½¨»ùÓÚÄ£°åµÄ¼¸ºÎÊ÷}
+'{Caption:é’£é‡‘å‡ ä½•é›†}
+'{ControlTipText:åˆ›å»ºåŸºäºæ¨¡æ¿çš„å‡ ä½•æ ‘}
 '{BackColor: }
 
-Private m_Doc         As Document       ' µ±Ç°¼¤»îÎÄµµ
-Private m_workPrtDoc   As PartDocument   ' µ±Ç°¼¤»îµÄÁã¼şÎÄµµ
-Private m_prt         As part           ' µ±Ç°¼¤»îµÄPart¶ÔÏó
-Private m_sel         As Selection      ' Ñ¡Ôñ¼¯¶ÔÏó
+Private m_Doc         As Document       ' å½“å‰æ¿€æ´»æ–‡æ¡£
+Private m_workPrtDoc   As PartDocument   ' å½“å‰æ¿€æ´»çš„é›¶ä»¶æ–‡æ¡£
+Private m_prt         As part           ' å½“å‰æ¿€æ´»çš„Partå¯¹è±¡
+Private m_sel         As Selection      ' é€‰æ‹©é›†å¯¹è±¡
 Private Const mdlname As String = "MDL_addsheetgeo"
 Sub sheetgeo_Tree()
     If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_sel) Then Exit Sub

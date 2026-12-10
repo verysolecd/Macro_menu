@@ -1,140 +1,129 @@
-Attribute VB_Name = "ASM_1ex2stp"
+'
+'
 '{GP:3}
 '{EP:ex2stp_zip}
-'{Caption:µ¼³östp}
-'{ControlTipText: Ò»¼üµ¼³östp²¢Ñ¹Ëõµ½Ö¸¶¨Â·¾¶»ò±¾ÉíÄ¿Â¼}
+'{Caption:å¯¼å‡ºstp}
+'{ControlTipText: ä¸€é”®å¯¼å‡ºstpå¹¶å‹ç¼©åˆ°æŒ‡å®šè·¯å¾„æˆ–æœ¬èº«ç›®å½•}
 '{BackColor:}
-'%Title ÏÖÔÚÒªµ¼³ö STP£¬ÇëÑ¡ÔñÅäÖÃ£º
-'------¿Ø¼şÇåµ¥--------------------------------------------------
-' %UI CheckBox chk_path   ÊÇ·ñµ¼³öµ½µ±Ç°Â·¾¶  #E0E0E0 [True]
-' %UI CheckBox chk_tm     ÊÇ·ñ¸üĞÂÊ±¼ä´Áµ½CATIAÁã¼şºÅ£¿ [False]
-' %UI CheckBox chk_log    ÊÇ·ñ¸üĞÂ±¾´Îµ¼³öÈÕÖ¾£¿ [False]
-' %UI TextBox  txt_log    ÇëÊäÈë¸üĞÂÄÚÈİĞÅÏ¢£¨²»±ØÊäÈëÈÕÆÚ£©
-' %UI Button   btnOK      È·¶¨ #D6EAF8
-' %UI Button   btncancel  È¡Ïû
-'--------------------------------------------------------------------
+'%Title å¯¼å‡º STP é…ç½®
+' %UI CheckBox chk_path   å¯¼å‡ºåˆ°å½“å‰æ–‡æ¡£æ‰€åœ¨ç›®å½• [True]
+' %UI CheckBox chk_tm     æ›´æ–°æ—¶é—´æˆ³åˆ°é›¶ä»¶å· (._æ—¶é—´æˆ³) [False]
+' %UI CheckBox chk_log    è®°å½•å¯¼å‡ºæ—¥å¿—å¦‚ä¸‹ (.md) [False]
+' %UI TextBox  txt_log
+' %UI Button   btnOK      ç¡®å®š
+' %UI Button   btncancel  å–æ¶ˆ
 Option Explicit
 
 Private ErrorMessage As String
 Private zippath As String
-Private mWD As Cls_DynaWD
 Private Const mdlname As String = "ASM_1ex2stp"
+Private Const SEP_SUFFIX As String = "._"   ' ä¸ ASM_PNMgr ä¿æŒä¸€è‡´çš„å³ä¾§åç¼€é”šç‚¹
 
 Sub ex2stp_zip()
     If Not KCL.CanExecute("ProductDocument,PartDocument") Then Exit Sub
     On Error GoTo ErrHandler
     ErrorMessage = ""
+
     Dim oDoc As Object: Set oDoc = CATIA.ActiveDocument
-    Dim outputpath As String: outputpath = ""
-    
-    Set mWD = New Cls_DynaWD
-    mWD.getUIcfgfromModDEC mdlname
-    mWD.Show
-    
-    If mWD.btnClicked <> "btnOK" Then GoTo Wexit
-    
-    ' 1. Â·¾¶ÉèÖÃ
-    If mWD.Results("chk_path") Then
-        outputpath = IIf(oDoc.path = "", "", oDoc.path)
-    Else
-        outputpath = KCL.selFdl()
-    End If
+    Dim res As Object: Set res = KCL.new_spWD(mdlname).Results
+    If res("btn_clicked") <> "btnOK" Then GoTo Wexit
+
+    ' 1. è·¯å¾„è®¾ç½®
+    Dim outputpath As String
+    outputpath = IIf(res("chk_path"), oDoc.path, KCL.selFdl())
     If outputpath = "" Then
-        ErrorMessage = "È±ÉÙµ¼³öÂ·¾¶£¨ĞÂÎÄ¼şÇëÏÈ±£´æ»òÈ¡Ïû¹´Ñ¡µ±Ç°Â·¾¶£©£¬²Ù×÷È¡Ïû£¡"
+        ErrorMessage = "ç¼ºå°‘å¯¼å‡ºè·¯å¾„ï¼ˆæ–°æ–‡ä»¶è¯·å…ˆä¿å­˜æˆ–å–æ¶ˆå‹¾é€‰å½“å‰è·¯å¾„ï¼‰ï¼Œæ“ä½œå–æ¶ˆï¼"
         GoTo ShowMessage
     End If
-    
-    ' 2. Áã¼şºÅÊ±¼ä´Á´¦Àí
+
+    ' 2. é›¶ä»¶å·æ—¶é—´æˆ³å¤„ç†ï¼ˆé‡‡ç”¨ ._ ä¸“å±é”šç‚¹ï¼Œæ— æŸæ›´æ–°åç¼€ï¼‰
     Dim ttp As String: ttp = ""
     Dim pn As String: pn = oDoc.Product.partNumber
-    If mWD.Results("chk_tm") Then
+    If res("chk_tm") Then
         ttp = KCL.timestamp("min")
-        pn = KCL.strbflast(pn, "_")
-        If KCL.ExistsKey(pn, "_") Then
-            oDoc.Product.partNumber = pn & ttp
-        Else
-            oDoc.Product.partNumber = pn & "_" & ttp
-        End If
-        pn = oDoc.Product.partNumber
+        pn = UpdateSuffixAnchor(pn, ttp)
+        oDoc.Product.partNumber = pn
     End If
-    
-    ' 3. STP ÎÄ¼şÃû´¦Àí£¨½ö¹´Ñ¡Ê±¼ä´ÁÊ±¸½¼Óºó×º£¬±ÜÃâ²úÉú¶àÓàÏÂ»®Ïß£©
-    Dim stpname As String
-    If ttp <> "" Then
-        stpname = KCL.StrBF(pn, "_") & "_" & ttp
-    Else
-        stpname = pn
-    End If
-    
-    Dim opath(2) As String
-    opath(0) = outputpath
-    opath(1) = stpname
-    opath(2) = "stp"
-    Dim stpfilepath As String: stpfilepath = KCL.JoinPathName(opath)
-    
+
+    ' 3. STP å¯¼å‡ºä¸å‹ç¼©ï¼ˆæ–‡ä»¶åç›´æ¥ä¸å½“å‰é›¶ä»¶å·ä¸€è‡´ï¼‰
+    Dim stpname As String: stpname = pn
+    Dim stpfilepath As String: stpfilepath = KCL.GetFso.BuildPath(outputpath, stpname & ".stp")
+
     oDoc.ExportData stpfilepath, "stp"
     If Not KCL.isExists(stpfilepath) Then
-        ErrorMessage = "STP µ¼³öÊ§°Ü£¬Î´ÕÒµ½ÎÄ¼ş£º" & stpfilepath
+        ErrorMessage = "STP å¯¼å‡ºå¤±è´¥ï¼Œæœªæ‰¾åˆ°æ–‡ä»¶ï¼š" & stpfilepath
         GoTo ShowMessage
     End If
-    
+
     If Not ex2zip(stpfilepath) Then GoTo ShowMessage
     KCL.DeleteMe stpfilepath
-    
-    ' 4. Éú³Éµ¼³öÈÕÖ¾
-    If mWD.Results("chk_log") Then
-        Dim logpath As String: logpath = opath(0) & "\stp_export_log.md"
+
+    ' 4. ç”Ÿæˆå¯¼å‡ºæ—¥å¿—
+    If res("chk_log") Then
+        Dim logTxt As String: logTxt = Trim$(CStr(res("txt_log")))
+        If logTxt = "" Then logTxt = "å¸¸è§„ç‰ˆæœ¬å¯¼å‡º"
+        Dim logpath As String: logpath = KCL.GetFso.BuildPath(outputpath, "stp_export_log.md")
         Dim loginfo As String
         loginfo = "## " & KCL.timestamp("day") & "  " & stpname & ".stp" & vbCrLf & _
-                  "  " & mWD.Results("txt_log")
+                  "  " & logTxt
         KCL.Appendtext KCL.getmd(logpath), loginfo
     End If
 
 ShowMessage:
     If ErrorMessage <> "" Then
-        MsgBox ErrorMessage, vbCritical, "µ¼³öÒì³£"
+        KCL.new_spWD().Alert ErrorMessage, "å¯¼å‡ºå¼‚å¸¸"
     Else
-        MsgBox "µ¼³ö³É¹¦£¡" & vbCrLf & _
-               "Ñ¹Ëõ°üÂ·¾¶£º" & zippath & vbCrLf & _
-               "Ô­Ê¼ STP ÎÄ¼şÒÑ×Ô¶¯ÇåÀí¡£", vbInformation, "Íê³É"
+        MsgBox "å¯¼å‡ºæˆåŠŸï¼" & vbCrLf & _
+               "å‹ç¼©åŒ…è·¯å¾„ï¼š" & zippath & vbCrLf & _
+               "åŸå§‹ STP æ–‡ä»¶å·²è‡ªåŠ¨æ¸…ç†ã€‚", vbInformation, "å®Œæˆ"
         KCL.SmartOPenPath zippath
     End If
 
 Wexit:
-    Set mWD = Nothing
+    Set res = Nothing
     Set oDoc = Nothing
     ErrorMessage = ""
     Exit Sub
 
 ErrHandler:
-    ErrorMessage = "µ¼³ö¹ı³Ì·¢Éú´íÎó£º" & Err.Description
+    ErrorMessage = "å¯¼å‡ºè¿‡ç¨‹å‘ç”Ÿé”™è¯¯ï¼š" & Err.Description
     Resume ShowMessage
 End Sub
+
+' --- å³ä¾§åç¼€ä¸“å±é”šç‚¹ (._) æ›´æ–°å™¨ï¼šå…¼å®¹ ASM_PNMgrï¼Œç»ä¸æˆªæ–­åŸä»¶å· ---
+Private Function UpdateSuffixAnchor(ByVal src As String, ByVal newSuffix As String) As String
+    Dim pos As Long: pos = InStrRev(src, SEP_SUFFIX, -1, vbBinaryCompare)
+    If pos > 1 And (pos + Len(SEP_SUFFIX) - 1) < Len(src) Then
+        UpdateSuffixAnchor = Left$(src, pos - 1) & SEP_SUFFIX & newSuffix
+    Else
+        UpdateSuffixAnchor = src & SEP_SUFFIX & newSuffix
+    End If
+End Function
 
 Private Function ex2zip(ByVal oFilepath As String) As Boolean
     On Error GoTo seterror
     ex2zip = False
-    Dim result As Long, shell As Object, cmd As String, path7z As String
+    Dim shell As Object, cmd As String, path7z As String
     path7z = "D:\for use\7-Zip\7z.exe"
-    
+
     If KCL.isExists(path7z) Then
         zippath = oFilepath & ".7z"
         cmd = """" & path7z & """ a -t7z -mx=9 """ & zippath & """ """ & oFilepath & """"
     Else
         zippath = oFilepath & ".zip"
-        cmd = "powershell -Command ""Compress-Archive -Path '""" & oFilepath & """' -DestinationPath '""" & zippath & """' -CompressionLevel Optimal -Force"""
+        Dim safeSrc As String: safeSrc = Replace(oFilepath, "'", "''")
+        Dim safeDst As String: safeDst = Replace(zippath, "'", "''")
+        cmd = "powershell -NoProfile -Command ""Compress-Archive -LiteralPath '" & safeSrc & "' -DestinationPath '" & safeDst & "' -CompressionLevel Optimal -Force"""
     End If
-    
+
     Set shell = CreateObject("WScript.Shell")
-    result = shell.Run(cmd, 0, True)
+    shell.Run cmd, 0, True
     If KCL.isExists(zippath) Then
         ex2zip = True
         Exit Function
     End If
 
 seterror:
-    ErrorMessage = "Ñ¹ËõÊ§°Ü£¡ÇëÈ·±£ PowerShell °æ±¾²»µÍÓÚ 5.0 »ò 7-Zip ÒÑÕıÈ·°²×°¡£"
+    ErrorMessage = "å‹ç¼©å¤±è´¥ï¼è¯·ç¡®ä¿ PowerShell ç‰ˆæœ¬ä¸ä½äº 5.0 æˆ– 7-Zip å·²æ­£ç¡®å®‰è£…ã€‚"
     ex2zip = False
 End Function
-
-

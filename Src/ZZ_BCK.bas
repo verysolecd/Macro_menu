@@ -1,4 +1,3 @@
-Attribute VB_Name = "ZZ_BCK"
 Private Declare PtrSafe Function OpenClipboard Lib "user32" (ByVal hwnd As LongPtr) As Long
 Private Declare PtrSafe Function EmptyClipboard Lib "user32" () As Long
 Private Declare PtrSafe Function CloseClipboard Lib "user32" () As Long
@@ -39,7 +38,7 @@ On Error GoTo 0
 End Sub
 
 
-''==±éÀúµİ¹é=============================
+''==éå†é€’å½’=============================
 Private Sub recurAyo(ayo)
     Dim colls: Set itm = ayo.Products
     For Each itm In colls
@@ -53,7 +52,7 @@ Private Sub recurAyo(ayo)
     End If
 End Sub
 
-''==Í¼Ö½Ò³Ãæ=============================
+''==å›¾çº¸é¡µé¢=============================
 
 Private Sub Main()
 CATIA.RefreshDisplay = False
@@ -87,9 +86,9 @@ j = 1
                Set odict(itm.Name) = itm
             Next
            Set Pg1 = odict("gongxxzhang")
-            Pg1.text = "¹²" & shts.count - 1 & "Ò³"
+            Pg1.text = "å…±" & shts.count - 1 & "é¡µ"
             Set Pg2 = odict("dixxzhang")
-            Pg2.text = "µÚ" & i & "Ò³"
+            Pg2.text = "ç¬¬" & i & "é¡µ"
             oView.SaveEdition
         End If
     Next
@@ -116,22 +115,22 @@ End Function
 
 
 Sub shot()
-MsgBox "Ã»±àÄØ"
+MsgBox "æ²¡ç¼–å‘¢"
 Exit Sub
  Dim iprd, rprd, oprd, children
  Dim xlsht, rng, RC(0 To 1), oArry()
  Dim i, oRowNb
   RC(0) = 3: RC(1) = 3
     On Error Resume Next
-    Set CATIA = GetObject(, "CATIA.Application") '»ñÈ¡catia³ÌĞò
+    Set CATIA = GetObject(, "CATIA.Application") 'è·å–catiaç¨‹åº
     Dim oDoc: Set oDoc = CATIA.ActiveDocument
     Set rprd = CATIA.ActiveDocument.Product
          If Err.Number <> 0 Then
-            MsgBox "Çë´ò¿ªCATIA²¢´ò¿ªÄãµÄ²úÆ·£¬ÔÙÔËĞĞ±¾³ÌĞò": Err.Clear
+            MsgBox "è¯·æ‰“å¼€CATIAå¹¶æ‰“å¼€ä½ çš„äº§å“ï¼Œå†è¿è¡Œæœ¬ç¨‹åº": Err.Clear
             Exit Sub
          End If
     On Error GoTo 0
-    Set xlApp = GetObject(, "Excel.Application") '»ñÈ¡excel³ÌĞò
+    Set xlApp = GetObject(, "Excel.Application") 'è·å–excelç¨‹åº
     Set xlsht = xlApp.ActiveSheet: xlsht.Columns(2).NumberFormatLocal = "0.000"
 Dim oWindow, oViewer
 Dim file_type As String
@@ -139,20 +138,20 @@ Set oWindow = CATIA.ActiveWindow
 oWindow.Layout = catWindowGeomOnly
 Set oViewer = oWindow.ActiveViewer
 oViewer.Reframe
-'====ĞŞ¸Ä±³¾°ÑÕÉ«=====
+'====ä¿®æ”¹èƒŒæ™¯é¢œè‰²=====
 Dim MyViewer, oColor(2)
 Set MyViewer = CATIA.ActiveWindow.ActiveViewer
 MyViewer.GetBackgroundColor oColor
 MyViewer.PutBackgroundColor Array(1, 1, 1) ' Change background color to WHITE
-'====ĞŞ¸Ä±³¾°ÑÕÉ«=====
+'====ä¿®æ”¹èƒŒæ™¯é¢œè‰²=====
 file_type = "tiff"
 Dim oname, CapturePath, oType
-  CapturePath = CATIA.FileSelectionBox("ÊäÈëÎÄ¼şÃû", file_type, CatFileSelectionModeSave)
+  CapturePath = CATIA.FileSelectionBox("è¾“å…¥æ–‡ä»¶å", file_type, CatFileSelectionModeSave)
   oname = CapturePath & "." & file_type
 oType = catCaptureFormatTIFF 'catCaptureFormatBMP catCaptureFormatJPEG
 MyViewer.CaptureToFile oType, oname ' MAIN SENTENCE!! STORE THE PICTURE IN ANY FORMAT
 MyViewer.PutBackgroundColor oColor ' Change background original
-MsgBox ("ÒÑ¾­±£´æÍ¼Æ¬")
+MsgBox ("å·²ç»ä¿å­˜å›¾ç‰‡")
 oWindow.Layout = catWindowSpecsAndGeom 'catWindowSpecsOnly ' catWindowGeomOnly
 End Sub
 Function shotme()
@@ -161,15 +160,15 @@ Function shotme()
     Dim i, oRowNb
      RC(0) = 3: RC(1) = 3
        On Error Resume Next
-       Set CATIA = GetObject(, "CATIA.Application") '»ñÈ¡catia³ÌĞò
+       Set CATIA = GetObject(, "CATIA.Application") 'è·å–catiaç¨‹åº
        Dim oDoc: Set oDoc = CATIA.ActiveDocument
        Set rprd = CATIA.ActiveDocument.Product
             If Err.Number <> 0 Then
-               MsgBox "Çë´ò¿ªCATIA²¢´ò¿ªÄãµÄ²úÆ·£¬ÔÙÔËĞĞ±¾³ÌĞò": Err.Clear
+               MsgBox "è¯·æ‰“å¼€CATIAå¹¶æ‰“å¼€ä½ çš„äº§å“ï¼Œå†è¿è¡Œæœ¬ç¨‹åº": Err.Clear
                Exit Function
             End If
     On Error GoTo 0
-    Set xlApp = GetObject(, "Excel.Application") '»ñÈ¡excel³ÌĞò
+    Set xlApp = GetObject(, "Excel.Application") 'è·å–excelç¨‹åº
     Set xlsht = xlApp.ActiveSheet: xlsht.Columns(2).NumberFormatLocal = "0.000"
     Dim oWindow, oViewer
     Dim file_type As String
@@ -177,24 +176,20 @@ Function shotme()
     oWindow.Layout = catWindowGeomOnly
     Set oViewer = oWindow.ActiveViewer
     oViewer.Reframe
-'====ĞŞ¸Ä±³¾°ÑÕÉ«=====
+'====ä¿®æ”¹èƒŒæ™¯é¢œè‰²=====
     Dim MyViewer, oColor(2)
     Set MyViewer = CATIA.ActiveWindow.ActiveViewer
     MyViewer.GetBackgroundColor oColor
     MyViewer.PutBackgroundColor Array(1, 1, 1) ' Change background color to WHITE
-'====ĞŞ¸Ä±³¾°ÑÕÉ«=====
+'====ä¿®æ”¹èƒŒæ™¯é¢œè‰²=====
     file_type = "tiff"
     Dim oname, CapturePath, oType
     MyViewer.CaptureToClipboard
-      CapturePath = CATIA.FileSelectionBox("ÊäÈëÎÄ¼şÃû", file_type, CatFileSelectionModeSave)
+      CapturePath = CATIA.FileSelectionBox("è¾“å…¥æ–‡ä»¶å", file_type, CatFileSelectionModeSave)
       oname = CapturePath & "." & file_type
     oType = catCaptureFormatTIFF 'catCaptureFormatBMP catCaptureFormatJPEG
     MyViewer.CaptureToFile oType, oname ' MAIN SENTENCE!! STORE THE PICTURE IN ANY FORMAT
     MyViewer.PutBackgroundColor oColor ' Change background original
-    MsgBox ("ÒÑ¾­±£´æÍ¼Æ¬")
+    MsgBox ("å·²ç»ä¿å­˜å›¾ç‰‡")
     oWindow.Layout = catWindowSpecsAndGeom 'catWindowSpecsOnly ' catWindowGeomOnly
 End Function
-
-
-
-

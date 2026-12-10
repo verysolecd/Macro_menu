@@ -1,26 +1,17 @@
-VERSION 1.0 CLASS
-BEGIN
-  MultiUse = -1  'True
-END
-Attribute VB_Name = "Cls_PropInfo"
-Attribute VB_GlobalNameSpace = False
-Attribute VB_Creatable = False
-Attribute VB_PredeclaredId = False
-Attribute VB_Exposed = False
 Option Explicit
 
-Public pn As String        ' Áã¼şºÅ
-Public nom As String       ' Ó¢ÎÄÃû³Æ
-Public def As String       ' ÖĞÎÄÃû³Æ
-Public inst As String      ' ÊµÀıÃû
-Public mat As String       ' ²ÄÁÏ
-Public dens As String      ' ÃÜ¶È
-Public thk As String       ' ºñ¶È
-Public xlrow_rv As Long    ' ExcelĞĞºÅ
+Public pn As String        ' é›¶ä»¶å·
+Public nom As String       ' è‹±æ–‡åç§°
+Public def As String       ' ä¸­æ–‡åç§°
+Public inst As String      ' å®ä¾‹å
+Public mat As String       ' ææ–™
+Public dens As String      ' å¯†åº¦
+Public thk As String       ' åšåº¦
+Public xlrow_rv As Long    ' Excelè¡Œå·
 
-' ---- ¸¨Öú£ºÊÇ·ñÎª¿Õ×Ö¶Î ----
+' ---- è¾…åŠ©ï¼šæ˜¯å¦ä¸ºç©ºå­—æ®µ ----
+Private Const mdlname As String = "Cls_PropInfo"
 Public Function IsEmptyAll() As Boolean
     IsEmptyAll = (pn = "" And nom = "" And def = "" And inst = "" And _
                   mat = "" And dens = 0 And thk = 0)
 End Function
-

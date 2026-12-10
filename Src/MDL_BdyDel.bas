@@ -1,22 +1,21 @@
-Attribute VB_Name = "MDL_BdyDel"
 
 'Attribute VB_Name = "MDL_BdyDel"
 '{GP:4}
 '{Ep:delwithBody}
-'{Caption:ÊµÌå´¦Àí}
-'{ControlTipText:¸÷ÖÖÊµÌå´¦Àí}
+'{Caption:å®ä½“å¤„ç†}
+'{ControlTipText:å„ç§å®ä½“å¤„ç†}
 '{BackColor: }
 
-'%Title ÊµÌå²Ù×÷ÅäÖÃ?
-'------¿Ø¼şÇåµ¥--------------------------------------------------
-'¿Ø¼ş¸ñÊ½Îª %UI <ControlType> <ControlName> <Caption/Text>
-' %UI Label lbL_jpzcs  ¼üÅÌÔì³µÊÖ³öÆ·
-' %UI CheckBox chk_bysel  °´Ñ¡ÔñÉ¸Ñ¡(Í¬Ìå»ı)
-' %UI Button btn_copy ÊµÌå¸´ÖÆ
-' %UI Button btn_COG  ´´½¨ÖØĞÄ
-' %UI Button btn_delbysel  É¾³ıÊµÌå(Í¬Ìå»ı)
-' %UI Button btn_delrecur É¾³ıÊµÌå(º¬×Ó¼¶)
-' %UI Button btncancel  È¡Ïû
+'%Title å®ä½“æ“ä½œé…ç½®?
+'------æ§ä»¶æ¸…å•--------------------------------------------------
+'æ§ä»¶æ ¼å¼ä¸º %UI <ControlType> <ControlName> <Caption/Text>
+' %UI Label lbL_jpzcs  é”®ç›˜é€ è½¦æ‰‹å‡ºå“
+' %UI CheckBox chk_bysel  æŒ‰é€‰æ‹©ç­›é€‰(åŒä½“ç§¯)
+' %UI Button btn_copy å®ä½“å¤åˆ¶
+' %UI Button btn_COG  åˆ›å»ºé‡å¿ƒ
+' %UI Button btn_delbysel  åˆ é™¤å®ä½“(åŒä½“ç§¯)
+' %UI Button btn_delrecur åˆ é™¤å®ä½“(å«å­çº§)
+' %UI Button btncancel  å–æ¶ˆ
 
 Private m_Doc        As Document
 Private m_workPrtDoc As PartDocument
@@ -37,7 +36,7 @@ Sub delwithBody()
     mWD.ShowToolbar mdlname
 End Sub
 
-'=== ¸¨Öú£ºÊµÊ±¶Á¹´Ñ¡¿òÖµ£¨·ÇÄ£Ì¬ÏÂ²»ÄÜÓÃ Results£© ===
+'=== è¾…åŠ©ï¼šå®æ—¶è¯»å‹¾é€‰æ¡†å€¼ï¼ˆéæ¨¡æ€ä¸‹ä¸èƒ½ç”¨ Resultsï¼‰ ===
 Private Function getBysel() As Boolean
     getBysel = False
     If mWD Is Nothing Then Exit Function
@@ -45,7 +44,7 @@ Private Function getBysel() As Boolean
     If Not chk Is Nothing Then getBysel = CBool(chk.Value)
 End Function
 
-'=== ¸¨Öú£ºÍ³Ò»¼ÆËãÉ¸Ñ¡²ÎÊı ===
+'=== è¾…åŠ©ï¼šç»Ÿä¸€è®¡ç®—ç­›é€‰å‚æ•° ===
 Private Sub applyFilter(ByRef typeFilter As String, ByRef selitmValue As Double)
     typeFilter = ""
     selitmValue = 0
@@ -55,7 +54,7 @@ Private Sub applyFilter(ByRef typeFilter As String, ByRef selitmValue As Double)
     End If
 End Sub
 
-'=== ¶ÀÁ¢°´Å¥»Øµ÷ ===
+'=== ç‹¬ç«‹æŒ‰é’®å›è°ƒ ===
 Sub btn_COG_click()
     If Not initVar Then Exit Sub
     Dim typeFilter As String, selitmValue As Double
@@ -83,14 +82,14 @@ End Sub
 Sub btn_delbysel_click()
     If Not initVar Then Exit Sub
     Dim typeFilter As String, selitmValue As Double
-    ' Í¬Ìå»ıÉ¾³ı£ºÇ¿ÖÆ type_vol
+    ' åŒä½“ç§¯åˆ é™¤ï¼šå¼ºåˆ¶ type_vol
     typeFilter = type_vol
     selitmValue = Round(getSelmeas.Volume * 1000000000, 4)
     Dim mlst As Object, picklst As Object
     Set mlst = getBdyLst
     Set picklst = getpicklst(mlst, typeFilter, selitmValue)
     If picklst Is Nothing Or picklst.count = 0 Then Exit Sub
-    If MsgBox("½«É¾³ı " & picklst.count & " ¸öÍ¬Ìå»ıÊµÌå£¬È·ÈÏ£¿", vbYesNo + vbExclamation) <> vbYes Then Exit Sub
+    If MsgBox("å°†åˆ é™¤ " & picklst.count & " ä¸ªåŒä½“ç§¯å®ä½“ï¼Œç¡®è®¤ï¼Ÿ", vbYesNo + vbExclamation) <> vbYes Then Exit Sub
     delinlst picklst
 End Sub
 
@@ -100,12 +99,12 @@ Sub btn_delrecur_click()
     If m_sel.Count2 = 1 Then
         Set bdysel = m_sel.Item2(1).Value
     Else
-        Set bdysel = KCL.SelectItem("ÇëÑ¡ÔñÊµÌå", "Body")
+        Set bdysel = KCL.SelectItem("è¯·é€‰æ‹©å®ä½“", "Body")
     End If
     If bdysel Is Nothing Then Exit Sub
     Dim del_lst As Object: Set del_lst = recurBD2lst(bdysel)
     If del_lst Is Nothing Or del_lst.count = 0 Then Exit Sub
-    If MsgBox("½«É¾³ı " & del_lst.count & " ¸öÊµÌå(º¬×Ó¼¶)£¬È·ÈÏ£¿", vbYesNo + vbExclamation) <> vbYes Then Exit Sub
+    If MsgBox("å°†åˆ é™¤ " & del_lst.count & " ä¸ªå®ä½“(å«å­çº§)ï¼Œç¡®è®¤ï¼Ÿ", vbYesNo + vbExclamation) <> vbYes Then Exit Sub
     delinlst del_lst
 End Sub
 
@@ -119,7 +118,7 @@ Private Function getSelmeas()
         If m_sel.Count2 = 1 Then
             Set bdysel = m_sel.Item2(1).Value
         Else
-            Set bdysel = KCL.SelectItem("ÇëÑ¡ÔñÊµÌå", "Body")
+            Set bdysel = KCL.SelectItem("è¯·é€‰æ‹©å®ä½“", "Body")
         End If
         If bdysel Is Nothing Then Exit Function
     Set getSelmeas = KCL.GetMeas(bdysel)
@@ -164,12 +163,12 @@ Sub CreateCOGby(lst)
     m_prt.Update
 End Sub
 
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  µ¥Ôªº¯Êı 1£º»ñÈ¡ Body ÖÊĞÄ×ø±ê
-'  ÊäÈë£ºoBody  ¡ª Ä¿±ê Body
-'  Êä³ö£ºarrCOG ¡ª Double(2)£¬(X, Y, Z)£¬µ¥Î» mm
-'         ·µ»Ø True ±íÊ¾³É¹¦
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  å•å…ƒå‡½æ•° 1ï¼šè·å– Body è´¨å¿ƒåæ ‡
+'  è¾“å…¥ï¼šoBody  â€” ç›®æ ‡ Body
+'  è¾“å‡ºï¼šarrCOG â€” Double(2)ï¼Œ(X, Y, Z)ï¼Œå•ä½ mm
+'         è¿”å› True è¡¨ç¤ºæˆåŠŸ
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 Private Function GetBodyCOG(ByVal oBody As body, ByRef Arrcord()) As Boolean
     GetBodyCOG = False
     On Error GoTo ErrHandler
@@ -178,15 +177,15 @@ Private Function GetBodyCOG(ByVal oBody As body, ByRef Arrcord()) As Boolean
     GetBodyCOG = True
     Exit Function
 ErrHandler:
-    MsgBox "GetBodyCOGÊ§°Ü£º" & Err.Description, vbExclamation: Err.Clear
+    MsgBox "GetBodyCOGå¤±è´¥ï¼š" & Err.Description, vbExclamation: Err.Clear
 End Function
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  µ¥Ôªº¯Êı 2£ºÔÚÖ¸¶¨¼¸ºÎ¼¯ÖĞ°´×ø±ê´´½¨µã
-'  ÊäÈë£ºoHB    ¡ª Ä¿±ê HybridBody£¨¼¸ºÎ¼¯£©
-'         arrCOG ¡ª Double(2)£¬(X, Y, Z)£¬µ¥Î» mm
-'         sName  ¡ª µãÃû³Æ£¨¿ÉÑ¡£¬Ä¬ÈÏ "Point"£©
-'  Êä³ö£º·µ»Ø´´½¨µÄ HybridShapePointExplicit
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  å•å…ƒå‡½æ•° 2ï¼šåœ¨æŒ‡å®šå‡ ä½•é›†ä¸­æŒ‰åæ ‡åˆ›å»ºç‚¹
+'  è¾“å…¥ï¼šoHB    â€” ç›®æ ‡ HybridBodyï¼ˆå‡ ä½•é›†ï¼‰
+'         arrCOG â€” Double(2)ï¼Œ(X, Y, Z)ï¼Œå•ä½ mm
+'         sName  â€” ç‚¹åç§°ï¼ˆå¯é€‰ï¼Œé»˜è®¤ "Point"ï¼‰
+'  è¾“å‡ºï¼šè¿”å›åˆ›å»ºçš„ HybridShapePointExplicit
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 
 Function CreatePt(ByRef arrCOG)
  If Not CanExecute("Productdocument,PartDocument") Then Exit Function
@@ -205,7 +204,7 @@ Function CreatePt(ByRef arrCOG)
     oprt.Update
     Exit Function
 ErrHandler:
-    MsgBox "[" & mdlname & "] CreatePointInSet Ê§°Ü£º" & Err.Description, vbExclamation
+    MsgBox "[" & mdlname & "] CreatePointInSet å¤±è´¥ï¼š" & Err.Description, vbExclamation
     Set CreatePt = Nothing
 Exit Function
 
@@ -249,9 +248,6 @@ Function initVar()
     initVar = True
     Exit Function
 ErrHandler:
-    MsgBox "³õÊ¼»¯Ê§°Ü£º" & Err.Description, vbExclamation: Error.Clear
+    MsgBox "åˆå§‹åŒ–å¤±è´¥ï¼š" & Err.Description, vbExclamation: Error.Clear
     Exit Function
 End Function
-
-
-

@@ -1,51 +1,32 @@
-VERSION 5.00
-Begin {C62A69F0-16DC-11CE-9E98-00AA00574A4F} Frm_Menu 
-   Caption         =   "UserForm1"
-   ClientHeight    =   6855
-   ClientLeft      =   120
-   ClientTop       =   450
-   ClientWidth     =   4485
-   OleObjectBlob   =   "Frm_Menu.frx":0000
-   StartUpPosition =   1  'CenterOwner
-End
-Attribute VB_Name = "Frm_Menu"
-Attribute VB_GlobalNameSpace = False
-Attribute VB_Creatable = False
-Attribute VB_PredeclaredId = True
-Attribute VB_Exposed = False
 Option Explicit
-' ´°Ìå±ß¾à (ÉÏ, ÓÒ, ÏÂ, ×ó) ¡ª¡ª ½ô´ÕÇÒ×óÓÒ¶Ô³Æ
+' çª—ä½“è¾¹è· (ä¸Š, å³, ä¸‹, å·¦) â€”â€” ç´§å‡‘ä¸”å·¦å³å¯¹ç§°
 Private FrmMargin As Variant
 Private Const adj_F_H As Single = 3
 Private Const adj_M_W As Single = 3
 Private Const adj_M_H As Single = 3
 
-' ¶àÒ³±êÇ©³ß´ç
+' å¤šé¡µæ ‡ç­¾å°ºå¯¸
 Private Const Tab_W As Single = 34
-Private Const Tab_H As Single = 20
-Private Const Tab_frontsize As Single = 9.5
+Private Const Tab_H As Single = 21
+Private Const Tab_frontsize As Single = 10
 
-' °´Å¥³ß´ç
+' æŒ‰é’®å°ºå¯¸
 Private Const Btn_W As Single = 76
 Private Const Btn_H As Single = 20
 Private Const BTN_frontsize As Single = 9.5
 Private Const Btn_gap_Hrz = 1.5
 
-' ±êÇ©³ß´ç
+' æ ‡ç­¾å°ºå¯¸
 Private Const lb_W As Single = 62
 Private Const lb_H As Single = 13
-Private Const lb_frontsize As Single = 9.5
-Private Const itl As String = "¹«ÖÚºÅ:¼üÅÌÔì³µÊÖ"
+Private Const lb_frontsize As Single = 10
+Private Const itl As String = "å…¬ä¼—å·:é”®ç›˜é€ è½¦æ‰‹"
 
 Private mBtns As Object
 Private WithEvents prdObserver As Cls_PDM
-Attribute prdObserver.VB_VarHelpID = -1
 Private WithEvents lblProductInfo As MSForms.Label
-Attribute lblProductInfo.VB_VarHelpID = -1
 Private WithEvents lblAuthor As MSForms.Label
-Attribute lblAuthor.VB_VarHelpID = -1
 Private WithEvents MPgs As MSForms.MultiPage
-Attribute MPgs.VB_VarHelpID = -1
 
 Private Const mdlname As String = "Frm_Menu"
 
@@ -221,10 +202,10 @@ End Sub
 Private Sub UpdateProductInfo()
     Dim msg As String, mcolor As Long
     mcolor = vbRed
-    msg = "²Ù×÷²úÆ·´ıÑ¡Ôñ"
+    msg = "æ“ä½œäº§å“å¾…é€‰æ‹©"
     If Not prdObserver Is Nothing Then
         If Not prdObserver.CurrentProduct Is Nothing Then
-            msg = prdObserver.CurrentProduct.partNumber & "´ıĞŞ¸Ä"
+            msg = prdObserver.CurrentProduct.partNumber & "å¾…ä¿®æ”¹"
             mcolor = vbGreen
         End If
     End If
@@ -248,5 +229,3 @@ Private Sub MPgs_MouseDown(ByVal index As Long, ByVal Button As Integer, ByVal S
     If Button <> 1 Then Exit Sub
     If X > Tab_W - 32 Then toMP
 End Sub
-
-

@@ -1,11 +1,10 @@
-Attribute VB_Name = "RW_attmgr"
 '{GP:1}
 '{Ep:AttrManager}
-'{Caption:ÊôĞÔ¹ÜÀí}
-'{ControlTipText: ¶ÁÈ¡ºÍĞ´Èë²úÆ·ÊôĞÔ£¨Ğü¸¡¹¤¾ßÀ¸£©}
+'{Caption:å±æ€§ç®¡ç†}
+'{ControlTipText: è¯»å–å’Œå†™å…¥äº§å“å±æ€§ï¼ˆæ‚¬æµ®å·¥å…·æ ï¼‰}
 '{BackColor:}
-'  %UI Button btnRead  ¶ÁÈ¡ÊôĞÔ
-'  %UI Button btnWrite Ğ´»ØÊôĞÔ
+'  %UI Button btnRead  è¯»å–å±æ€§
+'  %UI Button btnWrite å†™å›å±æ€§
 Option Explicit
 
 Private mWD As Cls_DynaWD
@@ -21,9 +20,9 @@ End Sub
 Sub btnRead_click()
     If Not KCL.CanExecute("ProductDocument") Then Exit Sub
     If PDM Is Nothing Then Set PDM = New Cls_PDM
-    
-    ' Ã¿´Î¶ÁÈ¡ÖØĞÂÈ·ÈÏÄ¿±ê²úÆ·£¬·ÀÖ¹ÇĞ»»×Ü³Éºó¶ÁÈ¡¾É»º´æ
-    Dim Prd2Read As Object: Set Prd2Read = KCL.defPrd()
+    If IsNothing(PDM.CurrentProduct) Then setgprd
+    ' æ¯æ¬¡è¯»å–é‡æ–°ç¡®è®¤ç›®æ ‡äº§å“ï¼Œé˜²æ­¢åˆ‡æ¢æ€»æˆåè¯»å–æ—§ç¼“å­˜
+    Dim Prd2Read As Object: Set Prd2Read = PDM.CurrentProduct
     If Prd2Read Is Nothing Then Exit Sub
     Set PDM.CurrentProduct = Prd2Read
     
@@ -38,7 +37,7 @@ Sub btnWrite_click()
     If Not KCL.CanExecute("ProductDocument") Then Exit Sub
     On Error GoTo ErrorHandler
     
-    ' 1. ¶¯Ì¬»ñÈ¡µ±Ç°¼¤»îµÄ Excel ±í¸ñ£¨Ö§³Ö±£´æ¹Ø±ÕºóÖØĞÂ´ò¿ªĞ´»Ø£©
+    ' 1. åŠ¨æ€è·å–å½“å‰æ¿€æ´»çš„ Excel è¡¨æ ¼ï¼ˆæ”¯æŒä¿å­˜å…³é—­åé‡æ–°æ‰“å¼€å†™å›ï¼‰
     Dim xlWs As Object
     On Error Resume Next
     Dim extApp As Object: Set extApp = GetObject(, "Excel.Application")
@@ -50,13 +49,13 @@ Sub btnWrite_click()
     On Error GoTo ErrorHandler
     
     If xlWs Is Nothing Then
-        MsgBox "Î´¼ì²âµ½´ò¿ªµÄ Excel ÊôĞÔĞŞ¶©±í£¡", vbExclamation, "ÌáÊ¾"
+        MsgBox "æœªæ£€æµ‹åˆ°æ‰“å¼€çš„ Excel å±æ€§ä¿®è®¢è¡¨ï¼", vbExclamation, "æç¤º"
         Exit Sub
     End If
     
     If XLM Is Nothing Then Set XLM = New Cls_XLM
     If Trim$(CStr(xlWs.Cells(1, MapRV.UID).Value)) <> "UID" Then
-        MsgBox "µ±Ç°¹¤×÷±í [" & xlWs.Name & "] ²»ÊÇÓĞĞ§µÄÊôĞÔĞŞ¶©±í£¨È±ÉÙ UID ÁĞ£©£¡", vbExclamation, "Ğ£ÑéÊ§°Ü"
+        MsgBox "å½“å‰å·¥ä½œè¡¨ [" & xlWs.Name & "] ä¸æ˜¯æœ‰æ•ˆçš„å±æ€§ä¿®è®¢è¡¨ï¼ˆç¼ºå°‘ UID åˆ—ï¼‰ï¼", vbExclamation, "æ ¡éªŒå¤±è´¥"
         Exit Sub
     End If
     
@@ -64,7 +63,7 @@ Sub btnWrite_click()
     Dim prd2rv As Object: Set prd2rv = PDM.CurrentProduct
     If prd2rv Is Nothing Then Set prd2rv = CATIA.ActiveDocument.Product
     
-    ' 2. Ò»´ÎĞÔÕû¿é¶ÁÈëÄÚ´æ¶şÎ¬Êı×é£¬Ïû³ıÖğ¸ñ COM Í¨ĞÅ
+    ' 2. ä¸€æ¬¡æ€§æ•´å—è¯»å…¥å†…å­˜äºŒç»´æ•°ç»„ï¼Œæ¶ˆé™¤é€æ ¼ COM é€šä¿¡
     Dim uidCol As Long: uidCol = MapRV.UID
     Dim lastRow As Long: lastRow = xlWs.Cells(xlWs.rows.count, uidCol).End(xlUp).row
     If lastRow < 2 Then Exit Sub
@@ -90,10 +89,9 @@ Sub btnWrite_click()
     
     Dim resMsg As String
     resMsg = PDM.SyncBomToCatia(prd2rv, dictSync, xlWs, uidCol, False)
-    MsgBox resMsg, vbInformation, "ÊôĞÔĞ´»Ø½á¹û"
+    MsgBox resMsg, vbInformation, "å±æ€§å†™å›ç»“æœ"
     Exit Sub
 
 ErrorHandler:
-    MsgBox "ÊôĞÔĞ´»ØÒì³££º" & Err.Description, vbCritical, "´íÎó"
+    MsgBox "å±æ€§å†™å›å¼‚å¸¸ï¼š" & Err.Description, vbCritical, "é”™è¯¯"
 End Sub
-

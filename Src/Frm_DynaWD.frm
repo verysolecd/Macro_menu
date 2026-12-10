@@ -1,40 +1,29 @@
-VERSION 5.00
-Begin {C62A69F0-16DC-11CE-9E98-00AA00574A4F} Frm_DynaWD 
-   Caption         =   "UserForm1"
-   ClientHeight    =   915
-   ClientLeft      =   120
-   ClientTop       =   465
-   ClientWidth     =   1800
-   OleObjectBlob   =   "Frm_DynaWD.frx":0000
-   StartUpPosition =   1  'CenterOwner
-End
-Attribute VB_Name = "Frm_DynaWD"
-Attribute VB_GlobalNameSpace = False
-Attribute VB_Creatable = False
-Attribute VB_PredeclaredId = True
-Attribute VB_Exposed = False
 Option Explicit
-' --- ²¼¾ÖÓë¼ä¾à³£Á¿£¨ÓëÖ÷²Ëµ¥ Frm_Menu ±£³ÖÊÓ¾õÍ³Ò»£© ---
-Private Const Frm_LH_gap As Single = 3       ' ×óÓÒ±ß¾à
-Private Const Frm_Top_gap As Single = 3      ' ¶¥²¿±ß¾à
-Private Const ItmGap As Single = 1.5         ' ¿Ø¼ş´¹Ö±¼ä¾à
-Private Const BtnGap As Single = 2           ' ºáÅÅ°´Å¥Ë®Æ½¼ä¾à
-' --- ¿Ø¼ş»ù×¼³ß´ç ---
-Private Const cls_H As Single = 16           ' µ¥ĞĞ¿Ø¼ş»ù×¼¸ß¶È
-Private Const cls_W As Single = 120          ' Ä¬ÈÏ¿Ø¼ş»ù×¼¿í¶È
-Private Const Btn_H As Single = 20           ' °´Å¥¸ß¶È£¨ÓëÖ÷³ÌĞòÍêÈ«Ò»ÖÂ£©
-Private Const Btn_W As Single = 56           ' ºáÅÅ°´Å¥Ä¬ÈÏ¿í¶È
-' --- µ×²¿Æ·ÅÆÊğÃû ---
-Private Const lb_H As Single = 13
-Private Const itl As String = "¹«ÖÚºÅ:¼üÅÌÔì³µÊÖ"
-' --- ×ÖÌåÓëÅäÉ« ---
-Private Const cls_FONT_NAME As String = "Tahoma"
+
+' --- å¸ƒå±€ä¸é—´è·å¸¸é‡ï¼ˆä¸ä¸»èœå• Frm_Menu ä¿æŒè§†è§‰ç»Ÿä¸€ï¼‰ ---
+Private Const Frm_LH_gap As Single = 3       ' å·¦å³è¾¹è·
+Private Const Frm_Top_gap As Single = 3      ' é¡¶éƒ¨è¾¹è·
+Private Const ItmGap As Single = 1.5         ' æ§ä»¶å‚ç›´é—´è·
+Private Const BtnGap As Single = 4           ' æ¨ªæ’æŒ‰é’®æ°´å¹³é—´è·
+
+' --- æ§ä»¶åŸºå‡†å°ºå¯¸ ---
+Private Const cls_H As Single = 16           ' å•è¡Œæ§ä»¶åŸºå‡†é«˜åº¦
+Private Const cls_W As Single = 7.5 * 15        ' é»˜è®¤æ§ä»¶åŸºå‡†å®½åº¦
+Private Const Btn_H As Single = 20          ' æŒ‰é’®é«˜åº¦ï¼ˆä¸ä¸»ç¨‹åºå®Œå…¨ä¸€è‡´ï¼‰
+Private Const Btn_W As Single = Btn_H / 0.618      ' æ¨ªæ’æŒ‰é’®é»˜è®¤å®½åº¦
+
+' --- åº•éƒ¨å“ç‰Œç½²å ---
+Private Const lb_H As Single = 15
+Private Const itl As String = "å…¬ä¼—å·:é”®ç›˜é€ è½¦æ‰‹"
+
+' --- å­—ä½“ä¸é…è‰² ---
 Private Const cls_frontsize As Single = 9.5
 Private Const Frm_color As Long = &H8000000F
-Private Const mdlname As String = "Frm_DynaWD"
+
 Private WithEvents lblAuthor As MSForms.Label
-Attribute lblAuthor.VB_VarHelpID = -1
-' --- Ö÷¹¹½¨º¯Êı ---
+Private Const mdlname As String = "Frm_DynaWD"
+
+' --- ä¸»æ„å»ºå‡½æ•° ---
 Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVert As Boolean = False)
     Dim Btnlst As Object: Set Btnlst = KCL.Initlst
     Dim stretchCtrls As Object: Set stretchCtrls = KCL.Initlst
@@ -42,22 +31,26 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
     Dim curTop As Single: curTop = Frm_Top_gap
     Dim btnLeft As Single: btnLeft = Frm_LH_gap
     Dim CtrlType As String, ctrlName As String, ctrlCap As String
-    Dim contentMaxW As Single: contentMaxW = 110 ' ±£Ö¤ÖÁÉÙÄÜÍêÕûÈİÄÉµ×²¿¹«ÖÚºÅÊğÃû
+    Dim contentMaxW As Single: contentMaxW = 110 ' ä¿è¯è‡³å°‘èƒ½å®Œæ•´å®¹çº³åº•éƒ¨å…¬ä¼—å·ç½²å
+
     For Each cfg In cfgs
         CtrlType = CStr(cfg("Type"))
         ctrlName = CStr(cfg("Name"))
         ctrlCap = CStr(cfg("Caption"))
+
         Set ctr = Me.Controls.Add(CtrlType, ctrlName, True)
         With ctr
-            .Font.Name = cls_FONT_NAME
+            '.Font.Name = cls_FONT_NAME
             .Font.Size = cls_frontsize
             .AutoSize = False
             .Height = cls_H
             .Width = cls_W
+
             If CtrlType <> "Forms.TextBox.1" Then
                 .Caption = ctrlCap
             End If
-            ' ÉèÖÃ×Ô¶¨Òå±³¾°É«
+
+            ' è®¾ç½®è‡ªå®šä¹‰èƒŒæ™¯è‰²
             If cfg.Exists("Color") Then
                 If CStr(cfg("Color")) <> "" Then
                     On Error Resume Next
@@ -66,13 +59,15 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
                     On Error GoTo 0
                 End If
             End If
-            ' ÉèÖÃÄ¬ÈÏÖµ£¨Ö§³Ö CheckBox / TextBox£©
+
+            ' è®¾ç½®é»˜è®¤å€¼ï¼ˆæ”¯æŒ CheckBox / OptionButton / TextBoxï¼‰
             If cfg.Exists("DefaultVal") Then
                 ApplyDefaultValue ctr, CtrlType, cfg("DefaultVal")
             End If
-            ' --- ²¼¾ÖÂß¼­ ---
+
+            ' --- å¸ƒå±€é€»è¾‘ ---
             If isVert Then
-                ' === ÊúÅÅÄ£Ê½£¨¹¤¾ßÀ¸/×İÏò±íµ¥£© ===
+                ' === ç«–æ’æ¨¡å¼ï¼ˆå·¥å…·æ /çºµå‘è¡¨å•ï¼‰ ===
                 .Left = Frm_LH_gap
                 .Top = curTop
                 Select Case CtrlType
@@ -89,7 +84,7 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
                     Case "Forms.Label.1"
                         .AutoSize = True
                         If .Width > contentMaxW Then contentMaxW = .Width
-                    Case "Forms.CheckBox.1"
+                    Case "Forms.CheckBox.1", "Forms.OptionButton.1"
                         .AutoSize = True
                         If .Width + 4 > contentMaxW Then contentMaxW = .Width + 4
                     Case Else
@@ -98,7 +93,7 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
                 End Select
                 curTop = curTop + .Height + ItmGap
             Else
-                ' === ºáÅÅÄ£Ê½£¨±ê×¼¶Ô»°¿ò£¬µ×²¿°´Å¥ºáÏòÅÅÁĞ£© ===
+                ' === æ¨ªæ’æ¨¡å¼ï¼ˆæ ‡å‡†å¯¹è¯æ¡†ï¼Œåº•éƒ¨æŒ‰é’®æ¨ªå‘æ’åˆ—ï¼‰ ===
                 If CtrlType = "Forms.CommandButton.1" Then
                     Btnlst.Add ctr
                 Else
@@ -110,7 +105,7 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
                             .Width = cls_W
                             .text = ctrlCap
                             stretchCtrls.Add ctr
-                        Case "Forms.Label.1", "Forms.CheckBox.1"
+                        Case "Forms.Label.1", "Forms.CheckBox.1", "Forms.OptionButton.1"
                             .AutoSize = True
                             .Height = cls_H
                             If .Width + 4 > contentMaxW Then contentMaxW = .Width + 4
@@ -120,16 +115,17 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
             End If
         End With
     Next
-    ' --- ºáÅÅÄ£Ê½µ×²¿°´Å¥ĞĞ²¼¾Ö ---
+
+    ' --- æ¨ªæ’æ¨¡å¼åº•éƒ¨æŒ‰é’®è¡Œå¸ƒå±€ ---
     If Not isVert And Btnlst.count > 0 Then
-        curTop = curTop + 2
+        curTop = curTop + 4
         Dim btn As Control
         For Each btn In Btnlst
             With btn
                 .Top = curTop
                 .Height = Btn_H
                 .Left = btnLeft
-                .Width = Btn_W
+                .Width = Btn_W + 4
                 BindShortcutKey btn
             End With
             btnLeft = btnLeft + btn.Width + BtnGap
@@ -139,14 +135,16 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
         End If
         curTop = curTop + Btn_H + ItmGap
     End If
+
     FinalizeForm ttl, stretchCtrls, isVert, contentMaxW, curTop
 End Sub
-' --- Ó¦ÓÃ¿Ø¼şÄ¬ÈÏÖµ ---
+
+' --- åº”ç”¨æ§ä»¶é»˜è®¤å€¼ ---
 Private Sub ApplyDefaultValue(ByVal ctr As Control, ByVal CtrlType As String, ByVal defVal As Variant)
     If IsEmpty(defVal) Or CStr(defVal) = "" Then Exit Sub
     On Error Resume Next
     Select Case CtrlType
-        Case "Forms.CheckBox.1"
+        Case "Forms.CheckBox.1", "Forms.OptionButton.1"
             ctr.Value = CBool(defVal)
         Case "Forms.TextBox.1"
             ctr.text = CStr(defVal)
@@ -154,7 +152,8 @@ Private Sub ApplyDefaultValue(ByVal ctr As Control, ByVal CtrlType As String, By
     Err.Clear
     On Error GoTo 0
 End Sub
-' --- ×Ô¶¯Ê¶±ğÈ·¶¨/È¡Ïû°´Å¥°ó¶¨»Ø³µÓëESC ---
+
+' --- è‡ªåŠ¨è¯†åˆ«ç¡®å®š/å–æ¶ˆæŒ‰é’®ç»‘å®šå›è½¦ä¸ESC ---
 Private Sub BindShortcutKey(ByVal btn As Control)
     Dim nm As String: nm = LCase$(btn.Name)
     On Error Resume Next
@@ -166,14 +165,16 @@ Private Sub BindShortcutKey(ByVal btn As Control)
     Err.Clear
     On Error GoTo 0
 End Sub
-' --- ´°Ìå×îÖÕ³ß´ç¶¨ĞÍ¡¢×ÔÊÊÓ¦À­ÉìÓëµ×²¿ÊğÃû ---
+
+' --- çª—ä½“æœ€ç»ˆå°ºå¯¸å®šå‹ã€è‡ªé€‚åº”æ‹‰ä¼¸ä¸åº•éƒ¨ç½²å ---
 Private Sub FinalizeForm(ByVal ttl As String, _
                          ByVal stretchCtrls As Object, _
                          ByVal isVert As Boolean, _
                          ByVal contentMaxW As Single, _
                          ByVal curTop As Single)
     Dim finalInsideW As Single: finalInsideW = contentMaxW + 2 * Frm_LH_gap
-    ' Ìí¼Óµ×²¿¹«ÖÚºÅÊğÃû£¨ÓëÖ÷²Ëµ¥ Frm_Menu ÑùÊ½Ò»ÖÂ£©
+
+    ' æ·»åŠ åº•éƒ¨å…¬ä¼—å·ç½²åï¼ˆä¸ä¸»èœå• Frm_Menu æ ·å¼ä¸€è‡´ï¼‰
     Dim authorTop As Single: authorTop = curTop + 2
     Set lblAuthor = Me.Controls.Add("Forms.Label.1", "lblAuthor", True)
     With lblAuthor
@@ -182,7 +183,7 @@ Private Sub FinalizeForm(ByVal ttl As String, _
         .Height = lb_H
         .Left = Frm_LH_gap
         .Width = contentMaxW
-        .Font.Name = cls_FONT_NAME
+        '.Font.Name = cls_FONT_NAME
         .Font.Size = cls_frontsize
         .Font.Underline = True
         .ForeColor = vbBlue
@@ -193,22 +194,26 @@ Private Sub FinalizeForm(ByVal ttl As String, _
         .WordWrap = False
         .AutoSize = False
     End With
+
     Dim finalInsideH As Single: finalInsideH = authorTop + lb_H + Frm_Top_gap
+
     With Me
         .Caption = ttl
         .BackColor = Frm_color
-        .Font.Name = cls_FONT_NAME
+        '.Font.Name = cls_FONT_NAME
         .Font.Size = cls_frontsize
         .StartUpPosition = 2
         .Width = finalInsideW + (.Width - .InsideWidth)
         .Height = finalInsideH + (.Height - .InsideHeight)
     End With
-    ' Í³Ò»À­ÉìÎÄ±¾¿òÓëÊúÅÅ°´Å¥¿í¶È£¬±£³Ö×óÓÒ±ß¾àÑÏ¸ñ¶Ô³Æ
+
+    ' ç»Ÿä¸€æ‹‰ä¼¸æ–‡æœ¬æ¡†ä¸ç«–æ’æŒ‰é’®å®½åº¦ï¼Œä¿æŒå·¦å³è¾¹è·ä¸¥æ ¼å¯¹ç§°
     Dim t As Control
     For Each t In stretchCtrls
         t.Width = contentMaxW
     Next
 End Sub
+
 Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
     If CloseMode = vbFormControlMenu Then
         Me.Tag = "UserClosed"
@@ -216,10 +221,11 @@ Private Sub UserForm_QueryClose(Cancel As Integer, CloseMode As Integer)
         Me.Hide
     End If
 End Sub
+
 Private Sub UserForm_Click()
     toMP
 End Sub
+
 Private Sub lblAuthor_Click()
     toMP
 End Sub
-

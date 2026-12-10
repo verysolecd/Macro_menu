@@ -1,4 +1,3 @@
-Attribute VB_Name = "KCL"
 Option Explicit
 Private Declare PtrSafe Function OpenClipboard Lib "user32" (ByVal hwnd As LongPtr) As Long
 Private Declare PtrSafe Function EmptyClipboard Lib "user32" () As Long
@@ -13,22 +12,22 @@ Private Declare PtrSafe Function SetClipboardData Lib "user32" (ByVal wFormat As
     Private Declare Function SetForegroundWindow Lib "user32" (ByVal hwnd As Long) As Long
     Private Declare Function ShowWindow Lib "user32" (ByVal hwnd As Long, ByVal nCmdShow As Long) As Long
 #End If
-' ³£Á¿¶¨Òå
+' å¸¸é‡å®šä¹‰
 Private Const SW_MAXIMIZE = 3
 Private Const SW_NORMAL = 1
-Private mSW& ' Ãë±í¿ªÊ¼Ê±¼ä
+Private mSW& ' ç§’è¡¨å¼€å§‹æ—¶é—´
 
 Public Type Bomline
-    level           As Integer        ' ²ã¼¶
-    partNumber      As String    ' ¼şºÅ
-    Nomenclature    As String  ' Ó¢ÎÄÃû³Æ
-    Definition      As String    ' ÖĞÎÄÃû³Æ
-    InstanceName    As String  ' ÊµÀıÃû
-    Quantity        As Long        ' ÊıÁ¿
-    mass            As Double          ' µ¥ÖØ
-    material        As String      ' ²ÄÖÊ
-    thickness       As Double     ' ºñ¶È
-    Density         As Double       ' ÃÜ¶È
+    level           As Integer        ' å±‚çº§
+    partNumber      As String    ' ä»¶å·
+    Nomenclature    As String  ' è‹±æ–‡åç§°
+    Definition      As String    ' ä¸­æ–‡åç§°
+    InstanceName    As String  ' å®ä¾‹å
+    Quantity        As Long        ' æ•°é‡
+    mass            As Double          ' å•é‡
+    material        As String      ' æè´¨
+    thickness       As Double     ' åšåº¦
+    Density         As Double       ' å¯†åº¦
     UID       As String
     UserProp2       As String
 End Type
@@ -52,7 +51,7 @@ Public Type ParamItem
     Name            As String
     ParamType       As String
     Value           As Variant
-    target          As Object    ' Ö¸Ïò CATIA Parameter ¶ÔÏó
+    target          As Object    ' æŒ‡å‘ CATIA Parameter å¯¹è±¡
     Description     As String
 End Type
 Public rootDoc
@@ -65,24 +64,24 @@ Public XLM As Cls_XLM
 Public g_allPN As Object
 Public g_Picpath
 Public g_Btn
-'*****¼ÆÊ±Ïà¹Øº¯Êı*****
-' Æô¶¯Ãë±í
+'*****è®¡æ—¶ç›¸å…³å‡½æ•°*****
+' å¯åŠ¨ç§’è¡¨
 Private Const mdlname As String = "KCL"
 Sub SW_Start()
     mSW = timeGetTime
 End Sub
-' »ñÈ¡¼ÆÊ±Ê±¼ä
+' è·å–è®¡æ—¶æ—¶é—´
 ''' @return:Double(Unit:s)
 Function SW_GetTime#()
     SW_GetTime = IIf(mSW = 0, -1, (timeGetTime - mSW) * 0.001)
 End Function
-'*****CATIAÏà¹Øº¯Êı*****=================================================
+'*****CATIAç›¸å…³å‡½æ•°*****=================================================
 
 
 
-' Ñ­»·Ñ¡ÔñÏîÄ¿
+' å¾ªç¯é€‰æ‹©é¡¹ç›®
 Sub LoopSel()
-    Dim msg$: msg = "ÇëÑ¡ÔñÏîÄ¿ : °´ESC¼üÍË³ö"
+    Dim msg$: msg = "è¯·é€‰æ‹©é¡¹ç›® : æŒ‰ESCé”®é€€å‡º"
     Dim SI As AnyObject
     Dim doc As Document: Set doc = CATIA.ActiveDocument
     Do
@@ -91,39 +90,39 @@ Sub LoopSel()
         Stop
     Loop
 End Sub
-' ¼ì²éÊÇ·ñ¿ÉÒÔÖ´ĞĞ²Ù×÷
-''' @param:DocTypes-array(string),string Ö¸¶¨¿ÉÖ´ĞĞ²Ù×÷µÄÎÄµµÀàĞÍ
+' æ£€æŸ¥æ˜¯å¦å¯ä»¥æ‰§è¡Œæ“ä½œ
+''' @param:DocTypes-array(string),string æŒ‡å®šå¯æ‰§è¡Œæ“ä½œçš„æ–‡æ¡£ç±»å‹
 ''' @return:Boolean
 Function CanExecute(ByVal docTypes As Variant) As Boolean
     CanExecute = False
-    If CATIA.Windows.count < 1 Then: MsgBox "Ã»ÓĞ´ò¿ªµÄ´°¿Ú": Exit Function
+    If CATIA.Windows.count < 1 Then: MsgBox "æ²¡æœ‰æ‰“å¼€çš„çª—å£": Exit Function
     If VarType(docTypes) = vbString Then
       docTypes = VBA.LCase(docTypes)
-        docTypes = Split(docTypes, ",") '¹ıÂËÆ÷×ªÊı×é
+        docTypes = Split(docTypes, ",") 'è¿‡æ»¤å™¨è½¬æ•°ç»„
     End If
-    If Not checkFilterType(docTypes) Then Exit Function '¹ıÂËÆ÷¼ì²é£¬·ÇÊı×éÔòÍË³ö
+    If Not checkFilterType(docTypes) Then Exit Function 'è¿‡æ»¤å™¨æ£€æŸ¥ï¼Œéæ•°ç»„åˆ™é€€å‡º
     
-   Dim errMsg As String: errMsg = "²»Ö§³Öµ±Ç°ÎÄµµÀàĞÍ¡£" + vbNewLine + "(½öÖ§³Ö" + Join(docTypes, ",") + ")"
+   Dim errMsg As String: errMsg = "ä¸æ”¯æŒå½“å‰æ–‡æ¡£ç±»å‹ã€‚" + vbNewLine + "(ä»…æ”¯æŒ" + Join(docTypes, ",") + ")"
     CanExecute = checkDocType(docTypes)
     If Not CanExecute Then MsgBox errMsg, vbExclamation + vbOKOnly
 End Function
-' ¼ì²éÎÄµµÀàĞÍ
-''' @param:DocTypes-Ö¸¶¨µÄÎÄµµÀàĞÍ
+' æ£€æŸ¥æ–‡æ¡£ç±»å‹
+''' @param:DocTypes-æŒ‡å®šçš„æ–‡æ¡£ç±»å‹
 Function checkDocType(ByVal docTypes As Variant)
-    If CATIA.Windows.count < 1 Then: MsgBox "Ã»ÓĞ´ò¿ªµÄ´°¿Ú": Exit Function
+    If CATIA.Windows.count < 1 Then: MsgBox "æ²¡æœ‰æ‰“å¼€çš„çª—å£": Exit Function
     checkDocType = False
     If VarType(docTypes) = vbString Then
          docTypes = VBA.LCase(docTypes)
-        docTypes = VBA.Split(docTypes, ",") '¹ıÂËÆ÷×ªÊı×é
+        docTypes = VBA.Split(docTypes, ",") 'è¿‡æ»¤å™¨è½¬æ•°ç»„
     End If
-    If Not checkFilterType(docTypes) Then Exit Function '¹ıÂËÆ÷¼ì²é£¬·ÇÊı×éÔòÍË³ö
+    If Not checkFilterType(docTypes) Then Exit Function 'è¿‡æ»¤å™¨æ£€æŸ¥ï¼Œéæ•°ç»„åˆ™é€€å‡º
     
     Dim ActDoc As Document
         On Error Resume Next
             Set ActDoc = CATIA.ActiveDocument
         On Error GoTo 0
     If ActDoc Is Nothing Then: Exit Function
-     If UBound(filter(docTypes, VBA.LCase(TypeName(ActDoc)))) < 0 Then '´Ë´¦filterº¯ÊıÊÇVBAÖĞ±È½Ïºó·µ»ØÊı×éµÄº¯Êı
+     If UBound(filter(docTypes, VBA.LCase(TypeName(ActDoc)))) < 0 Then 'æ­¤å¤„filterå‡½æ•°æ˜¯VBAä¸­æ¯”è¾ƒåè¿”å›æ•°ç»„çš„å‡½æ•°
         Exit Function
     End If
     checkDocType = True
@@ -144,30 +143,30 @@ Function selPrd(ByVal msg$, _
 End Function
 
 
-'SelectItem vs SelectElement Çø±ğ
-'Á½Õß¶¼»ùÓÚ SelectElement2 Ñ¡Ôñ£¬Çø±ğÔÚÓÚ·µ»ØÖµ£º
+'SelectItem vs SelectElement åŒºåˆ«
+'ä¸¤è€…éƒ½åŸºäº SelectElement2 é€‰æ‹©ï¼ŒåŒºåˆ«åœ¨äºè¿”å›å€¼ï¼š
 '
-'SelectElement2  ¡ú  sel.Item(1)  ¡ú  SelectedElement ¶ÔÏó
-'                                        ©¦
-'                    ©°©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©à©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©´
-'                    ©¦                   ©¦                   ©¦
+'SelectElement2  â†’  sel.Item(1)  â†’  SelectedElement å¯¹è±¡
+'                                        â”‚
+'                    â”Œâ”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”¼â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”
+'                    â”‚                   â”‚                   â”‚
 '                  .Value              .Reference          .Type
-'                 (Ô­Ê¼¶ÔÏó)          (ÒıÓÃ¶ÔÏó)          (ÀàĞÍ×Ö·û´®)
-'                    ©¦ ©¦
-'              SelectItem ·µ»ØÕâ¸ö   SelectElement ·µ»ØÕû¸ö SelectedElement
+'                 (åŸå§‹å¯¹è±¡)          (å¼•ç”¨å¯¹è±¡)          (ç±»å‹å­—ç¬¦ä¸²)
+'                    â”‚ â”‚
+'              SelectItem è¿”å›è¿™ä¸ª   SelectElement è¿”å›æ•´ä¸ª SelectedElement
 'SelectItem SelectElement
-'·µ»ØÀàĞÍ    Ô­Ê¼¶ÔÏó£¨.Value£©  SelectedElement ÕûÌå
-'·µ»ØÄÚÈİ¾ÙÀı    HybridShape¡¢Face¡¢Pad µÈ   °üº¬ .Value¡¢.Reference¡¢.Type µÈÊôĞÔ
-'ÄÜÄÃµ½ Reference    ? ÒÑ¾­½â°ü£¬¶ªÊ§ÁË  ? Í¨¹ı .Reference »ñÈ¡
-'ÊÊÓÃ³¡¾°    Ö»ĞèÒª²Ù×÷¶ÔÏó±¾Éí£¨¶ÁÊôĞÔ¡¢¸ÄÃûµÈ£©    ĞèÒª½«Ñ¡Ôñ½á¹û´«¸ø¹¤³§·½·¨£¨AddNewExtract¡¢AddNewProject µÈĞèÒª Reference µÄ³¡¾°£©
-'´¦Àí BRep Face  ? ÄÃµ½Âã Face ¶ÔÏó£¬ÎŞ·¨×ª Reference    ? .Reference ×Ô´ø GenericNaming£¬Ö±½Ó¿ÉÓÃ
-'¼òµ¥¼ÇÒä
-'SelectItem£ºÄÃ¶«Î÷±¾Éí ¡ú "Õâ¸ö¶ÔÏóÊÇÊ²Ã´£¬½ĞÊ²Ã´Ãû×Ö"
-'SelectElement£ºÄÃÑ¡ÔñÆ¾Ö¤ ¡ú "ÎÒÑ¡ÁËÊ²Ã´£¬ÔÚÄÄÀï£¬ÔõÃ´ÒıÓÃËü"' Ñ¡ÔñÏîÄ¿ /²úÆ·/Áã¼ş/body/¼¸ºÎÍ¼ĞÎ¼¯µÈ
+'è¿”å›ç±»å‹    åŸå§‹å¯¹è±¡ï¼ˆ.Valueï¼‰  SelectedElement æ•´ä½“
+'è¿”å›å†…å®¹ä¸¾ä¾‹    HybridShapeã€Faceã€Pad ç­‰   åŒ…å« .Valueã€.Referenceã€.Type ç­‰å±æ€§
+'èƒ½æ‹¿åˆ° Reference    ? å·²ç»è§£åŒ…ï¼Œä¸¢å¤±äº†  ? é€šè¿‡ .Reference è·å–
+'é€‚ç”¨åœºæ™¯    åªéœ€è¦æ“ä½œå¯¹è±¡æœ¬èº«ï¼ˆè¯»å±æ€§ã€æ”¹åç­‰ï¼‰    éœ€è¦å°†é€‰æ‹©ç»“æœä¼ ç»™å·¥å‚æ–¹æ³•ï¼ˆAddNewExtractã€AddNewProject ç­‰éœ€è¦ Reference çš„åœºæ™¯ï¼‰
+'å¤„ç† BRep Face  ? æ‹¿åˆ°è£¸ Face å¯¹è±¡ï¼Œæ— æ³•è½¬ Reference    ? .Reference è‡ªå¸¦ GenericNamingï¼Œç›´æ¥å¯ç”¨
+'ç®€å•è®°å¿†
+'SelectItemï¼šæ‹¿ä¸œè¥¿æœ¬èº« â†’ "è¿™ä¸ªå¯¹è±¡æ˜¯ä»€ä¹ˆï¼Œå«ä»€ä¹ˆåå­—"
+'SelectElementï¼šæ‹¿é€‰æ‹©å‡­è¯ â†’ "æˆ‘é€‰äº†ä»€ä¹ˆï¼Œåœ¨å“ªé‡Œï¼Œæ€ä¹ˆå¼•ç”¨å®ƒ"' é€‰æ‹©é¡¹ç›® /äº§å“/é›¶ä»¶/body/å‡ ä½•å›¾å½¢é›†ç­‰
 
 
-''' @param:Msg-ÌáÊ¾ĞÅÏ¢
-''' @param:Filter-array(string),string Ñ¡Ôñ¹ıÂËÆ÷(Ä¬ÈÏÎªAnyObject)
+''' @param:Msg-æç¤ºä¿¡æ¯
+''' @param:Filter-array(string),string é€‰æ‹©è¿‡æ»¤å™¨(é»˜è®¤ä¸ºAnyObject)
 ''' @return:AnyObject
 Function SelectItem(ByVal msg$, _
                     Optional ByVal filter As Variant = Empty)
@@ -179,9 +178,9 @@ Function SelectItem(ByVal msg$, _
         Set SelectItem = se.Value
     End If
 End Function
-' Ñ¡ÔñÔªËØ
-''' @param:Msg-ÌáÊ¾ĞÅÏ¢
-''' @param:Filter-array(string),string Ñ¡Ôñ¹ıÂËÆ÷(Ä¬ÈÏÎªAnyObject)
+' é€‰æ‹©å…ƒç´ 
+''' @param:Msg-æç¤ºä¿¡æ¯
+''' @param:Filter-array(string),string é€‰æ‹©è¿‡æ»¤å™¨(é»˜è®¤ä¸ºAnyObject)
 ''' @return:SelectedElement
 Function SelectElement(ByVal msg$, _
                            Optional ByVal filter As Variant = Empty)
@@ -222,15 +221,15 @@ Public Function defPrd()
     Dim res As Integer
     Dim tmp
     Set tmp = Nothing
-    res = MsgBox("¡°ÊÇ¡±Ñ¡Ôñ£¬¡°·ñ¡±¸ù½Úµã£¬¡°È¡Ïû¡±ÍË³ö", vbYesNoCancel + vbDefaultButton2, "Ñ¡Ôñ²úÆ·")
+    res = MsgBox("â€œæ˜¯â€é€‰æ‹©ï¼Œâ€œå¦â€æ ¹èŠ‚ç‚¹ï¼Œâ€œå–æ¶ˆâ€é€€å‡º", vbYesNoCancel + vbDefaultButton2, "é€‰æ‹©äº§å“")
     Select Case res
-        Case 6: Set tmp = KCL.selPrd("ÇëÑ¡ÔñÄ¿±ê²úÆ·")
+        Case 6: Set tmp = KCL.selPrd("è¯·é€‰æ‹©ç›®æ ‡äº§å“")
         Case 7: Set tmp = CATIA.ActiveDocument.Product
         Case Else: Set tmp = Nothing
     End Select
     Set defPrd = tmp
 End Function
-' »ñÈ¡ÄÚ²¿Ãû³Æ
+' è·å–å†…éƒ¨åç§°
 ''' @param:AOj-AnyObject
 ''' @return:String
 Function GetInternalName$(aoj)
@@ -239,7 +238,7 @@ Function GetInternalName$(aoj)
     End If
     GetInternalName = aoj.GetItem("ModelElement").internalName
 End Function
-' »ñÈ¡objµÄÌØ¶¨ÀàĞÍµÄ¸¸¶ÔÏó
+' è·å–objçš„ç‰¹å®šç±»å‹çš„çˆ¶å¯¹è±¡
 ''' @param:anyObj-AnyObject
 ''' @param:T-String
 ''' @return:AnyObject
@@ -320,10 +319,10 @@ End Function
 '==========================
 'Option Explicit
 '  existWkPrt(m_Doc,m_workPrtDoc,m_prt,msel)
-'    Private m_Doc         As Document       ' µ±Ç°¼¤»îÎÄµµ
-'    Private m_workPrtDoc   As PartDocument   ' µ±Ç°¼¤»îµÄÁã¼şÎÄµµ
-'    Private m_prt         As part           ' µ±Ç°¼¤»îµÄPart¶ÔÏó
-'    Private m_Sel         As Selection      ' Ñ¡Ôñ¼¯¶ÔÏó
+'    Private m_Doc         As Document       ' å½“å‰æ¿€æ´»æ–‡æ¡£
+'    Private m_workPrtDoc   As PartDocument   ' å½“å‰æ¿€æ´»çš„é›¶ä»¶æ–‡æ¡£
+'    Private m_prt         As part           ' å½“å‰æ¿€æ´»çš„Partå¯¹è±¡
+'    Private m_Sel         As Selection      ' é€‰æ‹©é›†å¯¹è±¡
 
 Public Function existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_sel) As Boolean
     If Not CanExecute("Productdocument,PartDocument") Then
@@ -336,7 +335,7 @@ Public Function existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_sel) As Boolean
     Set m_sel = m_Doc.Selection
     Err.Clear: On Error GoTo 0
     If IsNothing(m_prt) Then
-        MsgBox "Î´¼ì²âµ½¼¤»îµÄÁã¼şÎÄµµ£¬ÇëÏÈË«»÷¼¤»îÒ»¸öÁã¼ş£¡", vbExclamation
+        MsgBox "æœªæ£€æµ‹åˆ°æ¿€æ´»çš„é›¶ä»¶æ–‡æ¡£ï¼Œè¯·å…ˆåŒå‡»æ¿€æ´»ä¸€ä¸ªé›¶ä»¶ï¼", vbExclamation
         existWkPrt = False
     Else
         existWkPrt = True
@@ -362,7 +361,7 @@ End Function
 '        End If
 '        On Error GoTo 0
 '        If CurPart Is Nothing Then
-'            MsgBox "ÇëÈ·±£ÒÑË«»÷¼¤»î£¨À¶Ìõ£©Ò»¸öÁã¼ş¡£"
+'            MsgBox "è¯·ç¡®ä¿å·²åŒå‡»æ¿€æ´»ï¼ˆè“æ¡ï¼‰ä¸€ä¸ªé›¶ä»¶ã€‚"
 '            Exit Function
 '        End If
 '    End If
@@ -374,12 +373,12 @@ Public Sub toMP()
     shell.Run "https://mp.weixin.qq.com/s?__biz=MzU5MTk1MDUwNg==&mid=2247484525&idx=1&sn=554a37aff4bc876424043a9aa5968d6d&scene=21&poc_token=HCUyg2ijuHYXMx810A5yID4tAYIemJFdJ7FpVvew"
     Set shell = Nothing
     If Err.Number <> 0 Then
-        MsgBox "ÎŞ·¨¹«ÖÚºÅÁ´½Ó" & vbCrLf & "´íÎó: " & Err.Description, vbExclamation, "Á´½Ó´íÎó"
+        MsgBox "æ— æ³•å…¬ä¼—å·é“¾æ¥" & vbCrLf & "é”™è¯¯: " & Err.Description, vbExclamation, "é“¾æ¥é”™è¯¯"
     End If
     On Error GoTo 0
 End Sub
-'========================Êı×é´¦Àí==========================================================================
-' »ñÈ¡Êı×éÖ¸¶¨·¶Î§µÄÔªËØ
+'========================æ•°ç»„å¤„ç†==========================================================================
+' è·å–æ•°ç»„æŒ‡å®šèŒƒå›´çš„å…ƒç´ 
 ''' @param:Ary-Variant(Of Array)
 ''' @param:StartIdx-Long
 ''' @param:EndIdx-Long
@@ -396,7 +395,7 @@ Function GetRangeAry(ByVal ary As Variant, ByVal startIdx&, ByVal endIdx&) As Va
     Next
     GetRangeAry = rngAry
 End Function
-' ¼ì²éÊÇ·ñÎª×Ö·û´®Êı×é
+' æ£€æŸ¥æ˜¯å¦ä¸ºå­—ç¬¦ä¸²æ•°ç»„
 Private Function IsStringAry(ByVal ary As Variant) As Boolean
     IsStringAry = False
     If Not IsArray(ary) Then Exit Function
@@ -406,7 +405,7 @@ Private Function IsStringAry(ByVal ary As Variant) As Boolean
     Next
     IsStringAry = True
 End Function
-' ½«×Ö·û´®×ª»»ÎªÊı×é±äÁ¿
+' å°†å­—ç¬¦ä¸²è½¬æ¢ä¸ºæ•°ç»„å˜é‡
 Private Function strToAry(ByVal s$) As Variant
     Dim ary As Variant: ary = Split(s, ",")
     Dim oAry() As Variant: ReDim oAry(UBound(ary))
@@ -416,26 +415,26 @@ Private Function strToAry(ByVal s$) As Variant
     Next
     strToAry = oAry
 End Function
-' ¼ì²é¹ıÂËÆ÷ÀàĞÍÊÇ·ñÓĞĞ§£¨ÊÇ×Ö·û´®Êı×é£©
+' æ£€æŸ¥è¿‡æ»¤å™¨ç±»å‹æ˜¯å¦æœ‰æ•ˆï¼ˆæ˜¯å­—ç¬¦ä¸²æ•°ç»„ï¼‰
 Private Function checkFilterType(ByVal ary As Variant) As Boolean
     checkFilterType = False
-    Dim errMsg$: errMsg = "¹ıÂËÆ÷ÀàĞÍÎŞĞ§" + vbNewLine + _
-                          "ĞèÒªÎªVariant(String)ÀàĞÍµÄÊı×é" + vbNewLine + _
-                          "(¾ßÌåÇë²Î¿¼ÎÄµµ)"
+    Dim errMsg$: errMsg = "è¿‡æ»¤å™¨ç±»å‹æ— æ•ˆ" + vbNewLine + _
+                          "éœ€è¦ä¸ºVariant(String)ç±»å‹çš„æ•°ç»„" + vbNewLine + _
+                          "(å…·ä½“è¯·å‚è€ƒæ–‡æ¡£)"
     If Not IsStringAry(ary) Then
         MsgBox errMsg
         Exit Function
     End If
     checkFilterType = True
 End Function
-'=========================================Í¨ÓÃº¯Êı========================================
-' ¼ì²é¶ÔÏóÊÇ·ñÎªNothing
+'=========================================é€šç”¨å‡½æ•°========================================
+' æ£€æŸ¥å¯¹è±¡æ˜¯å¦ä¸ºNothing
 ''' @param:OJ-Variant(Of Object)
 ''' @return:Boolean
 Function IsNothing(ByVal oj As Variant) As Boolean
     IsNothing = oj Is Nothing
 End Function
-' ¼ì²é¶ÔÏóÊÇ·ñÎªÖ¸¶¨ÀàĞÍ
+' æ£€æŸ¥å¯¹è±¡æ˜¯å¦ä¸ºæŒ‡å®šç±»å‹
 ''' @param:OJ-Object
 ''' @param:T-String
 ''' @return:Boolean
@@ -444,7 +443,7 @@ Function IsObj_T(ByVal oj As Object, ByVal t$) As Boolean
 '    MsgBox TypeName(oj)
 End Function
 Public Function getItm(iname, colls)
- Dim itm ' ÕıÈ·ÉùÃ÷Êı×é
+ Dim itm ' æ­£ç¡®å£°æ˜æ•°ç»„
     Set itm = Nothing
     On Error Resume Next
         Set itm = colls.item(iname)
@@ -465,7 +464,7 @@ Public Function SelectQuery(iQuery, Optional ByVal iRange = Nothing)
     End If
     If Not checkFilterType(iQuery) Then Exit Function
     Dim col As Collection
-    Set col = New Collection ' ÓÃÀ´±£´æËùÓĞ½á¹û£¨²»»á±»Çå¿Õ£©
+    Set col = New Collection ' ç”¨æ¥ä¿å­˜æ‰€æœ‰ç»“æœï¼ˆä¸ä¼šè¢«æ¸…ç©ºï¼‰
     Dim i, j As Long, Qry As String
     Dim obj As Object
     For i = LBound(iQuery) To UBound(iQuery)
@@ -507,8 +506,8 @@ Public Function getSearch(ByRef ifilter As Variant, ByRef iDoc)
         Set getSearch = osel
 End Function
 
-'*****Êı×éÏà¹Øº¯Êı*****
-' ºÏ²¢Á½¸öÊı×é
+'*****æ•°ç»„ç›¸å…³å‡½æ•°*****
+' åˆå¹¶ä¸¤ä¸ªæ•°ç»„
 ''' @param:Ary1-Variant(Of Array)
 ''' @param:Ary2-Variant(Of Array)
 ''' @return:Variant(Of Array)
@@ -535,7 +534,7 @@ Function JoinAry(ByVal ary1 As Variant, ByVal Ary2 As Variant)
     End If
     JoinAry = ary1
 End Function
-' mapping Êı×é
+' mapping æ•°ç»„
 ''' @param:Ary-Variant(Of Array)
 ''' @return:Variant(Of Array)
 Function mappedAry(ByVal ary As Variant, ByVal iMap As Variant) As Variant
@@ -545,11 +544,11 @@ Function mappedAry(ByVal ary As Variant, ByVal iMap As Variant) As Variant
     Dim ele_Ary()
     Dim mapdata
        mapdata = Array(0, 1, 2, 3, 4, 5, 6, 7, 8)
-    '====»ñÈ¡ÇøÓò====
+    '====è·å–åŒºåŸŸ====
     Dim mapcells
         mapcells = Array(0, 1, 3, 5, 7, 9, 11, 13, 14)
 End Function
-' ¿ËÂ¡Êı×é
+' å…‹éš†æ•°ç»„
 ''' @param:Ary-Variant(Of Array)
 ''' @return:Variant(Of Array)
 Function CloneAry(ByVal ary As Variant) As Variant
@@ -557,7 +556,7 @@ Function CloneAry(ByVal ary As Variant) As Variant
     CloneAry = GetRangeAry(ary, 0, UBound(ary))
 End Function
 
-' ¼ì²éÁ½¸öÊı×éÊÇ·ñÏàµÈ
+' æ£€æŸ¥ä¸¤ä¸ªæ•°ç»„æ˜¯å¦ç›¸ç­‰
 ''' @param:Ary1-Variant(Of Array)
 ''' @param:Ary2-Variant(Of Array)
 ''' @return:Boolean
@@ -572,8 +571,8 @@ Function IsAryEqual(ByVal ary1 As Variant, ByVal Ary2 As Variant) As Boolean
     IsAryEqual = True
 End Function
 
-'*****IOÏà¹Øº¯Êı*****
-' »ñÈ¡FileSystemObject¶ÔÏó
+'*****IOç›¸å…³å‡½æ•°*****
+' è·å–FileSystemObjectå¯¹è±¡
 ''' @return:Object(Of FileSystemObject)
 Function GetFso() As Object
     Set GetFso = CreateObject("Scripting.FileSystemObject")
@@ -588,7 +587,7 @@ Public Function getshell()
     Set shellApp = CreateObject("Shell.Application")
     Set getshell = shellApp
 End Function
-' ´´½¨Scripting.Dictionary¶ÔÏó
+' åˆ›å»ºScripting.Dictionaryå¯¹è±¡
 ''' @param:CompareMode-Long
 ''' @return:Object(Of Dictionary)
 Function InitDic(Optional compareMode As Long = vbBinaryCompare) As Object
@@ -597,14 +596,14 @@ Function InitDic(Optional compareMode As Long = vbBinaryCompare) As Object
     dic.compareMode = compareMode
     Set InitDic = dic
 End Function
-' ´´½¨ArrayList¶ÔÏó
+' åˆ›å»ºArrayListå¯¹è±¡
 ''' @return:Object(Of ArrayList)Public
 Function Initlst() As Object
     Set Initlst = CreateObject("System.Collections.ArrayList")
 End Function
-' ·Ö¸îÂ·¾¶Ãû
-''' @param:FullPath-ÍêÕûÂ·¾¶
-''' @return:Variant(Of Array(Of String)) (0-Â·¾¶ 1-ÎÄ¼şÃû 2-À©Õ¹Ãû)
+' åˆ†å‰²è·¯å¾„å
+''' @param:FullPath-å®Œæ•´è·¯å¾„
+''' @return:Variant(Of Array(Of String)) (0-è·¯å¾„ 1-æ–‡ä»¶å 2-æ‰©å±•å)
 Function SplitPathName(ByVal fullPath$) As Variant
     Dim path(2) As String
     With GetFso
@@ -614,24 +613,24 @@ Function SplitPathName(ByVal fullPath$) As Variant
     End With
     SplitPathName = path
 End Function
-' ºÏ²¢Â·¾¶Ãû
-''' @param:Path-Variant(Of Array(Of String)) (0-Â·¾¶ 1-ÎÄ¼şÃû 2-À©Õ¹Ãû)
-''' @return:ÍêÕûÂ·¾¶
+' åˆå¹¶è·¯å¾„å
+''' @param:Path-Variant(Of Array(Of String)) (0-è·¯å¾„ 1-æ–‡ä»¶å 2-æ‰©å±•å)
+''' @return:å®Œæ•´è·¯å¾„
 Function JoinPathName$(ByVal path As Variant)
-    If Not IsArray(path) Then Stop ' ÊäÈë´íÎó
-    If Not UBound(path) = 2 Then Stop ' ÊäÈë´íÎó
+    If Not IsArray(path) Then Stop ' è¾“å…¥é”™è¯¯
+    If Not UBound(path) = 2 Then Stop ' è¾“å…¥é”™è¯¯
     JoinPathName = path(0) + "\" + path(1) + "." + path(2)
 End Function
-' ¼ì²éÂ·¾¶ÊÇ·ñ´æÔÚ
-''' @param:Path-Â·¾¶
+' æ£€æŸ¥è·¯å¾„æ˜¯å¦å­˜åœ¨
+''' @param:Path-è·¯å¾„
 ''' @return:Boolean
 Function isExists(ByVal path$) As Boolean
     isExists = False
     Dim fso As Object: Set fso = GetFso
     If fso.FileExists(path) Then
-        isExists = True: Exit Function ' ÎÄ¼ş
+        isExists = True: Exit Function ' æ–‡ä»¶
     ElseIf fso.FolderExists(path) Then
-        isExists = True: Exit Function ' ÎÄ¼ş¼Ğ
+        isExists = True: Exit Function ' æ–‡ä»¶å¤¹
     End If
     Set fso = Nothing
 End Function
@@ -645,7 +644,7 @@ Function GetPath(ByVal path$) As String
      End If
      Set fso = Nothing
 End Function
-'´ò¿ª²¢¶¨Î»µ½
+'æ‰“å¼€å¹¶å®šä½åˆ°
 Sub explorepath(ByVal ipath)
  Dim thisdir, shell, cmd
     thisdir = ""
@@ -668,19 +667,19 @@ Sub explorepath(ByVal ipath)
     Set fso = Nothing
     Set shell = Nothing
 End Sub
-'»ñÈ¡ÓÃ»§Ñ¡ÔñÂ·¾¶
+'è·å–ç”¨æˆ·é€‰æ‹©è·¯å¾„
 Public Function selFdl()
     selFdl = ""
     Dim shellApp, Fdl
     Set shellApp = CreateObject("Shell.Application")
-    Set Fdl = shellApp.BrowseForFolder(0, "Ñ¡ÔñÎÄ¼ş¼Ğ", 16, 0)
+    Set Fdl = shellApp.BrowseForFolder(0, "é€‰æ‹©æ–‡ä»¶å¤¹", 16, 0)
     
     If Not Fdl Is Nothing Then
         selFdl = Fdl.Self.path
     End If
 End Function
-'@@param: oPath-Â·¾¶
-'»ñÈ¡ÊäÈëÂ·¾¶¸¸¼¶
+'@@param: oPath-è·¯å¾„
+'è·å–è¾“å…¥è·¯å¾„çˆ¶çº§
 Public Function ofParentPath(ByVal opath$)
     Dim idx
     idx = InStrRev(opath, "\")
@@ -693,17 +692,17 @@ End Function
 
 Sub ClearDir(folderPath As String)
     Dim fso As Object::  Set fso = GetFso()
-    ' ¼ì²éÄ¿Â¼ÊÇ·ñ´æÔÚ
+    ' æ£€æŸ¥ç›®å½•æ˜¯å¦å­˜åœ¨
     If fso.FolderExists(folderPath) Then
         Dim folder As Object
         Set folder = fso.GetFolder(folderPath)
-        ' É¾³ıÄ¿Â¼ÖĞµÄËùÓĞÎÄ¼ş
+        ' åˆ é™¤ç›®å½•ä¸­çš„æ‰€æœ‰æ–‡ä»¶
         Dim file As Object
         For Each file In folder.Files
-            fso.DeleteFile file.path, True ' True±íÊ¾Ç¿ÖÆÉ¾³ıÖ»¶ÁÎÄ¼ş
+            fso.DeleteFile file.path, True ' Trueè¡¨ç¤ºå¼ºåˆ¶åˆ é™¤åªè¯»æ–‡ä»¶
         Next
     End If
-    Set fso = Nothing     ' ÊÍ·Å¶ÔÏó
+    Set fso = Nothing     ' é‡Šæ”¾å¯¹è±¡
 End Sub
 Function DeleteMe(ByVal path$) As Boolean
 DeleteMe = False
@@ -722,9 +721,9 @@ On Error Resume Next
     Error.Clear
 On Error GoTo 0
 End Function
-' »ñÈ¡ĞÂÎÄ¼şÃû
-''' @param:Path-ÍêÕûÂ·¾¶
-''' @return:ĞÂµÄÍêÕûÂ·¾¶
+' è·å–æ–°æ–‡ä»¶å
+''' @param:Path-å®Œæ•´è·¯å¾„
+''' @return:æ–°çš„å®Œæ•´è·¯å¾„
 Function GetNewName$(ByVal oldPath$)
     Dim path As Variant
     path = SplitPathName(oldPath)
@@ -744,16 +743,16 @@ Function GetNewName$(ByVal oldPath$)
         End If
     Loop
 End Function
-' Ğ´ÈëÎÄ¼ş
-''' @param:Path-ÍêÕûÂ·¾¶
+' å†™å…¥æ–‡ä»¶
+''' @param:Path-å®Œæ•´è·¯å¾„
 ''' @param:Txt-String
 Sub WriteFile(ByVal path$, ByVal txt) '$)
     On Error Resume Next
         Call GetFso.OpenTextFile(path, 2, True).Write(txt)
     On Error GoTo 0
 End Sub
-' ¶ÁÈ¡ÎÄ¼ş
-''' @param:Path-ÍêÕûÂ·¾¶
+' è¯»å–æ–‡ä»¶
+''' @param:Path-å®Œæ•´è·¯å¾„
 ''' @return:Variant(Of Array(Of String))
 Function ReadFile(ByVal path$) As Variant
     On Error Resume Next
@@ -765,54 +764,54 @@ Function ReadFile(ByVal path$) As Variant
 End Function
 Public Function getuserInput(msg) As String
     Dim UserInput As String
-    UserInput = InputBox(msg, "ÊäÈëÌáÊ¾")
+    UserInput = InputBox(msg, "è¾“å…¥æç¤º")
     If UserInput = "" Or UserInput = "0" Then
         getuserInput = ""
     Else
         getuserInput = UserInput
     End If
 End Function
-' ¼ì²é×Ö·û´®ÖĞÊÇ·ñ°üº¬Ö¸¶¨¹Ø¼ü×Ö
-' ºöÂÔ´óĞ¡Ğ´½øĞĞ¼ì²é
+' æ£€æŸ¥å­—ç¬¦ä¸²ä¸­æ˜¯å¦åŒ…å«æŒ‡å®šå…³é”®å­—
+' å¿½ç•¥å¤§å°å†™è¿›è¡Œæ£€æŸ¥
 Public Function ExistsKey(ByVal txt As String, ByVal key As String) As Boolean
     ExistsKey = IIf(VBA.InStr(VBA.LCase(txt), VBA.LCase(key)) > 0, True, False)
 End Function
-'@@ param:ostr-Ê±¼ä¸ñÊ½
+'@@ param:ostr-æ—¶é—´æ ¼å¼
 Public Function timestamp(Optional ByVal ostr) As String
-    Dim FT As String  ' ÏÔÊ½ÉùÃ÷±äÁ¿
+    Dim FT As String  ' æ˜¾å¼å£°æ˜å˜é‡
     Select Case True
         Case ExistsKey(ostr, "i"): FT = "yymmdd.hhnn"
         Case ExistsKey(ostr, "h"): FT = "yymmdd.hh"
         Case ExistsKey(ostr, "d"): FT = "yymmdd"
         Case ExistsKey(ostr, "s"): FT = "yymmdd.hhnnss"
-        Case Else: FT = "yymmdd"  ' Ä¬ÈÏ¸ñÊ½£¬±ÜÃâÎ´¸³ÖµÇé¿ö
+        Case Else: FT = "yymmdd"  ' é»˜è®¤æ ¼å¼ï¼Œé¿å…æœªèµ‹å€¼æƒ…å†µ
     End Select
     timestamp = Format(Now, FT)
 End Function
 Function isEngPath(ByVal path As String) As Boolean
     Dim i As Long, charCode As Long
     Dim validChars As String
-     validChars = "!@#$%^&*()-_=+[]{};:'"",.<>/?\|~\/"    ' ¶¨ÒåÔÊĞíµÄÓ¢ÎÄ·ûºÅ£¨°üÀ¨Â·¾¶·Ö¸ô·û£©
-    For i = 1 To Len(path)      ' ±éÀúÂ·¾¶ÖĞµÄÃ¿¸ö×Ö·û
-        charCode = AscW(Mid(path, i, 1))  ' ¼ì²éÊÇ·ñÎªÓ¢ÎÄ×ÖÄ¸£¨A-Z, a-z£©
+     validChars = "!@#$%^&*()-_=+[]{};:'"",.<>/?\|~\/"    ' å®šä¹‰å…è®¸çš„è‹±æ–‡ç¬¦å·ï¼ˆåŒ…æ‹¬è·¯å¾„åˆ†éš”ç¬¦ï¼‰
+    For i = 1 To Len(path)      ' éå†è·¯å¾„ä¸­çš„æ¯ä¸ªå­—ç¬¦
+        charCode = AscW(Mid(path, i, 1))  ' æ£€æŸ¥æ˜¯å¦ä¸ºè‹±æ–‡å­—æ¯ï¼ˆA-Z, a-zï¼‰
         If (charCode >= 65 And charCode <= 90) Or _
            (charCode >= 97 And charCode <= 122) Then
-            GoTo NextChar  ' µÈÍ¬ÓÚ Continue For
+            GoTo NextChar  ' ç­‰åŒäº Continue For
         End If
-        If charCode >= 48 And charCode <= 57 Then    ' ¼ì²éÊÇ·ñÎªÊı×Ö£¨0-9£©
-            GoTo NextChar  ' µÈÍ¬ÓÚ Continue For
+        If charCode >= 48 And charCode <= 57 Then    ' æ£€æŸ¥æ˜¯å¦ä¸ºæ•°å­—ï¼ˆ0-9ï¼‰
+            GoTo NextChar  ' ç­‰åŒäº Continue For
         End If
-        If InStr(validChars, Mid(path, i, 1)) > 0 Then    ' ¼ì²éÊÇ·ñÎªÔÊĞíµÄÓ¢ÎÄ·ûºÅ
-            GoTo NextChar  ' µÈÍ¬ÓÚ Continue For
+        If InStr(validChars, Mid(path, i, 1)) > 0 Then    ' æ£€æŸ¥æ˜¯å¦ä¸ºå…è®¸çš„è‹±æ–‡ç¬¦å·
+            GoTo NextChar  ' ç­‰åŒäº Continue For
         End If
-        isEngPath = False          ' Èç¹û¶¼²»ÊÇ£¬ÔòÂ·¾¶°üº¬·Ç·¨×Ö·û
+        isEngPath = False          ' å¦‚æœéƒ½ä¸æ˜¯ï¼Œåˆ™è·¯å¾„åŒ…å«éæ³•å­—ç¬¦
         Exit Function
 NextChar:
     Next i
-    ' ËùÓĞ×Ö·û¶¼Í¨¹ı¼ì²é
+    ' æ‰€æœ‰å­—ç¬¦éƒ½é€šè¿‡æ£€æŸ¥
     isEngPath = True
 End Function
-' ¼ì²é×Ö·û´®ÊÇ·ñ°üº¬ÌØÊâ·ûºÅ
+' æ£€æŸ¥å­—ç¬¦ä¸²æ˜¯å¦åŒ…å«ç‰¹æ®Šç¬¦å·
 Function HasSpecialChars(ByVal s As String) As Boolean
     Dim validChars As String
     Dim i As Long
@@ -826,19 +825,19 @@ Function HasSpecialChars(ByVal s As String) As Boolean
     HasSpecialChars = False
 End Function
 
-'´Ëº¯ÊıÌæ»»×Ö·û´®ÖĞµÄÌØÊâ·ûºÅ
+'æ­¤å‡½æ•°æ›¿æ¢å­—ç¬¦ä¸²ä¸­çš„ç‰¹æ®Šç¬¦å·
 
 Function ReplaceSpcChar(ByVal s As String) As String
     Dim regEx: Set regEx = getRegexp()
-    ' 1. WindowsÏµÍ³·Ç·¨: \ / : * ? " < > |
-    ' 2. ÓÃ»§×Ô¶¨Òå·Ç·¨: ! @ # ¡¾ ¡¿ { } ~ ¡¶ ¡· £¬ ^ % & £¨ £© ( ) ¡¢
-    regEx.Pattern = "[\\/:*?""<>|!@#¡¾¡¿{}~¡¶¡·£¬\^%&£¨£©\(\)¡¢]+"
+    ' 1. Windowsç³»ç»Ÿéæ³•: \ / : * ? " < > |
+    ' 2. ç”¨æˆ·è‡ªå®šä¹‰éæ³•: ! @ # ã€ ã€‘ { } ~ ã€Š ã€‹ ï¼Œ ^ % & ï¼ˆ ï¼‰ ( ) ã€
+    regEx.Pattern = "[\\/:*?""<>|!@#ã€ã€‘{}~ã€Šã€‹ï¼Œ\^%&ï¼ˆï¼‰\(\)ã€]+"
     regEx.Global = True
     ReplaceSpcChar = regEx.Replace(s, "_")
     Set regEx = Nothing
 End Function
 
-''Ìæ»»×Ö·û´®µÄËùÓĞÖĞÎÄÎªºáÏß
+''æ›¿æ¢å­—ç¬¦ä¸²çš„æ‰€æœ‰ä¸­æ–‡ä¸ºæ¨ªçº¿
 Function rmchn(ByVal inputString$) As String
     Dim regEx: Set regEx = getRegexp()
     regEx.Pattern = "[\u4e00-\u9fa5]+"
@@ -849,32 +848,32 @@ End Function
 
 Function ReplaceBadChar(ByVal s As String) As String
     Dim regEx: Set regEx = getRegexp()
-    ' ×éºÏÄ£Ê½£º
-    ' 1. [\\/:*?""<>|!@#¡¾¡¿{}~¡¶¡·£¬\^%&£¨£©\(\)¡¢]  -> ÌØÊâ·ûºÅ
-    ' 2. \u4e00-\u9fa5                          -> ÖĞÎÄ
-    ' 3. +                                      -> Á¬ĞøÆ¥Åä
-    regEx.Pattern = "[\\/:*?""<>|!@#¡¾¡¿¦µ{}~¡¶¡·£¬\^%&£¨£©\(\)¡¢\u4e00-\u9fa5]+"
+    ' ç»„åˆæ¨¡å¼ï¼š
+    ' 1. [\\/:*?""<>|!@#ã€ã€‘{}~ã€Šã€‹ï¼Œ\^%&ï¼ˆï¼‰\(\)ã€]  -> ç‰¹æ®Šç¬¦å·
+    ' 2. \u4e00-\u9fa5                          -> ä¸­æ–‡
+    ' 3. +                                      -> è¿ç»­åŒ¹é…
+    regEx.Pattern = "[\\/:*?""<>|!@#ã€ã€‘Î¦{}~ã€Šã€‹ï¼Œ\^%&ï¼ˆï¼‰\(\)ã€\u4e00-\u9fa5]+"
     regEx.Global = True
     ReplaceBadChar = regEx.Replace(s, "_")
     Set regEx = Nothing
 End Function
 
-' ´Ëº¯ÊıÓÃÓÚ¼ì²éÊäÈëµÄÂ·¾¶ÊÇ·ñ°üº¬ÖĞÎÄ×Ö·û
-' ²ÎÊı: pathToCheck - ĞèÒª¼ì²éµÄÂ·¾¶
-' ·µ»ØÖµ: Boolean ÀàĞÍ£¬True ±íÊ¾Â·¾¶°üº¬ÖĞÎÄ£¬False ±íÊ¾²»°üº¬
+' æ­¤å‡½æ•°ç”¨äºæ£€æŸ¥è¾“å…¥çš„è·¯å¾„æ˜¯å¦åŒ…å«ä¸­æ–‡å­—ç¬¦
+' å‚æ•°: pathToCheck - éœ€è¦æ£€æŸ¥çš„è·¯å¾„
+' è¿”å›å€¼: Boolean ç±»å‹ï¼ŒTrue è¡¨ç¤ºè·¯å¾„åŒ…å«ä¸­æ–‡ï¼ŒFalse è¡¨ç¤ºä¸åŒ…å«
 Function isPathchn(pathToCheck) As Boolean
     Dim regEx As Object
     Set regEx = getRegexp
-    regEx.Pattern = "[\u4e00-\u9fa5]"   ' ÉèÖÃÕıÔò±í´ïÊ½Ä£Ê½£¬Æ¥ÅäÖĞÎÄ×Ö·û
+    regEx.Pattern = "[\u4e00-\u9fa5]"   ' è®¾ç½®æ­£åˆ™è¡¨è¾¾å¼æ¨¡å¼ï¼ŒåŒ¹é…ä¸­æ–‡å­—ç¬¦
     regEx.IgnoreCase = True
     regEx.Global = True
-    isPathchn = regEx.test(pathToCheck)   ' Ö´ĞĞÆ¥Åä²¢·µ»Ø½á¹û
+    isPathchn = regEx.test(pathToCheck)   ' æ‰§è¡ŒåŒ¹é…å¹¶è¿”å›ç»“æœ
     Set regEx = Nothing
 End Function
 
 
 '@iStr string
-'»ñµÃ×Ö·û´®×îºóÒ»¸ö"ikey"Ö®Ç°µÄ×Ö·û»ò·µ»ØÔ­×Ö·û
+'è·å¾—å­—ç¬¦ä¸²æœ€åä¸€ä¸ª"ikey"ä¹‹å‰çš„å­—ç¬¦æˆ–è¿”å›åŸå­—ç¬¦
 Function strbflast(str, ikey)
 Dim idx
 idx = InStrRev(str, ikey)
@@ -885,9 +884,9 @@ If idx > 0 Then
     End If
 End Function
 
-'@iStr string Ô­×Ö·û´®
-'@ikey string ·Ö¸ô·û
-'·µ»Ø£ºµÚÒ»¸öikeyÖ®Ç°µÄ×Ö·û£¬Î´ÕÒµ½Ôò·µ»ØÔ­×Ö·û´®
+'@iStr string åŸå­—ç¬¦ä¸²
+'@ikey string åˆ†éš”ç¬¦
+'è¿”å›ï¼šç¬¬ä¸€ä¸ªikeyä¹‹å‰çš„å­—ç¬¦ï¼Œæœªæ‰¾åˆ°åˆ™è¿”å›åŸå­—ç¬¦ä¸²
 Function StrBF(istr, ikey)
     Dim pos As Long
     pos = InStr(istr, ikey)
@@ -901,34 +900,34 @@ Function StrBF(istr, ikey)
      
 End Function
  '@iStr string
-'»ñµÃ×Ö·û´®µÚÒ»¸ö"ikey"Ö®ºóµÄÄÚÈİ£¬ÈôÎŞÔòÔ­ÄÚÈİ
+'è·å¾—å­—ç¬¦ä¸²ç¬¬ä¸€ä¸ª"ikey"ä¹‹åçš„å†…å®¹ï¼Œè‹¥æ— åˆ™åŸå†…å®¹
 Function StrAF(istr, ikey)
    Dim pos As Long
     pos = InStr(istr, ikey)
     StrAF = IIf(pos > 0, Mid(istr, pos + Len(ikey)), istr)
 End Function
-'´´½¨mdÎÄ¼ş
+'åˆ›å»ºmdæ–‡ä»¶
 Function getmd(ByVal ipath_name As String)
      Dim fso
     Set fso = GetFso()
     Dim mdfile
     If Not KCL.isExists(ipath_name) Then
-        Set mdfile = fso.CreateTextFile(ipath_name, False) '²»´æÔÚÔò´´½¨
+        Set mdfile = fso.CreateTextFile(ipath_name, False) 'ä¸å­˜åœ¨åˆ™åˆ›å»º
     Else
-        Set mdfile = fso.OpenTextFile(ipath_name, ForAppending, TristateFalse) '´æÔÚÔò
+        Set mdfile = fso.OpenTextFile(ipath_name, ForAppending, TristateFalse) 'å­˜åœ¨åˆ™
     End If
     Set getmd = mdfile
     Set mdfile = Nothing
 
 End Function
-'ÎÄ±¾ÎÄ¼şĞ´Èë
+'æ–‡æœ¬æ–‡ä»¶å†™å…¥
 Sub Appendtext(ByVal tfile As Object, _
            ByVal iText$ _
            )
     tfile.WriteLine (iText)
     Set tfile = Nothing
 End Sub
-' »ñÈ¡CATIA ³ÌĞòÓïÑÔ
+' è·å–CATIA ç¨‹åºè¯­è¨€
 Function GetLanguage() As String
     GetLanguage = "non"
     If CATIA.Windows.count < 1 Then Exit Function
@@ -940,14 +939,14 @@ Function GetLanguage() As String
         Case ExistsKey(st, "objet"):: GetLanguage = "fr"
         Case ExistsKey(st, "Objekt"): GetLanguage = "de"
         Case ExistsKey(st, "oggetto"): GetLanguage = "it"
-        Case ExistsKey(st, "ÃüÁî"):    GetLanguage = "ja"
-        Case ExistsKey(st, "§à§Ò§ì§Ö§Ü§ä"):  GetLanguage = "ru"
-        Case ExistsKey(st, "¶ÔÏó"): GetLanguage = "zh"
+        Case ExistsKey(st, "å‘½ä»¤"):    GetLanguage = "ja"
+        Case ExistsKey(st, "Ğ¾Ğ±ÑŠĞµĞºÑ‚"):  GetLanguage = "ru"
+        Case ExistsKey(st, "å¯¹è±¡"): GetLanguage = "zh"
         Case Else
             Select Case Len(st)
                 Case 13: GetLanguage = "ko"
                 Case 23: GetLanguage = "ja"
-                Case Else            ' ÆäËûÇé¿ö
+                Case Else            ' å…¶ä»–æƒ…å†µ
             End Select
     End Select
 End Function
@@ -960,26 +959,26 @@ Function getVbaDir() As String
      getVbaDir = GetFso.GetParentFolderName(projFilePath)
 End Function
 '******* APC/VBE *********
-' »ñÈ¡APC¶ÔÏó
-' ²ÎÊı  :
-' ·µ»ØÖµ: obj-IApc
+' è·å–APCå¯¹è±¡
+' å‚æ•°  :
+' è¿”å›å€¼: obj-IApc
 Public Function GetApc() As Object
     Set GetApc = Nothing
-    Dim COMObjectName$     ' »ñÈ¡VBA°æ±¾¶ÔÓ¦µÄCOM¶ÔÏóÃû³Æ
+    Dim COMObjectName$     ' è·å–VBAç‰ˆæœ¬å¯¹åº”çš„COMå¯¹è±¡åç§°
     #If VBA7 Then
         COMObjectName = "MSAPC.Apc.7.1"
     #ElseIf VBA6 Then
         COMObjectName = "MSAPC.Apc.6.2"
     #Else
-        MsgBox "²»Ö§³Öµ±Ç°VBA°æ±¾", vbExclamation + vbOKOnly
+        MsgBox "ä¸æ”¯æŒå½“å‰VBAç‰ˆæœ¬", vbExclamation + vbOKOnly
         Exit Function
     #End If
-    Dim Apc As Object: Set Apc = Nothing   ' »ñÈ¡APC¶ÔÏó
+    Dim Apc As Object: Set Apc = Nothing   ' è·å–APCå¯¹è±¡
     On Error Resume Next
         Set Apc = CreateObject(COMObjectName)
     On Error GoTo 0
     If Apc Is Nothing Then
-        MsgBox "ÎŞ·¨»ñÈ¡MSAPC.Apc¶ÔÏó", vbExclamation + vbOKOnly
+        MsgBox "æ— æ³•è·å–MSAPC.Apcå¯¹è±¡", vbExclamation + vbOKOnly
         Exit Function
     End If
     Set GetApc = Apc
@@ -989,18 +988,18 @@ Function GetVBAprj() As String
     Set oApc = GetApc()
     GetVBAprj = oApc.ExecutingProject.VBProject.fileName
 End Function
-' ÖÇÄÜ´ò¿ªÂ·¾¶£¨ÓÅÏÈ¼¤»îÒÑ´æÔÚ´°¿Ú£©
+' æ™ºèƒ½æ‰“å¼€è·¯å¾„ï¼ˆä¼˜å…ˆæ¿€æ´»å·²å­˜åœ¨çª—å£ï¼‰
 Sub SmartOPenPath(ByVal strPath As String)
     Dim fso As Object: Set fso = GetFso
     If Len(strPath) > 3 And Right(strPath, 1) = "\" Then
         strPath = Left(strPath, Len(strPath) - 1)
     End If
     If Not (fso.FileExists(strPath) Or fso.FolderExists(strPath)) Then
-        MsgBox "Â·¾¶²»´æÔÚ: " & strPath, vbExclamation
+        MsgBox "è·¯å¾„ä¸å­˜åœ¨: " & strPath, vbExclamation
         Exit Sub
     End If
-    If Not ActivateExistingWindow(strPath) Then     ' ³¢ÊÔ¼¤»îÒÑ´æÔÚµÄ´°¿Ú
-        If fso.FileExists(strPath) Then  ' Î´ÕÒµ½ÒÑ´æÔÚ´°¿Ú£¬Ö´ĞĞĞÂ´ò¿ª²Ù×÷
+    If Not ActivateExistingWindow(strPath) Then     ' å°è¯•æ¿€æ´»å·²å­˜åœ¨çš„çª—å£
+        If fso.FileExists(strPath) Then  ' æœªæ‰¾åˆ°å·²å­˜åœ¨çª—å£ï¼Œæ‰§è¡Œæ–°æ‰“å¼€æ“ä½œ
             OpenFileLocation strPath
         ElseIf fso.FolderExists(strPath) Then
             openDir strPath
@@ -1008,16 +1007,16 @@ Sub SmartOPenPath(ByVal strPath As String)
     End If
 End Sub
 
-' ¼ì²é²¢¼¤»îÒÑ´æÔÚµÄ´°¿Ú
+' æ£€æŸ¥å¹¶æ¿€æ´»å·²å­˜åœ¨çš„çª—å£
 Function ActivateExistingWindow(ByVal strPath As String) As Boolean
     ActivateExistingWindow = False
     Dim w As Object
     On Error Resume Next
     For Each w In CreateObject("Shell.Application").Windows
         If LCase(w.Document.folder.Self.path) = LCase(strPath) Then
-            If Err.Number = 0 Then ' È·±£Â·¾¶·ÃÎÊÃ»±¨´í
-                 ShowWindow w.hwnd, 1        ' 1 = SW_SHOWNORMAL (ÆÕÍ¨Ä£Ê½/»¹Ô­)
-                SetForegroundWindow w.hwnd  ' ¼¤»îµ½Ç°Ì¨
+            If Err.Number = 0 Then ' ç¡®ä¿è·¯å¾„è®¿é—®æ²¡æŠ¥é”™
+                 ShowWindow w.hwnd, 1        ' 1 = SW_SHOWNORMAL (æ™®é€šæ¨¡å¼/è¿˜åŸ)
+                SetForegroundWindow w.hwnd  ' æ¿€æ´»åˆ°å‰å°
                 ActivateExistingWindow = True
                 Exit Function
             End If
@@ -1027,42 +1026,42 @@ Function ActivateExistingWindow(ByVal strPath As String) As Boolean
     On Error GoTo 0
 End Function
 
-' ´ò¿ªÎÄ¼ş¼Ğ
+' æ‰“å¼€æ–‡ä»¶å¤¹
 Private Sub openDir(ByVal strPath As String)
     On Error GoTo ErrorHandler
-    If InStr(strPath, " ") > 0 Then      ' ´¦Àí°üº¬¿Õ¸ñµÄÂ·¾¶
+    If InStr(strPath, " ") > 0 Then      ' å¤„ç†åŒ…å«ç©ºæ ¼çš„è·¯å¾„
         strPath = """" & strPath & """"
     End If
     shell "explorer.exe " & strPath, vbMaximizedFocus
     Exit Sub
 ErrorHandler:
-    MsgBox "ÎŞ·¨´ò¿ªÂ·¾¶: " & strPath & vbCrLf & "´íÎó: " & Err.Description, vbExclamation
+    MsgBox "æ— æ³•æ‰“å¼€è·¯å¾„: " & strPath & vbCrLf & "é”™è¯¯: " & Err.Description, vbExclamation
 End Sub
 
-' ´ò¿ªÎÄ¼şÎ»ÖÃ²¢Ñ¡ÖĞÎÄ¼ş
+' æ‰“å¼€æ–‡ä»¶ä½ç½®å¹¶é€‰ä¸­æ–‡ä»¶
 Private Sub OpenFileLocation(ByVal strFilePath As String)
     On Error GoTo ErrorHandler
     
-    ' ÇåÀíÊ×Î²¿Õ¸ñºÍ¶àÓàÒıºÅ
+    ' æ¸…ç†é¦–å°¾ç©ºæ ¼å’Œå¤šä½™å¼•å·
     strFilePath = Trim(strFilePath)
     strFilePath = Replace(strFilePath, """", "")
     
-    ' ÓÃ WScript.Shell Ö´ĞĞ£¬±ÜÃâ Shell() ×Ô¶¯Ìí¼Ó¶îÍâÒıºÅ
+    ' ç”¨ WScript.Shell æ‰§è¡Œï¼Œé¿å… Shell() è‡ªåŠ¨æ·»åŠ é¢å¤–å¼•å·
     Dim oShell As Object
     Set oShell = CreateObject("WScript.Shell")
     oShell.Run "explorer.exe /select,""" & strFilePath & """", 1, False
     Set oShell = Nothing
     Exit Sub
 ErrorHandler:
-    MsgBox "ÎŞ·¨´ò¿ªÎÄ¼şÎ»ÖÃ: " & strFilePath & vbCrLf & "´íÎó: " & Err.Description, vbExclamation
+    MsgBox "æ— æ³•æ‰“å¼€æ–‡ä»¶ä½ç½®: " & strFilePath & vbCrLf & "é”™è¯¯: " & Err.Description, vbExclamation
 End Sub
 
-' ÅúÁ¿´ò¿ª¶à¸öÂ·¾¶
+' æ‰¹é‡æ‰“å¼€å¤šä¸ªè·¯å¾„
 'Sub OpenMultiple(ParamArray Paths() As Variant)
 '    Dim i As Long
 '    For i = LBound(Paths) To UBound(Paths)
 '        SmartOpen CStr(Paths(i))
-'        DoEvents ' ÔÊĞíÏµÍ³´¦ÀíÆäËûÊÂ¼ş
+'        DoEvents ' å…è®¸ç³»ç»Ÿå¤„ç†å…¶ä»–äº‹ä»¶
 '    Next i
 'End Sub
 Public Function Push_Dic(ByVal dic As Object, _
@@ -1099,7 +1098,7 @@ Public Function showdict(ByVal odic, Optional ByVal boolShowKeyIndex As Boolean 
   Debug.Print showdict
 End Function
 
-' »ñÈ¡BrepÃû³Æ
+' è·å–Brepåç§°
 ''' @param:MyBRepName-String
 ''' @return:String
 Public Function GetBrepName(MyBRepName As String) As String
@@ -1129,9 +1128,9 @@ Public Function getDecCode(modName)
  Dim DecCnt
    Dim mdl:  Set mdl = KCL.getmdl(modName)
     If mdl Is Nothing Then Exit Function
-        DecCnt = mdl.CodeModule.CountOfDeclarationLines ' »ñÈ¡ÉùÃ÷ĞĞÊı
+        DecCnt = mdl.CodeModule.CountOfDeclarationLines ' è·å–å£°æ˜è¡Œæ•°
     If DecCnt < 1 Then Exit Function
-        getDecCode = mdl.CodeModule.lines(1, DecCnt) ' »ñÈ¡ÉùÃ÷´úÂë
+        getDecCode = mdl.CodeModule.lines(1, DecCnt) ' è·å–å£°æ˜ä»£ç 
 End Function
 
 Public Function getbf1stproc(modName)
@@ -1143,17 +1142,17 @@ Public Function getbf1stproc(modName)
     Set codemod = mdl.CodeModule
     For i = 1 To codemod.CountOfLines
         procName = codemod.ProcOfLine(i, prockind)
-        If procName <> "" Then startline = codemod.ProcBodyLine(procName, prockind)  ' procKindÊÇÃ¶¾Ù:sub/function/property
+        If procName <> "" Then startline = codemod.ProcBodyLine(procName, prockind)  ' procKindæ˜¯æšä¸¾:sub/function/property
     Next
     If startline < 1 Then Exit Function
-        getbf1stproc = codemod.lines(1, startline) ' »ñÈ¡µ½µÚÒ»¸öº¯ÊıµÄËùÓĞ´úÂëĞĞ
+        getbf1stproc = codemod.lines(1, startline) ' è·å–åˆ°ç¬¬ä¸€ä¸ªå‡½æ•°çš„æ‰€æœ‰ä»£ç è¡Œ
 End Function
 
-' ¨T¨T¨T ĞÂµÄÍ³Ò»UIÒıÇæ¹¤³§º¯Êı ¨T¨T¨T
-' ÓÃ·¨Óë newFrm Æ½ĞĞ£¬·µ»Ø Cls_DynaWD ÊµÀı
-' Ä£Ì¬µ¯´°Ê¾Àı:  Set oWD = KCL.new_spWD("OTH_Minibox") : oWD.Show
-' ¹¤¾ßÀ¸Ê¾Àı:    Set oWD = KCL.new_spWD("OTH_ivhideshow") : oWD.ShowToolbar mdlname, mapMdl, mapFunc
-' ´¿´úÂëÊ¾Àı:    Set oWD = KCL.new_spWD() : oWD.AddUIElement "Button","btn1","È·¶¨" : oWD.Show
+' â•â•â• æ–°çš„ç»Ÿä¸€UIå¼•æ“å·¥å‚å‡½æ•° â•â•â•
+' ç”¨æ³•ä¸ newFrm å¹³è¡Œï¼Œè¿”å› Cls_DynaWD å®ä¾‹
+' æ¨¡æ€å¼¹çª—ç¤ºä¾‹:  Set oWD = KCL.new_spWD("OTH_Minibox") : oWD.Show
+' å·¥å…·æ ç¤ºä¾‹:    Set oWD = KCL.new_spWD("OTH_ivhideshow") : oWD.ShowToolbar mdlname, mapMdl, mapFunc
+' çº¯ä»£ç ç¤ºä¾‹:    Set oWD = KCL.new_spWD() : oWD.AddUIElement "Button","btn1","ç¡®å®š" : oWD.Show
 
 Public Function new_spWD(Optional ByVal modName As String = "", Optional ByVal isVertical = False)
     Dim oWD As Cls_DynaWD: Set oWD = New Cls_DynaWD
@@ -1171,7 +1170,7 @@ Dim r, G, B
         ParseHex = ""
         Exit Function
     End If
-    On Error Resume Next ' ·ÀÖ¹·Ç·¨×Ö·û±¨´í
+    On Error Resume Next ' é˜²æ­¢éæ³•å­—ç¬¦æŠ¥é”™
     r = val("&H" & Mid(hexStr, 1, 2))
     G = val("&H" & Mid(hexStr, 3, 2))
     B = val("&H" & Mid(hexStr, 5, 2))
@@ -1187,7 +1186,7 @@ Dim r, G, B
         ParseBDcolor = ""
         Exit Function
     End If
-    On Error Resume Next ' ·ÀÖ¹·Ç·¨×Ö·û±¨´í
+    On Error Resume Next ' é˜²æ­¢éæ³•å­—ç¬¦æŠ¥é”™
     r = val("&H" & Mid(hexStr, 1, 2))
     G = val("&H" & Mid(hexStr, 3, 2))
     B = val("&H" & Mid(hexStr, 5, 2))
@@ -1196,11 +1195,11 @@ Dim r, G, B
 End Function
 
 ' --- UI Parsing Helpers ---'
-'·µ»ØÒ»¸öÁĞ±í¶ÔÏó£¬Ã¿¸öÔªËØÊÇ×Öµä£¬°üº¬£º
-'Type£º¿Ø¼şÀàĞÍ£¨¾­¹ı GetControlType ×ª»»£©
-'Name: ¿Ø¼şÃû³Æ
-'Caption: ÏÔÊ¾ÎÄ×Ö
-'Color: ÑÕÉ« (¿ÉÑ¡)
+'è¿”å›ä¸€ä¸ªåˆ—è¡¨å¯¹è±¡ï¼Œæ¯ä¸ªå…ƒç´ æ˜¯å­—å…¸ï¼ŒåŒ…å«ï¼š
+'Typeï¼šæ§ä»¶ç±»å‹ï¼ˆç»è¿‡ GetControlType è½¬æ¢ï¼‰
+'Name: æ§ä»¶åç§°
+'Caption: æ˜¾ç¤ºæ–‡å­—
+'Color: é¢œè‰² (å¯é€‰)
 ' --- UI Parsing Helpers ---'
 Function ParseUIConfig(ByVal code As String) As Object
     Dim regEx As Object, matches As Object, match As Object
@@ -1236,7 +1235,7 @@ Function ParseUITitle(ByVal code As String) As String
         .MultiLine = True
         .Pattern = "^\s*'\s*%Title\s+(.*)$"
     End With
-    itl = "ÇëÎÊÈçºÎÖ´ĞĞ"
+    itl = "è¯·é—®å¦‚ä½•æ‰§è¡Œ"
     If regEx.test(code) Then
         Set matches = regEx.Execute(code)
         For Each match In matches
@@ -1269,7 +1268,7 @@ Public Function CATquick(ByVal Quick As Boolean, Optional ByVal updateCap As Boo
             Asmg.AutoUpdateMode = 0 '0: catManualUpdate
             Vismg.Viz3DFixedAccuracy = 5
             .HSOSynchronized = False
-            btnCaption = "ÆÁÄ»¸üĞÂ(¹Ø)"
+            btnCaption = "å±å¹•æ›´æ–°(å…³)"
     Else
         '.DisableNewUndoRedoTransaction
         '.EnableNewUndoRedoTransaction
@@ -1277,7 +1276,7 @@ Public Function CATquick(ByVal Quick As Boolean, Optional ByVal updateCap As Boo
         .HSOSynchronized = True
         Asmg.AutoUpdateMode = 1 '1: catAutomaticUpdate
         Vismg.Viz3DFixedAccuracy = 0.2
-        btnCaption = "ÆÁÄ»¸üĞÂ(¿ª)"
+        btnCaption = "å±å¹•æ›´æ–°(å¼€)"
     End If
     End With
     On Error Resume Next
@@ -1290,7 +1289,7 @@ Public Function CATquick(ByVal Quick As Boolean, Optional ByVal updateCap As Boo
     On Error GoTo 0
 End Function
 
-' »ñÈ¡²âÁ¿¹¤¾ß
+' è·å–æµ‹é‡å·¥å…·
 Public Function GetMeas(ByVal itm As Object) As Object
     Set GetMeas = Nothing
     If Not itm Is Nothing Then
@@ -1302,7 +1301,7 @@ Public Function GetMeas(ByVal itm As Object) As Object
     End If
 End Function
 
-' »ñÈ¡³¤¶È
+' è·å–é•¿åº¦
 Public Function getlength(ByVal itm As Object) As Double
     getlength = 0
     Dim meas As Object: Set meas = GetMeas(itm)
@@ -1321,4 +1320,3 @@ Public Sub CatiaFreeze(Optional ByVal ison As Boolean = True)
         CATIA.ActiveWindow.ActiveViewer.Update
     End If
 End Sub
-

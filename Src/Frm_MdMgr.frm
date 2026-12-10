@@ -1,25 +1,10 @@
-VERSION 5.00
-Begin {C62A69F0-16DC-11CE-9E98-00AA00574A4F} Frm_MdMgr 
-   Caption         =   "UserForm2"
-   ClientHeight    =   7635
-   ClientLeft      =   45
-   ClientTop       =   375
-   ClientWidth     =   8970.001
-   OleObjectBlob   =   "Frm_MdMgr.frx":0000
-   StartUpPosition =   1  'CenterOwner
-End
-Attribute VB_Name = "Frm_MdMgr"
-Attribute VB_GlobalNameSpace = False
-Attribute VB_Creatable = False
-Attribute VB_PredeclaredId = True
-Attribute VB_Exposed = False
 
 
 Option Explicit
 Private mUtil As Cls_VbaUltiliseLib
 Private mModuleMgr As Cls_VbaMdlMgr
 
-Private Const mdlname As String = "Frm_VBmdMgr"
+Private Const mdlname As String = "Frm_MdMgr"
 
 Private Sub TextBox1_Change()
 
@@ -31,22 +16,22 @@ Private Sub UserForm_Initialize()
     Me.Caption = mModuleMgr.Title
     Call update_comboBox
 End Sub
-'** ÊÂ¼ş **
+'** äº‹ä»¶ **
 Private Sub btnExport_Click()
     Dim res As Boolean
     res = export_project
     Call update_listbox
     If res Then
-        show_msg "µ¼³öÍê³É"
+        show_msg "å¯¼å‡ºå®Œæˆ"
     End If
 End Sub
 Private Sub btnimport_Click()
     Call import_project
-    show_msg "µ¼ÈëÍê³É" & vbCrLf & "Çë±£´æÏîÄ¿"
+    show_msg "å¯¼å…¥å®Œæˆ" & vbCrLf & "è¯·ä¿å­˜é¡¹ç›®"
 End Sub
 Private Sub btnOverwrite_Click()
     Call overwriting_project
-    show_msg "µ¼³öÍê³É"
+    show_msg "å¯¼å‡ºå®Œæˆ"
 End Sub
 Private Sub btnFinish_Click()
     Call finish
@@ -58,18 +43,18 @@ Private Sub ComboBox1_Change()
     Call update_listbox
 End Sub
 Private Sub btnOpen_Click()
-    '½ö´ò¿ªÎÄ¼ş¼Ğ
+    'ä»…æ‰“å¼€æ–‡ä»¶å¤¹
     Call mModuleMgr.open_folder( _
         Me.ComboBox1.ListIndex + 1 _
     )
 End Sub
-'** Ö§³Ö **
-'½áÊø
+'** æ”¯æŒ **
+'ç»“æŸ
 Private Sub finish()
     Me.Hide
     Unload Me
 End Sub
-'Ä£¿éÁĞ±íµÄ¸üĞÂ
+'æ¨¡å—åˆ—è¡¨çš„æ›´æ–°
 Private Sub update_listbox()
     With Me.ListBox1
         .Clear
@@ -91,12 +76,12 @@ Private Sub update_listbox()
         .btnImport.Enabled = btnEnabled
         .btnOpen.Enabled = btnEnabled
     End With
-    'Ä£¿éÁĞ±íµÄ¸üĞÂ
+    'æ¨¡å—åˆ—è¡¨çš„æ›´æ–°
     If Me.ComboBox1.Value = mModuleMgr.project_name Then
         Me.btnImport.Enabled = False
     End If
 End Sub
-'ĞÅÏ¢ÎÄ±¾µÄ¸üĞÂ
+'ä¿¡æ¯æ–‡æœ¬çš„æ›´æ–°
 Private Sub update_info_txt()
     If Me.ComboBox1.ListIndex < 0 Then
         Me.TextBox1.text = vbNullString
@@ -113,12 +98,12 @@ Private Sub update_info_txt()
         Value _
     )
 End Sub
-'ComboBox³õÊ¼ÉèÖÃ
+'ComboBoxåˆå§‹è®¾ç½®
 Private Sub update_comboBox()
     Dim projects As Collection
     Set projects = mModuleMgr.get_project_name_list()
     If projects.count < 1 Then
-        MsgBox "Ä¿±êÏîÄ¿²»´æÔÚ"
+        MsgBox "ç›®æ ‡é¡¹ç›®ä¸å­˜åœ¨"
         Call finish
         Exit Sub
     End If
@@ -128,10 +113,10 @@ Private Sub update_comboBox()
     Next
     ComboBox1.ListIndex = 0
 End Sub
-'ListÖĞÖ¸¶¨ÎÄ×ÖµÄË÷Òı»ñÈ¡
-'param: value-ËÑË÷ÎÄ×Ö
-'param: lst-ËÑË÷Ä¿±ê¼¯ºÏ
-'return: ¶ÔÓ¦Ë÷Òı
+'Listä¸­æŒ‡å®šæ–‡å­—çš„ç´¢å¼•è·å–
+'param: value-æœç´¢æ–‡å­—
+'param: lst-æœç´¢ç›®æ ‡é›†åˆ
+'return: å¯¹åº”ç´¢å¼•
 Function get_index_by_list( _
         ByVal Value As Variant, _
         ByVal lst As Collection) As Long
@@ -144,7 +129,7 @@ Function get_index_by_list( _
     Next
     get_index_by_list = -1
 End Function
-'ÏîÄ¿µÄµ¼Èë
+'é¡¹ç›®çš„å¯¼å…¥
 Private Sub import_project()
     Dim projIdx As Long
     projIdx = Me.ComboBox1.ListIndex + 1
@@ -153,22 +138,22 @@ Private Sub import_project()
     )
     Call update_listbox
 End Sub
-'ÏîÄ¿µÄµ¼³ö
+'é¡¹ç›®çš„å¯¼å‡º
 Private Function export_project() As Boolean
     export_project = False
     Dim projIdx As Long
     projIdx = Me.ComboBox1.ListIndex + 1
     Dim msg As String
-    msg = "ÔÚCATVBAÎÄ¼şµÄÎÄ¼ş¼ĞÄÚ´´½¨Âğ£¿" & vbCrLf & _
-        "(ÊÇ-ÎÄ¼ş¼ĞÄÚ´´½¨ ·ñ-¶Ô»°¿òÖ¸¶¨)"
+    msg = "åœ¨CATVBAæ–‡ä»¶çš„æ–‡ä»¶å¤¹å†…åˆ›å»ºå—ï¼Ÿ" & vbCrLf & _
+        "(æ˜¯-æ–‡ä»¶å¤¹å†…åˆ›å»º å¦-å¯¹è¯æ¡†æŒ‡å®š)"
     Select Case MsgBox(msg, vbYesNoCancel + vbQuestion, mModuleMgr.Title)
         Case vbYes
-            'ÏîÄ¿ÎÄ¼ş¼ĞÄÚ
+            'é¡¹ç›®æ–‡ä»¶å¤¹å†…
             mModuleMgr.export_project_child_folder ( _
                 projIdx _
             )
         Case vbNo
-            '¶Ô»°¿òÖ¸¶¨
+            'å¯¹è¯æ¡†æŒ‡å®š
             Dim dirPath As String
             dirPath = get_folder_path()
             If dirPath = vbNullString Then Exit Function
@@ -182,13 +167,13 @@ Private Function export_project() As Boolean
                 path _
             )
         Case Else
-            'È¡Ïû
+            'å–æ¶ˆ
             Exit Function
     End Select
     export_project = True
 End Function
-'ÎÄ¼ş¼ĞÂ·¾¶»ñÈ¡¶Ô»°¿ò
-'return: ÎÄ¼ş¼ĞÂ·¾¶
+'æ–‡ä»¶å¤¹è·¯å¾„è·å–å¯¹è¯æ¡†
+'return: æ–‡ä»¶å¤¹è·¯å¾„
 Private Function get_folder_path() As String
 '    Dim dirPicker As New clsFolderPicker
 '    get_folder_path = dirPicker.show_folder_picker()
@@ -196,15 +181,14 @@ Private Function get_folder_path() As String
     get_folder_path = KCL.selFdl
     
 End Function
-'ÏîÄ¿µÄ¸²¸Çµ¼³ö
+'é¡¹ç›®çš„è¦†ç›–å¯¼å‡º
 Private Sub overwriting_project()
     Call mModuleMgr.overwriting_project( _
         Me.ComboBox1.ListIndex + 1 _
     )
 End Sub
-'ÏûÏ¢
+'æ¶ˆæ¯
 Private Sub show_msg( _
         ByVal msg As String)
     MsgBox msg, vbOKOnly, Me.Caption
 End Sub
-

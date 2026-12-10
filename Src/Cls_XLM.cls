@@ -1,12 +1,3 @@
-VERSION 1.0 CLASS
-BEGIN
-  MultiUse = -1  'True
-END
-Attribute VB_Name = "Cls_XLM"
-Attribute VB_GlobalNameSpace = False
-Attribute VB_Creatable = False
-Attribute VB_PredeclaredId = False
-Attribute VB_Exposed = False
 Option Explicit
 Private hdr_bom As Variant
 Private hdr_rv As Variant
@@ -23,13 +14,13 @@ Private Sub Class_Initialize()
             Err.Clear
             Set xlApp = CreateObject("Excel.Application")
         End If
-        ' Èô Excel ÀïÉĞÎ´´ò¿ªÈÎºÎ¹¤×÷²¾£¨°üÀ¨¸ÕĞÂ½¨µÄ½ø³Ì£©£¬ÔòĞÂ½¨Ò»¸ö²¢ÃüÃûÎª bom
+        ' è‹¥ Excel é‡Œå°šæœªæ‰“å¼€ä»»ä½•å·¥ä½œç°¿ï¼ˆåŒ…æ‹¬åˆšæ–°å»ºçš„è¿›ç¨‹ï¼‰ï¼Œåˆ™æ–°å»ºä¸€ä¸ªå¹¶å‘½åä¸º bom
         If xlApp.Workbooks.count = 0 Then
             Set gwb = xlApp.Workbooks.Add
             Set gws = gwb.ActiveSheet
             gws.Name = "bom"
         Else
-            ' ÒÑ´ò¿ªÍâ²¿¹¤×÷²¾Ê±£¬Ö±½Ó°ó¶¨µ±Ç°»î¶¯¹¤×÷±í£¬ÇÒ±£ÁôÔ­¹¤×÷±íÃû²»´Û¸Ä
+            ' å·²æ‰“å¼€å¤–éƒ¨å·¥ä½œç°¿æ—¶ï¼Œç›´æ¥ç»‘å®šå½“å‰æ´»åŠ¨å·¥ä½œè¡¨ï¼Œä¸”ä¿ç•™åŸå·¥ä½œè¡¨åä¸ç¯¡æ”¹
             Set gwb = xlApp.ActiveWorkbook
             Set gws = xlApp.ActiveSheet
         End If
@@ -49,70 +40,70 @@ Private Sub Class_Initialize()
 End Sub
 
 ' ==============================================================================
-' ±íÍ·¶¨ÒåÓëÁĞÎ»ÖÃ×Ô¶¯Ê¶±ğ£¨ĞŞ¸Ä Excel ÁĞË³ĞòÖ»Ğèµ÷Õû´Ë´¦ Array Ë³Ğò£©
+' è¡¨å¤´å®šä¹‰ä¸åˆ—ä½ç½®è‡ªåŠ¨è¯†åˆ«ï¼ˆä¿®æ”¹ Excel åˆ—é¡ºåºåªéœ€è°ƒæ•´æ­¤å¤„ Array é¡ºåºï¼‰
 ' ==============================================================================
 Private Sub init_Bomhdr()
     Dim hct As Long
-    ' 1. ±ê×¼ BOM ±íÍ·
+    ' 1. æ ‡å‡† BOM è¡¨å¤´
     ReDim hdr_bom(1 To 17): hct = 0
-    hct = hct + 1: hdr_bom(hct) = "No." & vbLf & "±àºÅ"             ' µÚ 1 ÁĞ (A)
-    hct = hct + 1: hdr_bom(hct) = "Layout" & vbLf & "²ã¼¶"          ' µÚ 2 ÁĞ (B)
-    hct = hct + 1: hdr_bom(hct) = "PN" & vbLf & "Áã¼şºÅ"            ' µÚ 3 ÁĞ (C) -> MapBOM.PN
-    hct = hct + 1: hdr_bom(hct) = "Nomenclature" & vbLf & "Ó¢ÎÄÃû³Æ" ' µÚ 4 ÁĞ (D) -> MapBOM.Nom
-    hct = hct + 1: hdr_bom(hct) = "Definition" & vbLf & "ÖĞÎÄÃû³Æ"   ' µÚ 5 ÁĞ (E) -> MapBOM.Def
-    hct = hct + 1: hdr_bom(hct) = "InstanceName" & vbLf & "ÊµÀıÃû"   '  mapbom.inst
-    hct = hct + 1: hdr_bom(hct) = "Picture" & vbLf & "Í¼Ïñ"             ' µÚ 7 ÁĞ (G)
-    hct = hct + 1: hdr_bom(hct) = "Quantity" & vbLf & "ÊıÁ¿(PCS)"
-    hct = hct + 1: hdr_bom(hct) = "Weight" & vbLf & "µ¥ÖÊÁ¿"        '
-    hct = hct + 1: hdr_bom(hct) = "sum_Weight" & vbLf & "×ÜÖÊÁ¿"    '
-    hct = hct + 1: hdr_bom(hct) = "Material" & vbLf & "²ÄÁÏ"        ' -> MapBOM.Mat
-    hct = hct + 1: hdr_bom(hct) = "Thickness" & vbLf & "ºñ¶È(mm)"   ' -> MapBOM.Thk
+    hct = hct + 1: hdr_bom(hct) = "No." & vbLf & "ç¼–å·"             ' ç¬¬ 1 åˆ— (A)
+    hct = hct + 1: hdr_bom(hct) = "Layout" & vbLf & "å±‚çº§"          ' ç¬¬ 2 åˆ— (B)
+    hct = hct + 1: hdr_bom(hct) = "PN" & vbLf & "é›¶ä»¶å·"            ' ç¬¬ 3 åˆ— (C) -> MapBOM.PN
+    hct = hct + 1: hdr_bom(hct) = "Nomenclature" & vbLf & "è‹±æ–‡åç§°" ' ç¬¬ 4 åˆ— (D) -> MapBOM.Nom
+    hct = hct + 1: hdr_bom(hct) = "Definition" & vbLf & "ä¸­æ–‡åç§°"   ' ç¬¬ 5 åˆ— (E) -> MapBOM.Def
+    hct = hct + 1: hdr_bom(hct) = "InstanceName" & vbLf & "å®ä¾‹å"   '  mapbom.inst
+    hct = hct + 1: hdr_bom(hct) = "Picture" & vbLf & "å›¾åƒ"             ' ç¬¬ 7 åˆ— (G)
+    hct = hct + 1: hdr_bom(hct) = "Quantity" & vbLf & "æ•°é‡(PCS)"
+    hct = hct + 1: hdr_bom(hct) = "Weight" & vbLf & "å•è´¨é‡"        '
+    hct = hct + 1: hdr_bom(hct) = "sum_Weight" & vbLf & "æ€»è´¨é‡"    '
+    hct = hct + 1: hdr_bom(hct) = "Material" & vbLf & "ææ–™"        ' -> MapBOM.Mat
+    hct = hct + 1: hdr_bom(hct) = "Thickness" & vbLf & "åšåº¦(mm)"   ' -> MapBOM.Thk
     hct = hct + 1: hdr_bom(hct) = "UID"                             '  -> MapBOM.UID
-    hct = hct + 1: hdr_bom(hct) = "Density" & vbLf & "ÃÜ¶È(kg/m^3)" ' -> MapBOM.Dens
-    hct = hct + 1: hdr_bom(hct) = "UTS" & vbLf & "¿¹À­(Mpa)"        '
-    hct = hct + 1: hdr_bom(hct) = "YS" & vbLf & "Çü·ş(Mpa)"         '
-    hct = hct + 1: hdr_bom(hct) = "EL" & vbLf & "ÑÓÉìÂÊ(%)"
+    hct = hct + 1: hdr_bom(hct) = "Density" & vbLf & "å¯†åº¦(kg/m^3)" ' -> MapBOM.Dens
+    hct = hct + 1: hdr_bom(hct) = "UTS" & vbLf & "æŠ—æ‹‰(Mpa)"        '
+    hct = hct + 1: hdr_bom(hct) = "YS" & vbLf & "å±ˆæœ(Mpa)"         '
+    hct = hct + 1: hdr_bom(hct) = "EL" & vbLf & "å»¶ä¼¸ç‡(%)"
 
-    ' 2. ÊôĞÔĞŞ¶©±í (RV) ±íÍ·£¨¹² 14 ÁĞ£ºÆæÊıÔ­Öµ£¬Å¼ÊıĞŞ¸Ä£©
+    ' 2. å±æ€§ä¿®è®¢è¡¨ (RV) è¡¨å¤´ï¼ˆå…± 14 åˆ—ï¼šå¥‡æ•°åŸå€¼ï¼Œå¶æ•°ä¿®æ”¹ï¼‰
     ReDim hdr_rv(1 To 15): hct = 0
-    hct = hct + 1: hdr_rv(hct) = "Áã¼şºÅ" & vbLf & "Partnumber"     ' µÚ 1 ÁĞ (A) Ô­Öµ
-    hct = hct + 1: hdr_rv(hct) = "¸ü¸Ä" & vbLf & "¼şºÅ"             ' µÚ 2 ÁĞ (B) -> MapRV.PN
-    hct = hct + 1: hdr_rv(hct) = "Ó¢ÎÄÃû³Æ" & vbLf & "Nomenclature" ' µÚ 3 ÁĞ (C) Ô­Öµ
-    hct = hct + 1: hdr_rv(hct) = "¸ü¸Ä" & vbLf & "Ó¢ÎÄÃû"           ' µÚ 4 ÁĞ (D) -> MapRV.Nom
-    hct = hct + 1: hdr_rv(hct) = "ÖĞÎÄÃû³Æ" & vbLf & "Definition"   ' µÚ 5 ÁĞ (E) Ô­Öµ
-    hct = hct + 1: hdr_rv(hct) = "¸ü¸Ä" & vbLf & "ÖĞÎÄÃû"           ' µÚ 6 ÁĞ (F) -> MapRV.Def
-    hct = hct + 1: hdr_rv(hct) = "ÊµÀıÃû" & vbLf & "InstanceName"   ' µÚ 7 ÁĞ (G) Ô­Öµ
-    hct = hct + 1: hdr_rv(hct) = "¸ü¸Ä" & vbLf & "ÊµÀıÃû"           ' µÚ 8 ÁĞ (H) -> MapRV.Inst
-    hct = hct + 1: hdr_rv(hct) = "²ÄÁÏ" & vbLf & "material"         ' µÚ 9 ÁĞ (I) Ô­Öµ
-    hct = hct + 1: hdr_rv(hct) = "¶¨Òå" & vbLf & "²ÄÁÏ"             ' µÚ 10 ÁĞ (J) -> MapRV.Mat
-    hct = hct + 1: hdr_rv(hct) = "ÃÜ¶È" & vbLf & "Density"          ' µÚ 11 ÁĞ (K) Ô­Öµ
-    hct = hct + 1: hdr_rv(hct) = "¸ü¸Ä" & vbLf & "ÃÜ¶È"             ' µÚ 12 ÁĞ (L) -> MapRV.Dens
-    hct = hct + 1: hdr_rv(hct) = "ÖÊÁ¿" & vbLf & "Mass"             ' µÚ 13 ÁĞ (M) Ö»¶Á
-    hct = hct + 1: hdr_rv(hct) = "ºñ¶È" & vbLf & "Thickness"        ' µÚ 14 ÁĞ (N) Ö»¶Á
+    hct = hct + 1: hdr_rv(hct) = "é›¶ä»¶å·" & vbLf & "Partnumber"     ' ç¬¬ 1 åˆ— (A) åŸå€¼
+    hct = hct + 1: hdr_rv(hct) = "æ›´æ”¹" & vbLf & "ä»¶å·"             ' ç¬¬ 2 åˆ— (B) -> MapRV.PN
+    hct = hct + 1: hdr_rv(hct) = "è‹±æ–‡åç§°" & vbLf & "Nomenclature" ' ç¬¬ 3 åˆ— (C) åŸå€¼
+    hct = hct + 1: hdr_rv(hct) = "æ›´æ”¹" & vbLf & "è‹±æ–‡å"           ' ç¬¬ 4 åˆ— (D) -> MapRV.Nom
+    hct = hct + 1: hdr_rv(hct) = "ä¸­æ–‡åç§°" & vbLf & "Definition"   ' ç¬¬ 5 åˆ— (E) åŸå€¼
+    hct = hct + 1: hdr_rv(hct) = "æ›´æ”¹" & vbLf & "ä¸­æ–‡å"           ' ç¬¬ 6 åˆ— (F) -> MapRV.Def
+    hct = hct + 1: hdr_rv(hct) = "å®ä¾‹å" & vbLf & "InstanceName"   ' ç¬¬ 7 åˆ— (G) åŸå€¼
+    hct = hct + 1: hdr_rv(hct) = "æ›´æ”¹" & vbLf & "å®ä¾‹å"           ' ç¬¬ 8 åˆ— (H) -> MapRV.Inst
+    hct = hct + 1: hdr_rv(hct) = "ææ–™" & vbLf & "material"         ' ç¬¬ 9 åˆ— (I) åŸå€¼
+    hct = hct + 1: hdr_rv(hct) = "å®šä¹‰" & vbLf & "ææ–™"             ' ç¬¬ 10 åˆ— (J) -> MapRV.Mat
+    hct = hct + 1: hdr_rv(hct) = "å¯†åº¦" & vbLf & "Density"          ' ç¬¬ 11 åˆ— (K) åŸå€¼
+    hct = hct + 1: hdr_rv(hct) = "æ›´æ”¹" & vbLf & "å¯†åº¦"             ' ç¬¬ 12 åˆ— (L) -> MapRV.Dens
+    hct = hct + 1: hdr_rv(hct) = "è´¨é‡" & vbLf & "Mass"             ' ç¬¬ 13 åˆ— (M) åªè¯»
+    hct = hct + 1: hdr_rv(hct) = "åšåº¦" & vbLf & "Thickness"        ' ç¬¬ 14 åˆ— (N) åªè¯»
     hct = hct + 1: hdr_rv(hct) = "UID"
 
-    ' 3. GX ¸ñÊ½±íÍ·£¨¹² 20 ÁĞ£©
+    ' 3. GX æ ¼å¼è¡¨å¤´ï¼ˆå…± 20 åˆ—ï¼‰
     ReDim hdr_gx(1 To 20): hct = 0
-    hct = hct + 1: hdr_gx(hct) = "NO."                              ' µÚ 1 ÁĞ (A)
-    hct = hct + 1: hdr_gx(hct) = "TIRE"                             ' µÚ 2 ÁĞ (B)
-    hct = hct + 1: hdr_gx(hct) = ""                                 ' µÚ 3 ÁĞ (C)
-    hct = hct + 1: hdr_gx(hct) = ""                                 ' µÚ 4 ÁĞ (D)
-    hct = hct + 1: hdr_gx(hct) = ""                                 ' µÚ 5 ÁĞ (E)
-    hct = hct + 1: hdr_gx(hct) = "PART NO."                         ' µÚ 6 ÁĞ (F) -> MapGX.PN
-    hct = hct + 1: hdr_gx(hct) = "PART NAME"                        ' µÚ 7 ÁĞ (G) -> MapGX.Nom
-    hct = hct + 1: hdr_gx(hct) = "ÖĞÎÄÃû³Æ"                         ' µÚ 8 ÁĞ (H) -> MapGX.Def
-    hct = hct + 1: hdr_gx(hct) = "Drawing No"                       ' µÚ 9 ÁĞ (I)
-    hct = hct + 1: hdr_gx(hct) = "Ver."                             ' µÚ 10 ÁĞ (J)
-    hct = hct + 1: hdr_gx(hct) = "InstanceName" & vbLf & "ÊµÀıÃû"   ' µÚ 11 ÁĞ (K)
-    hct = hct + 1: hdr_gx(hct) = ""                                 ' µÚ 12 ÁĞ (L)
-    hct = hct + 1: hdr_gx(hct) = "MATERIAL"                         ' µÚ 13 ÁĞ (M) -> MapGX.Mat
-    hct = hct + 1: hdr_gx(hct) = "Í¼Æ¬"                             ' µÚ 14 ÁĞ (N)
-    hct = hct + 1: hdr_gx(hct) = "QTY."                             ' µÚ 15 ÁĞ (O)
-    hct = hct + 1: hdr_gx(hct) = "UNIT"                             ' µÚ 16 ÁĞ (P)
-    hct = hct + 1: hdr_gx(hct) = "UNIT WEIGHT"                      ' µÚ 17 ÁĞ (Q)
-    hct = hct + 1: hdr_gx(hct) = "ÖØÁ¿À´Ô´"                         ' µÚ 18 ÁĞ (R)
-    hct = hct + 1: hdr_gx(hct) = "MASS TOTAL"                       ' µÚ 19 ÁĞ (S)
-    hct = hct + 1: hdr_gx(hct) = "UID"                              ' µÚ 20 ÁĞ (T) -> MapGX.UID
+    hct = hct + 1: hdr_gx(hct) = "NO."                              ' ç¬¬ 1 åˆ— (A)
+    hct = hct + 1: hdr_gx(hct) = "TIRE"                             ' ç¬¬ 2 åˆ— (B)
+    hct = hct + 1: hdr_gx(hct) = ""                                 ' ç¬¬ 3 åˆ— (C)
+    hct = hct + 1: hdr_gx(hct) = ""                                 ' ç¬¬ 4 åˆ— (D)
+    hct = hct + 1: hdr_gx(hct) = ""                                 ' ç¬¬ 5 åˆ— (E)
+    hct = hct + 1: hdr_gx(hct) = "PART NO."                         ' ç¬¬ 6 åˆ— (F) -> MapGX.PN
+    hct = hct + 1: hdr_gx(hct) = "PART NAME"                        ' ç¬¬ 7 åˆ— (G) -> MapGX.Nom
+    hct = hct + 1: hdr_gx(hct) = "ä¸­æ–‡åç§°"                         ' ç¬¬ 8 åˆ— (H) -> MapGX.Def
+    hct = hct + 1: hdr_gx(hct) = "Drawing No"                       ' ç¬¬ 9 åˆ— (I)
+    hct = hct + 1: hdr_gx(hct) = "Ver."                             ' ç¬¬ 10 åˆ— (J)
+    hct = hct + 1: hdr_gx(hct) = "InstanceName" & vbLf & "å®ä¾‹å"   ' ç¬¬ 11 åˆ— (K)
+    hct = hct + 1: hdr_gx(hct) = ""                                 ' ç¬¬ 12 åˆ— (L)
+    hct = hct + 1: hdr_gx(hct) = "MATERIAL"                         ' ç¬¬ 13 åˆ— (M) -> MapGX.Mat
+    hct = hct + 1: hdr_gx(hct) = "å›¾ç‰‡"                             ' ç¬¬ 14 åˆ— (N)
+    hct = hct + 1: hdr_gx(hct) = "QTY."                             ' ç¬¬ 15 åˆ— (O)
+    hct = hct + 1: hdr_gx(hct) = "UNIT"                             ' ç¬¬ 16 åˆ— (P)
+    hct = hct + 1: hdr_gx(hct) = "UNIT WEIGHT"                      ' ç¬¬ 17 åˆ— (Q)
+    hct = hct + 1: hdr_gx(hct) = "é‡é‡æ¥æº"                         ' ç¬¬ 18 åˆ— (R)
+    hct = hct + 1: hdr_gx(hct) = "MASS TOTAL"                       ' ç¬¬ 19 åˆ— (S)
+    hct = hct + 1: hdr_gx(hct) = "UID"                              ' ç¬¬ 20 åˆ— (T) -> MapGX.UID
     Call AutoBuildColMaps
 End Sub
 
@@ -120,20 +111,20 @@ Public Sub AutoBuildColMaps()
     Dim i As Long, txt As String
     Dim emptyMap As p2col_map
     MapBOM = emptyMap: MapRV = emptyMap: MapGX = emptyMap
-    ' 1. É¨Ãè±ê×¼ BOM£¨Êı×é´Ó 1 ¿ªÊ¼£¬i ¼´ÎªÕæÊµÁĞºÅ£©
+    ' 1. æ‰«ææ ‡å‡† BOMï¼ˆæ•°ç»„ä» 1 å¼€å§‹ï¼Œi å³ä¸ºçœŸå®åˆ—å·ï¼‰
     For i = LBound(hdr_bom) To UBound(hdr_bom)
         txt = CStr(hdr_bom(i))
-        If InStr(txt, "Áã¼şºÅ") > 0 Then MapBOM.pn = i
-        If InStr(txt, "Ó¢ÎÄÃû³Æ") > 0 Then MapBOM.nom = i
-        If InStr(txt, "ÖĞÎÄÃû³Æ") > 0 Then MapBOM.def = i
-        If InStr(txt, "²ÄÁÏ") > 0 And MapBOM.mat = 0 Then MapBOM.mat = i
-        If InStr(txt, "ºñ¶È") > 0 Then MapBOM.thk = i
+        If InStr(txt, "é›¶ä»¶å·") > 0 Then MapBOM.pn = i
+        If InStr(txt, "è‹±æ–‡åç§°") > 0 Then MapBOM.nom = i
+        If InStr(txt, "ä¸­æ–‡åç§°") > 0 Then MapBOM.def = i
+        If InStr(txt, "ææ–™") > 0 And MapBOM.mat = 0 Then MapBOM.mat = i
+        If InStr(txt, "åšåº¦") > 0 Then MapBOM.thk = i
         If txt = "UID" Then MapBOM.UID = i
-        If InStr(txt, "ÃÜ¶È") > 0 Then MapBOM.dens = i
-        If InStr(txt, "ÊµÀıÃû") > 0 Then MapBOM.inst = i
+        If InStr(txt, "å¯†åº¦") > 0 Then MapBOM.dens = i
+        If InStr(txt, "å®ä¾‹å") > 0 Then MapBOM.inst = i
     Next i
     
-    ' 2. É¨ÃèÊôĞÔĞŞ¶©±í RV£¨Æ¥ÅäÔ­ÖµÁĞ i£¬+1 ¼´ÎªÓÒ²àĞŞ¸ÄĞ´ÈëÁĞ£©
+    ' 2. æ‰«æå±æ€§ä¿®è®¢è¡¨ RVï¼ˆåŒ¹é…åŸå€¼åˆ— iï¼Œ+1 å³ä¸ºå³ä¾§ä¿®æ”¹å†™å…¥åˆ—ï¼‰
     For i = LBound(hdr_rv) To UBound(hdr_rv)
         txt = CStr(hdr_rv(i))
         If InStr(txt, "Partnumber") > 0 Then MapRV.pn = i + 1
@@ -145,15 +136,15 @@ Public Sub AutoBuildColMaps()
         If txt = "UID" Then MapRV.UID = i
     Next i
     
-    ' 3. É¨Ãè GX ¸ñÊ½ BOM£¨Êı×é´Ó 1 ¿ªÊ¼£¬i ¼´ÎªÕæÊµÁĞºÅ£©
+    ' 3. æ‰«æ GX æ ¼å¼ BOMï¼ˆæ•°ç»„ä» 1 å¼€å§‹ï¼Œi å³ä¸ºçœŸå®åˆ—å·ï¼‰
     For i = LBound(hdr_gx) To UBound(hdr_gx)
         txt = CStr(hdr_gx(i))
         If txt = "PART NO." Then MapGX.pn = i
         If txt = "PART NAME" Then MapGX.nom = i
-        If txt = "ÖĞÎÄÃû³Æ" Then MapGX.def = i
+        If txt = "ä¸­æ–‡åç§°" Then MapGX.def = i
         If txt = "MATERIAL" Then MapGX.mat = i
         If txt = "UID" Then MapGX.UID = i
-        If InStr(txt, "ÊµÀıÃû") > 0 Then MapGX.inst = i
+        If InStr(txt, "å®ä¾‹å") > 0 Then MapGX.inst = i
     Next i
 End Sub
 Private Sub EnsureTargetSheet()
@@ -182,7 +173,7 @@ Private Sub EnsureTargetSheet()
     On Error GoTo 0
 End Sub
 ' ==============================================================================
-' ±íÍ·ÉèÖÃÓë¸ñÊ½äÖÈ¾
+' è¡¨å¤´è®¾ç½®ä¸æ ¼å¼æ¸²æŸ“
 ' ==============================================================================
 Private Sub set_Header(ByVal header As Variant, Optional ByVal idxrow As Long = 2)
     Dim lastCol As Long
@@ -207,9 +198,9 @@ End Sub
 Public Sub clear_table()
     On Error Resume Next
     ws.UsedRange.ClearContents
-    ws.Cells.Clear     ' 1. Çå³ıËùÓĞµ¥Ôª¸ñÄÚÈİ¡¢¹«Ê½¡¢±³¾°É«Óë±ß¿ò
-    ws.Cells.ClearOutline     ' 2. Çå³ıÖ®Ç° BOM ÒÅÁôµÄ²ã¼¶·Ö×éÕÛµşÏß£¨Outline£©
-    Dim shp As Object      ' 3. Çå³ıÖ®Ç°½ØÍ¼µ¼³öµÄËùÓĞ¸¡¶¯Í¼Æ¬¶ÔÏó
+    ws.Cells.Clear     ' 1. æ¸…é™¤æ‰€æœ‰å•å…ƒæ ¼å†…å®¹ã€å…¬å¼ã€èƒŒæ™¯è‰²ä¸è¾¹æ¡†
+    ws.Cells.ClearOutline     ' 2. æ¸…é™¤ä¹‹å‰ BOM é—ç•™çš„å±‚çº§åˆ†ç»„æŠ˜å çº¿ï¼ˆOutlineï¼‰
+    Dim shp As Object      ' 3. æ¸…é™¤ä¹‹å‰æˆªå›¾å¯¼å‡ºçš„æ‰€æœ‰æµ®åŠ¨å›¾ç‰‡å¯¹è±¡
     For Each shp In ws.Shapes
         shp.Delete
     Next shp
@@ -229,7 +220,7 @@ Public Sub freesheet()
     Set xlApp = Nothing
 End Sub
 ' ==============================================================================
-' Êı¾İÌáÈ¡Óë×¢Èë
+' æ•°æ®æå–ä¸æ³¨å…¥
 ' ==============================================================================
 Public Function extract_ary() As Variant
     Dim resultAry As Variant
@@ -284,7 +275,7 @@ Private Sub LvMg()
         .Outline.SummaryColumn = xlRight
         .Columns(2).HorizontalAlignment = xlLeft
     End With
-    ' Ò»´ÎĞÔ½«²ã¼¶ÁĞ¶ÁÈëÄÚ´æÊı×é£¬¼õÉÙÒ»°ë COM ¶ÁÈ¡Í¨ĞÅ
+    ' ä¸€æ¬¡æ€§å°†å±‚çº§åˆ—è¯»å…¥å†…å­˜æ•°ç»„ï¼Œå‡å°‘ä¸€åŠ COM è¯»å–é€šä¿¡
     Dim lvArr As Variant: lvArr = ws.Range("B2:B" & lastRow).Value
     Dim i As Long, lvVal As Variant
     For i = 1 To UBound(lvArr, 1)
@@ -343,11 +334,11 @@ Public Sub push2XL_gxbom(ByRef bomlns() As Bomline, Optional ByVal startRow As L
     ws.Name = "GX_" & Format(Now, "yymmdd_hhmm")
 End Sub
 
-' ¸ßĞÔÄÜÅúÁ¿²åÍ¼£º½öµ÷ÕûÊı¾İÇøĞĞ¸ß + »º´æÁĞ¿í¼õÉÙ COM ²¼¾ÖÖØËã
+' é«˜æ€§èƒ½æ‰¹é‡æ’å›¾ï¼šä»…è°ƒæ•´æ•°æ®åŒºè¡Œé«˜ + ç¼“å­˜åˆ—å®½å‡å°‘ COM å¸ƒå±€é‡ç®—
 Public Sub push2XL_pic(ByVal irow As Long, ByVal pncol As Long, ByVal Piccol As Long, ByVal ipath As String)
     Dim cntrow As Long: cntrow = ws.Cells(ws.rows.count, pncol).End(xlUp).row
     If cntrow < irow Then Exit Sub
-    ' ½öÉèÖÃÊı¾İÇøÓòĞĞ¸ß£¬±ÜÃâĞŞ¸Ä°ÙÍòĞĞÈ«¾ÖĞĞ¸ß
+    ' ä»…è®¾ç½®æ•°æ®åŒºåŸŸè¡Œé«˜ï¼Œé¿å…ä¿®æ”¹ç™¾ä¸‡è¡Œå…¨å±€è¡Œé«˜
     ws.Range(ws.rows(irow), ws.rows(cntrow)).rowHeight = 35
     Dim colWidth As Double: colWidth = ws.Cells(irow, Piccol).Width
     Dim rowHeight As Double: rowHeight = ws.Cells(irow, Piccol).Height
@@ -362,7 +353,7 @@ Public Sub push2XL_pic(ByVal irow As Long, ByVal pncol As Long, ByVal Piccol As 
         picpath = ipath & "\" & pn & ".jpg"
         Set rng = ws.Cells(irow + i - 1, Piccol)
         If Not KCL.isExists(picpath) Then
-            rng.Value = "È±ÉÙÍ¼Æ¬"
+            rng.Value = "ç¼ºå°‘å›¾ç‰‡"
         Else
             rng.Value = ""
             Set iPic = ws.Shapes.AddPicture(picpath, False, True, rng.Left, rng.Top, -1, -1)
@@ -383,7 +374,7 @@ Public Sub push2XL_pic(ByVal irow As Long, ByVal pncol As Long, ByVal Piccol As 
 End Sub
 
 ' ==============================================================================
-' Ë½ÓĞÊı¾İ×ª»»£ºBomline() ¡ú ±ê×¼ BOM ¶şÎ¬Êı×é
+' ç§æœ‰æ•°æ®è½¬æ¢ï¼šBomline() â†’ æ ‡å‡† BOM äºŒç»´æ•°ç»„
 ' ==============================================================================
 Private Function trans_bomstd(ByRef bomlns() As Bomline) As Variant
     Dim rowCount As Long: rowCount = UBound(bomlns)
@@ -392,8 +383,8 @@ Private Function trans_bomstd(ByRef bomlns() As Bomline) As Variant
     Dim i As Long
     For i = 1 To rowCount
         With bomlns(i)
-            arr2D(i, 1) = i                     ' No. ±àºÅ
-            arr2D(i, 2) = .level                ' Layout ²ã¼¶
+            arr2D(i, 1) = i                     ' No. ç¼–å·
+            arr2D(i, 2) = .level                ' Layout å±‚çº§
             arr2D(i, MapBOM.pn) = .partNumber
             arr2D(i, MapBOM.nom) = .Nomenclature
             arr2D(i, MapBOM.def) = .Definition
@@ -410,7 +401,7 @@ Private Function trans_bomstd(ByRef bomlns() As Bomline) As Variant
 End Function
 
 ' ==============================================================================
-' Ë½ÓĞÊı¾İ×ª»»£ºBomline() ¡ú GX ¸ñÊ½ BOM ¶şÎ¬Êı×é
+' ç§æœ‰æ•°æ®è½¬æ¢ï¼šBomline() â†’ GX æ ¼å¼ BOM äºŒç»´æ•°ç»„
 ' ==============================================================================
 Private Function trans_bomgx(ByRef bomlns() As Bomline) As Variant
     Dim rowCount As Long: rowCount = UBound(bomlns)
@@ -472,7 +463,7 @@ Public Sub push2XL_rvData(ByRef data() As Bomline, Optional ByVal startRow As Lo
     xlshow
 End Sub
 
-' ÔÚ Cls_XLM Ä©Î²Ìí¼ÓÍ¨ÓÃ¶şÎ¬Êı×éµ¼³ö·½·¨
+' åœ¨ Cls_XLM æœ«å°¾æ·»åŠ é€šç”¨äºŒç»´æ•°ç»„å¯¼å‡ºæ–¹æ³•
 Public Sub push2XL_raw(ByVal arr2D As Variant, Optional ByVal startRow As Long = 1)
     xlhide
     Dim r As Long: r = UBound(arr2D, 1) - LBound(arr2D, 1) + 1
@@ -503,4 +494,3 @@ Public Sub xlhide()
     End With
     xlApp.Visible = False
 End Sub
-

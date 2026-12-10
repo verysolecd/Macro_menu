@@ -1,5 +1,5 @@
-Attribute VB_Name = "A0TEST"
 Private mdict
+Private Const mdlname As String = "A0TEST"
 Sub test()
 Set refPrd = CATIA.ActiveDocument.Product
       Set mdict = KCL.InitDic(vbTextCompare)

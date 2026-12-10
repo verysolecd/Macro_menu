@@ -1,8 +1,7 @@
-Attribute VB_Name = "ASM_2Localsend"
 '{GP:3}
 '{Ep:sendDir}
-'{Caption:±¸·İµ½Â·¾¶}
-'{ControlTipText:sendµ±Ç°¸ù²úÆ·µ½Â·¾¶}
+'{Caption:å¤‡ä»½åˆ°è·¯å¾„}
+'{ControlTipText:sendå½“å‰æ ¹äº§å“åˆ°è·¯å¾„}
 '{BackColor:}
 Option Explicit
 
@@ -14,9 +13,9 @@ Sub sendDir()
     CATIA.DisplayFileAlerts = True
     
     Dim oDoc As Object: Set oDoc = CATIA.ActiveDocument
-    ' 1. ±ØĞëÏÈĞ£ÑéÂ·¾¶´æÔÚ£¬ÔÙ×öºóĞø½ØÈ¡£¬·ÀÖ¹Î´±£´æÎÄµµ±¨´í
+    ' 1. å¿…é¡»å…ˆæ ¡éªŒè·¯å¾„å­˜åœ¨ï¼Œå†åšåç»­æˆªå–ï¼Œé˜²æ­¢æœªä¿å­˜æ–‡æ¡£æŠ¥é”™
     If oDoc.path = "" Or Not KCL.isExists(oDoc.path) Then
-        MsgBox "µ±Ç°ÎÄµµÉĞÎ´±£´æµ½±¾µØ£¬»òÂ·¾¶²»´æÔÚ£¬ÎŞ·¨±¸·İ£¡", vbExclamation, "±¸·İÌáÊ¾"
+        MsgBox "å½“å‰æ–‡æ¡£å°šæœªä¿å­˜åˆ°æœ¬åœ°ï¼Œæˆ–è·¯å¾„ä¸å­˜åœ¨ï¼Œæ— æ³•å¤‡ä»½ï¼", vbExclamation, "å¤‡ä»½æç¤º"
         CATIA.DisplayFileAlerts = origAlert
         Exit Sub
     End If
@@ -32,23 +31,23 @@ Sub sendDir()
         pn = oDoc.Product.partNumber
     End If
     
-    ' 2. ÇåÀíÖĞÎÄÓë¶àÓà¿Õ¸ñ£¬´¿ÖĞÎÄÁã¼şºÅÊ±×Ô¶¯»ØÍËÎª Backup
+    ' 2. æ¸…ç†ä¸­æ–‡ä¸å¤šä½™ç©ºæ ¼ï¼Œçº¯ä¸­æ–‡é›¶ä»¶å·æ—¶è‡ªåŠ¨å›é€€ä¸º Backup
     Dim fName As String: fName = Trim$(KCL.rmchn(pn))
     If fName = "" Then fName = "Backup"
     Dim bckFolderName As String
     bckFolderName = Trim$(KCL.strbflast(fName, "_")) & "_" & KCL.timestamp("min")
     Dim bckpath As String: bckpath = opath & bckFolderName
     
-    ' 3. È·ÈÏ²¢Ö´ĞĞ SendTo
-    Dim imsg As String: imsg = "½«±¸·İµ½£º" & vbCrLf & bckpath & vbCrLf & vbCrLf & "ÄúÈ·ÈÏÂğ£¿"
-    If MsgBox(imsg, vbYesNo + vbExclamation, "±¸·İÈ·ÈÏ") = vbYes Then
+    ' 3. ç¡®è®¤å¹¶æ‰§è¡Œ SendTo
+    Dim imsg As String: imsg = "å°†å¤‡ä»½åˆ°ï¼š" & vbCrLf & bckpath & vbCrLf & vbCrLf & "æ‚¨ç¡®è®¤å—ï¼Ÿ"
+    If MsgBox(imsg, vbYesNo + vbExclamation, "å¤‡ä»½ç¡®è®¤") = vbYes Then
         On Error GoTo ErrHandler
         Dim oSend As Object: Set oSend = CATIA.CreateSendTo()
-        oSend.KeepDirectory 1   ' 1 = keepdir£¬0 = no keep dir
+        oSend.KeepDirectory 1   ' 1 = keepdirï¼Œ0 = no keep dir
         oSend.SetInitialFile ipath_name
         oSend.SetDirectoryFile bckpath
         oSend.Run
-        MsgBox "ÒÑ¾­±¸·İµ½£º" & vbCrLf & bckpath, vbInformation, "±¸·İÍê³É"
+        MsgBox "å·²ç»å¤‡ä»½åˆ°ï¼š" & vbCrLf & bckpath, vbInformation, "å¤‡ä»½å®Œæˆ"
     End If
 
 Cleanup:
@@ -57,7 +56,6 @@ Cleanup:
     Exit Sub
 
 ErrHandler:
-    MsgBox "±¸·İÊ§°Ü£º" & Err.Description & vbCrLf & "Ä¿±êÂ·¾¶£º" & bckpath, vbCritical, "±¸·İÒì³£"
+    MsgBox "å¤‡ä»½å¤±è´¥ï¼š" & Err.Description & vbCrLf & "ç›®æ ‡è·¯å¾„ï¼š" & bckpath, vbCritical, "å¤‡ä»½å¼‚å¸¸"
     Resume Cleanup
 End Sub
-

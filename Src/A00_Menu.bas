@@ -1,7 +1,6 @@
-Attribute VB_Name = "A00_Menu"
 Option Explicit
 ' --- Configuration ---
-Const formTitle = "¼üÅÌÔì³µÊÖ"
+Const formTitle = "é”®ç›˜é€ è½¦æ‰‹"
 Private Const MENU_HIDE_TYPE = True
 Private Const Menu_Modeless = True
 ' --- Group Definitions ---
@@ -14,7 +13,7 @@ Private Const GroupName = _
             "{7: CATIA }"
 Private PageMap As Object
 
-'×¢ÒâËùÓĞmoduleµÄÃû×Ö´óĞ¡Ğ´Ò²»áÓ°ÏìbtnevtµÄµ÷ÓÃ
+'æ³¨æ„æ‰€æœ‰moduleçš„åå­—å¤§å°å†™ä¹Ÿä¼šå½±å“btnevtçš„è°ƒç”¨
 ' --- Entry Point ---
 Private Const mdlname As String = "A00_Menu"
 Sub CATMain()
@@ -23,7 +22,7 @@ Sub CATMain()
     Dim MenuItems As Object
     Set MenuItems = GetMenuItems()
     If MenuItems Is Nothing Then
-        MsgBox "Î´ÕÒµ½¿ÉÓÃµÄºêĞÅÏ¢", vbExclamation
+        MsgBox "æœªæ‰¾åˆ°å¯ç”¨çš„å®ä¿¡æ¯", vbExclamation
         Exit Sub
     End If
     Dim SoLst As Object
@@ -185,7 +184,3 @@ Private Function get_Tagcfg(ByVal txt As String, Optional ByVal KeyToLong As Boo
     
     Set get_Tagcfg = dic
 End Function
-
-
-
-

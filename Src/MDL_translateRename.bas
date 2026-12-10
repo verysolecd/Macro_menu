@@ -1,20 +1,19 @@
-Attribute VB_Name = "MDL_translateRename"
 Option Explicit
 '==============================================================================
-' CATIA ½á¹¹Ê÷Ãû³ÆÅúÁ¿·­Òëºê
-' ·­ÒëÒıÇæ: "GOOGLE"(¹È¸è,Ä¬ÈÏ)
+' CATIA ç»“æ„æ ‘åç§°æ‰¹é‡ç¿»è¯‘å®
+' ç¿»è¯‘å¼•æ“: "GOOGLE"(è°·æ­Œ,é»˜è®¤)
 '==============================================================================
 
 Dim gOK  As Long
 Dim gErr As Long
 
 '------------------------------------------------------------------------------
-' Ö÷³ÌĞò
+' ä¸»ç¨‹åº
 '------------------------------------------------------------------------------
 Private Const mdlname As String = "MDL_translateRename"
-Sub ·­Òë½á¹¹Ê÷Ãû³Æ()
+Sub ç¿»è¯‘ç»“æ„æ ‘åç§°()
     gOK = 0: gErr = 0
-    ' ÊÕ¼¯ËùÓĞ¶ÔÏó£¨ÏÈÊÕ¼¯ÔÙ·­Òë£¬±ÜÃâ±éÀúÊ±¸ÄÃûµ¼ÖÂ»ìÂÒ£©
+    ' æ”¶é›†æ‰€æœ‰å¯¹è±¡ï¼ˆå…ˆæ”¶é›†å†ç¿»è¯‘ï¼Œé¿å…éå†æ—¶æ”¹åå¯¼è‡´æ··ä¹±ï¼‰
     Dim names(5000) As String
     Dim objs(5000)  As Object
     Dim n As Long
@@ -24,15 +23,15 @@ Sub ·­Òë½á¹¹Ê÷Ãû³Æ()
     For Each gs In CATIA.ActiveDocument.part.HybridBodies
         Collect gs, names, objs, n
     Next
-    If n = 0 Then MsgBox "Î´ÕÒµ½ÈÎºÎ¼¸ºÎÍ¼ĞÎ¼¯£¡", vbExclamation: Exit Sub
+    If n = 0 Then MsgBox "æœªæ‰¾åˆ°ä»»ä½•å‡ ä½•å›¾å½¢é›†ï¼", vbExclamation: Exit Sub
 
-    If MsgBox("ÕÒµ½ " & n & " ¸öÃû³Æ£¬ÒıÇæ£º" & "¿ªÊ¼·­Òë£¿", _
+    If MsgBox("æ‰¾åˆ° " & n & " ä¸ªåç§°ï¼Œå¼•æ“ï¼š" & "å¼€å§‹ç¿»è¯‘ï¼Ÿ", _
               vbYesNo + vbQuestion) <> vbYes Then Exit Sub
     Dim i As Long
     For i = 0 To n - 1
         Dim src As String: src = names(i)
         If HasChinese(src) Then
-            ' ÒÑº¬ÖĞÎÄ£¬Ö±½ÓÌø¹ı£¨²»¼ÆÈë³É¹¦/Ê§°Ü£©
+            ' å·²å«ä¸­æ–‡ï¼Œç›´æ¥è·³è¿‡ï¼ˆä¸è®¡å…¥æˆåŠŸ/å¤±è´¥ï¼‰
         Else
             Dim dst As String: dst = Translate(src)
                 On Error Resume Next
@@ -43,11 +42,11 @@ Sub ·­Òë½á¹¹Ê÷Ãû³Æ()
     Next
 
     On Error Resume Next: CATIA.ActiveDocument.part.Update: On Error GoTo 0
-    MsgBox "Íê³É£¡³É¹¦£º" & gOK & "  Ê§°Ü£º" & gErr, vbInformation
+    MsgBox "å®Œæˆï¼æˆåŠŸï¼š" & gOK & "  å¤±è´¥ï¼š" & gErr, vbInformation
 End Sub
 
 '------------------------------------------------------------------------------
-' µİ¹éÊÕ¼¯¼¸ºÎ¼¯¼°ÄÚ²¿Í¼ĞÎ
+' é€’å½’æ”¶é›†å‡ ä½•é›†åŠå†…éƒ¨å›¾å½¢
 '------------------------------------------------------------------------------
 Private Sub Collect(gs, names, objs, ByRef n)
     names(n) = gs.Name:
@@ -69,15 +68,15 @@ Private Sub Collect(gs, names, objs, ByRef n)
 End Sub
 
 '------------------------------------------------------------------------------
-' ·­Òëµ÷¶È
+' ç¿»è¯‘è°ƒåº¦
 '------------------------------------------------------------------------------
 Private Function Translate(text)
-Translate = TransGoogle(text)          ' GOOGLE ¼°Ä¬ÈÏ
+Translate = TransGoogle(text)          ' GOOGLE åŠé»˜è®¤
 End Function
 
 '------------------------------------------------------------------------------
-' Google ·­Òë£¨translate.googleapis.com ÎŞĞè Key£¬ÎÈ¶¨¸ßÆµ¿ÉÓÃ£©
-' ÏìÓ¦¸ñÊ½: [[[ "·­Òë½á¹û","Ô­ÎÄ",...],...],...]
+' Google ç¿»è¯‘ï¼ˆtranslate.googleapis.com æ— éœ€ Keyï¼Œç¨³å®šé«˜é¢‘å¯ç”¨ï¼‰
+' å“åº”æ ¼å¼: [[[ "ç¿»è¯‘ç»“æœ","åŸæ–‡",...],...],...]
 '------------------------------------------------------------------------------
 Private Function TransGoogle(text)
     On Error GoTo Fail
@@ -91,17 +90,17 @@ Private Function TransGoogle(text)
     If xhr.status <> 200 Then GoTo Fail
     Dim res: res = xhr.ResponseText
 
-    ' Google ·µ»Ø¸ñÊ½: [[["¶Î1","Ô­1",...],["¶Î2","Ô­2",...]],...]
-    ' ĞèÆ´½ÓËùÓĞ·­Òë¶Î£¨Ó¦¶Ô³¤Ãû³Æ±»·Ö¶ÎµÄÇé¿ö£©
+    ' Google è¿”å›æ ¼å¼: [[["æ®µ1","åŸ1",...],["æ®µ2","åŸ2",...]],...]
+    ' éœ€æ‹¼æ¥æ‰€æœ‰ç¿»è¯‘æ®µï¼ˆåº”å¯¹é•¿åç§°è¢«åˆ†æ®µçš„æƒ…å†µï¼‰
     Dim combined As String
     Dim pos As Long: pos = 1
     Dim chunks() As String: chunks = Split(res, "[[[""")
     Dim k As Long
-    For k = 1 To UBound(chunks)         ' ´Ó 1 ¿ªÊ¼£¬Ìø¹ıÍ·²¿
+    For k = 1 To UBound(chunks)         ' ä» 1 å¼€å§‹ï¼Œè·³è¿‡å¤´éƒ¨
         Dim seg As String
-        seg = Split(chunks(k), """")(0) ' È¡¸Ã¶ÎÒëÎÄ
+        seg = Split(chunks(k), """")(0) ' å–è¯¥æ®µè¯‘æ–‡
         If Len(seg) > 0 Then combined = combined & seg
-        ' Èç¹ûÏÂÒ»¸ö·Ö¿é²»ÊÇ·­Òë¶Î£¨¶øÊÇÔªÊı¾İ£©£¬Í£Ö¹
+        ' å¦‚æœä¸‹ä¸€ä¸ªåˆ†å—ä¸æ˜¯ç¿»è¯‘æ®µï¼ˆè€Œæ˜¯å…ƒæ•°æ®ï¼‰ï¼Œåœæ­¢
         If InStr(chunks(k), "]]") > 0 Then Exit For
     Next k
     If Len(combined) > 0 Then
@@ -115,18 +114,18 @@ End Function
 
 
 '------------------------------------------------------------------------------
-' UTF-8 URL ±àÂë£¨ÓÃ ADODB.Stream£¬Ö§³ÖÖĞÎÄ/¶à×Ö½Ú×Ö·û£©
+' UTF-8 URL ç¼–ç ï¼ˆç”¨ ADODB.Streamï¼Œæ”¯æŒä¸­æ–‡/å¤šå­—èŠ‚å­—ç¬¦ï¼‰
 '------------------------------------------------------------------------------
 Private Function EncodeURL(text)
     On Error GoTo Fallback
     Dim st: Set st = CreateObject("ADODB.Stream")
     st.Open: st.Type = 2: st.Charset = "UTF-8"
     st.WriteText text
-    st.Position = 0: st.Type = 1: st.Position = 3    ' Ìø¹ı BOM
+    st.Position = 0: st.Type = 1: st.Position = 3    ' è·³è¿‡ BOM
     Dim B() As Byte: B = st.Read: st.Close
-    Dim r As String, i As Long, v As Long   ' v ±ØĞëÓÃ Long£¬Integer ÔÚ b(i)>=128 Ê±»áÒç³öÎª¸º
+    Dim r As String, i As Long, v As Long   ' v å¿…é¡»ç”¨ Longï¼ŒInteger åœ¨ b(i)>=128 æ—¶ä¼šæº¢å‡ºä¸ºè´Ÿ
     For i = 0 To UBound(B)
-        v = CLng(B(i)) And &HFF             ' È·±£È¡ÎŞ·ûºÅ 0~255
+        v = CLng(B(i)) And &HFF             ' ç¡®ä¿å–æ— ç¬¦å· 0~255
         If (v >= 65 And v <= 90) Or (v >= 97 And v <= 122) Or _
            (v >= 48 And v <= 57) Or v = 45 Or v = 95 Or v = 46 Then
             r = r & Chr(v)
@@ -136,7 +135,7 @@ Private Function EncodeURL(text)
     Next
     EncodeURL = r: Exit Function
 Fallback:
-    r = ""   ' Çå¿ÕÔàÊı¾İ£¬·ÀÖ¹Ö÷Â·¾¶°ëÍ¾Ê§°Üºó²ĞÁôÄÚÈİ
+    r = ""   ' æ¸…ç©ºè„æ•°æ®ï¼Œé˜²æ­¢ä¸»è·¯å¾„åŠé€”å¤±è´¥åæ®‹ç•™å†…å®¹
     Dim j As Long, c As String
     For j = 1 To Len(text)
         c = Mid(text, j, 1)
@@ -146,7 +145,7 @@ Fallback:
 End Function
 
 '------------------------------------------------------------------------------
-' ÊÇ·ñº¬ÖĞÎÄ£¨U+4E00~U+9FFF£©
+' æ˜¯å¦å«ä¸­æ–‡ï¼ˆU+4E00~U+9FFFï¼‰
 '------------------------------------------------------------------------------
 Private Function HasChinese(s) As Boolean
     Dim i As Long
@@ -158,10 +157,10 @@ Private Function HasChinese(s) As Boolean
 End Function
 
 '------------------------------------------------------------------------------
-' Õï¶Ï¹¤¾ß£ºÏÔÊ¾ API Ô­Ê¼·µ»Ø£¬ÓÃÓÚÅÅ²é·­ÒëÊ§°ÜÔ­Òò
+' è¯Šæ–­å·¥å…·ï¼šæ˜¾ç¤º API åŸå§‹è¿”å›ï¼Œç”¨äºæ’æŸ¥ç¿»è¯‘å¤±è´¥åŸå› 
 '------------------------------------------------------------------------------
-Sub Õï¶Ï·­ÒëAPI()
-    Dim w: w = InputBox("ÊäÈëÓ¢ÎÄ²âÊÔ´Ê£º", "API Õï¶Ï", "hole")
+Sub è¯Šæ–­ç¿»è¯‘API()
+    Dim w: w = InputBox("è¾“å…¥è‹±æ–‡æµ‹è¯•è¯ï¼š", "API è¯Šæ–­", "hole")
     If w = "" Then Exit Sub
 
     Dim url: url = "https://translate.googleapis.com/translate_a/single" & _
@@ -172,42 +171,42 @@ Sub Õï¶Ï·­ÒëAPI()
     xhr.setRequestHeader "User-Agent", "Mozilla/5.0"
     xhr.Send
     Dim res: res = xhr.ResponseText
-    If Err.Number <> 0 Then res = "ÍøÂç´íÎó: " & Err.Description
+    If Err.Number <> 0 Then res = "ç½‘ç»œé”™è¯¯: " & Err.Description
     On Error GoTo 0
 
-    Dim result: result = "(ÌáÈ¡Ê§°Ü)"
+    Dim result: result = "(æå–å¤±è´¥)"
     If InStr(res, "[[[""") > 0 Then
         result = Split(Split(res, "[[[""")(1), """")(0)
     End If
 
-    MsgBox "²âÊÔ´Ê£º" & w & vbCrLf & "·­Òë½á¹û£º" & result & vbCrLf & vbCrLf & _
-           "--- Ô­Ê¼ÏìÓ¦£¨Ç°400×Ö·û£©---" & vbCrLf & Left(res, 400), vbInformation, "Õï¶Ï½á¹û"
+    MsgBox "æµ‹è¯•è¯ï¼š" & w & vbCrLf & "ç¿»è¯‘ç»“æœï¼š" & result & vbCrLf & vbCrLf & _
+           "--- åŸå§‹å“åº”ï¼ˆå‰400å­—ç¬¦ï¼‰---" & vbCrLf & Left(res, 400), vbInformation, "è¯Šæ–­ç»“æœ"
 End Sub
 
 '------------------------------------------------------------------------------
-' Õï¶Ï¹¤¾ß2£ºÖğ²½²âÊÔ¡¸ÊÕ¼¯¡ú·­Òë¡ú¸ÄÃû¡¹È«Á÷³Ì£¬¾«È·¶¨Î»ÄÄ²½Ê§°Ü
+' è¯Šæ–­å·¥å…·2ï¼šé€æ­¥æµ‹è¯•ã€Œæ”¶é›†â†’ç¿»è¯‘â†’æ”¹åã€å…¨æµç¨‹ï¼Œç²¾ç¡®å®šä½å“ªæ­¥å¤±è´¥
 '------------------------------------------------------------------------------
-Sub Õï¶Ï¸ÄÃûÁ÷³Ì()
-    ' Step 1: È¡µÚÒ»¸ö¼¸ºÎÍ¼ĞÎ¼¯
+Sub è¯Šæ–­æ”¹åæµç¨‹()
+    ' Step 1: å–ç¬¬ä¸€ä¸ªå‡ ä½•å›¾å½¢é›†
     Dim gs
     On Error Resume Next
     Set gs = CATIA.ActiveDocument.part.HybridBodies.item(1)
     If Err.Number <> 0 Or gs Is Nothing Then
-        MsgBox "Step1 Ê§°Ü£ºÕÒ²»µ½ÈÎºÎ¼¸ºÎÍ¼ĞÎ¼¯" & vbCrLf & "´íÎó: " & Err.Description, vbCritical: Exit Sub
+        MsgBox "Step1 å¤±è´¥ï¼šæ‰¾ä¸åˆ°ä»»ä½•å‡ ä½•å›¾å½¢é›†" & vbCrLf & "é”™è¯¯: " & Err.Description, vbCritical: Exit Sub
     End If
     On Error GoTo 0
     Dim objName As String: objName = gs.Name
-    MsgBox "Step1 OK£ºÕÒµ½¶ÔÏó [" & objName & "]", vbInformation
+    MsgBox "Step1 OKï¼šæ‰¾åˆ°å¯¹è±¡ [" & objName & "]", vbInformation
 
-    ' Step 2: ·­Òë
+    ' Step 2: ç¿»è¯‘
     Dim translated As String
     translated = Translate(objName)
 
-    MsgBox "Step2 OK£º·­Òë½á¹û [" & translated & "]", vbInformation
+    MsgBox "Step2 OKï¼šç¿»è¯‘ç»“æœ [" & translated & "]", vbInformation
 
-    ' Step 3: ¸ÄÃû
+    ' Step 3: æ”¹å
     Dim confirm As Integer
-    confirm = MsgBox("Step3£º½« [" & objName & "] ¸ÄÃûÎª [" & translated & "]£¬È·ÈÏ£¿", vbYesNo + vbQuestion)
+    confirm = MsgBox("Step3ï¼šå°† [" & objName & "] æ”¹åä¸º [" & translated & "]ï¼Œç¡®è®¤ï¼Ÿ", vbYesNo + vbQuestion)
     If confirm <> vbYes Then Exit Sub
 
     On Error Resume Next
@@ -219,15 +218,10 @@ Sub Õï¶Ï¸ÄÃûÁ÷³Ì()
 
     If errNum = 0 Then
         CATIA.ActiveDocument.part.Update
-        MsgBox "Step3 OK£º¸ÄÃû³É¹¦£¡", vbInformation
+        MsgBox "Step3 OKï¼šæ”¹åæˆåŠŸï¼", vbInformation
     Else
-        MsgBox "Step3 Ê§°Ü£º¸ÄÃû±¨´í" & vbCrLf & _
-               "´íÎóºÅ: " & errNum & vbCrLf & _
-               "ÃèÊö: " & errDesc, vbCritical
+        MsgBox "Step3 å¤±è´¥ï¼šæ”¹åæŠ¥é”™" & vbCrLf & _
+               "é”™è¯¯å·: " & errNum & vbCrLf & _
+               "æè¿°: " & errDesc, vbCritical
     End If
 End Sub
-
-
-
-
-
