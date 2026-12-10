@@ -1,18 +1,18 @@
+Attribute VB_Name = "ASM_1ex2stp"
 '{GP:3}
 '{EP:ex2stp_zip}
-'{Caption:å¯¼å‡ºstp}
-'{ControlTipText: ä¸€é”®å¯¼å‡ºstpå¹¶å‹ç¼©åˆ°æŒ‡å®šè·¯å¾„æˆ–æœ¬èº«ç›®å½•}
+'{Caption:µ¼³östp}
+'{ControlTipText: Ò»¼üµ¼³östp²¢Ñ¹Ëõµ½Ö¸¶¨Â·¾¶»ò±¾ÉíÄ¿Â¼}
 '{BackColor:}
-'%Title ç°åœ¨è¦å¯¼å‡ºstp,é‚£æˆ‘é—®ä½ ?
-'------æ§ä»¶æ¸…å•--------------------------------------------------
-' %UI Label lbL_jpzcs  é”®ç›˜é€ è½¦æ‰‹å‡ºå“
-' %UI CheckBox chk_path  æ˜¯å¦å¯¼å‡ºåˆ°å½“å‰è·¯å¾„
-' %UI CheckBox chk_tm    æ˜¯å¦æ›´æ–°æ—¶é—´æˆ³åˆ°CATIAé›¶ä»¶å·ï¼Ÿ
-' %UI CheckBox chk_log   æ˜¯å¦æ›´æ–°æœ¬æ¬¡å¯¼å‡ºæ—¥å¿—ï¼Ÿ
-' %UI TextBox  txt_log   è¯·è¾“å…¥æ›´æ–°å†…å®¹ä¿¡æ¯ ä¸å¿…è¾“å…¥æ—¥æœŸ
-' %UI Button   btnOK     ç¡®å®š
-' %UI Button   btncancel å–æ¶ˆ
-'------------------------------------------------
+'%Title ÏÖÔÚÒªµ¼³ö STP£¬ÇëÑ¡ÔñÅäÖÃ£º
+'------¿Ø¼şÇåµ¥--------------------------------------------------
+' %UI CheckBox chk_path   ÊÇ·ñµ¼³öµ½µ±Ç°Â·¾¶  #E0E0E0 [True]
+' %UI CheckBox chk_tm     ÊÇ·ñ¸üĞÂÊ±¼ä´Áµ½CATIAÁã¼şºÅ£¿ [False]
+' %UI CheckBox chk_log    ÊÇ·ñ¸üĞÂ±¾´Îµ¼³öÈÕÖ¾£¿ [False]
+' %UI TextBox  txt_log    ÇëÊäÈë¸üĞÂÄÚÈİĞÅÏ¢£¨²»±ØÊäÈëÈÕÆÚ£©
+' %UI Button   btnOK      È·¶¨ #D6EAF8
+' %UI Button   btncancel  È¡Ïû
+'--------------------------------------------------------------------
 Option Explicit
 
 Private ErrorMessage As String
@@ -33,18 +33,18 @@ Sub ex2stp_zip()
     
     If mWD.btnClicked <> "btnOK" Then GoTo Wexit
     
-    ' 1. è·¯å¾„è®¾ç½®
+    ' 1. Â·¾¶ÉèÖÃ
     If mWD.Results("chk_path") Then
         outputpath = IIf(oDoc.path = "", "", oDoc.path)
     Else
         outputpath = KCL.selFdl()
     End If
     If outputpath = "" Then
-        ErrorMessage = "ç¼ºå°‘å¯¼å‡ºè·¯å¾„ï¼ˆæ–°æ–‡ä»¶è¯·å…ˆä¿å­˜æˆ–å–æ¶ˆå‹¾é€‰å½“å‰è·¯å¾„ï¼‰ï¼Œæ“ä½œå–æ¶ˆï¼"
+        ErrorMessage = "È±ÉÙµ¼³öÂ·¾¶£¨ĞÂÎÄ¼şÇëÏÈ±£´æ»òÈ¡Ïû¹´Ñ¡µ±Ç°Â·¾¶£©£¬²Ù×÷È¡Ïû£¡"
         GoTo ShowMessage
     End If
     
-    ' 2. é›¶ä»¶å·æ—¶é—´æˆ³å¤„ç†
+    ' 2. Áã¼şºÅÊ±¼ä´Á´¦Àí
     Dim ttp As String: ttp = ""
     Dim pn As String: pn = oDoc.Product.partNumber
     If mWD.Results("chk_tm") Then
@@ -58,7 +58,7 @@ Sub ex2stp_zip()
         pn = oDoc.Product.partNumber
     End If
     
-    ' 3. STP æ–‡ä»¶åå¤„ç†ï¼ˆä»…å‹¾é€‰æ—¶é—´æˆ³æ—¶é™„åŠ åç¼€ï¼Œé¿å…äº§ç”Ÿå¤šä½™ä¸‹åˆ’çº¿ï¼‰
+    ' 3. STP ÎÄ¼şÃû´¦Àí£¨½ö¹´Ñ¡Ê±¼ä´ÁÊ±¸½¼Óºó×º£¬±ÜÃâ²úÉú¶àÓàÏÂ»®Ïß£©
     Dim stpname As String
     If ttp <> "" Then
         stpname = KCL.StrBF(pn, "_") & "_" & ttp
@@ -74,14 +74,14 @@ Sub ex2stp_zip()
     
     oDoc.ExportData stpfilepath, "stp"
     If Not KCL.isExists(stpfilepath) Then
-        ErrorMessage = "STP å¯¼å‡ºå¤±è´¥ï¼Œæœªæ‰¾åˆ°æ–‡ä»¶ï¼š" & stpfilepath
+        ErrorMessage = "STP µ¼³öÊ§°Ü£¬Î´ÕÒµ½ÎÄ¼ş£º" & stpfilepath
         GoTo ShowMessage
     End If
     
     If Not ex2zip(stpfilepath) Then GoTo ShowMessage
     KCL.DeleteMe stpfilepath
     
-    ' 4. ç”Ÿæˆå¯¼å‡ºæ—¥å¿—
+    ' 4. Éú³Éµ¼³öÈÕÖ¾
     If mWD.Results("chk_log") Then
         Dim logpath As String: logpath = opath(0) & "\stp_export_log.md"
         Dim loginfo As String
@@ -92,11 +92,11 @@ Sub ex2stp_zip()
 
 ShowMessage:
     If ErrorMessage <> "" Then
-        MsgBox ErrorMessage, vbCritical, "å¯¼å‡ºå¼‚å¸¸"
+        MsgBox ErrorMessage, vbCritical, "µ¼³öÒì³£"
     Else
-        MsgBox "å¯¼å‡ºæˆåŠŸï¼" & vbCrLf & _
-               "å‹ç¼©åŒ…è·¯å¾„ï¼š" & zippath & vbCrLf & _
-               "åŸå§‹ STP æ–‡ä»¶å·²è‡ªåŠ¨æ¸…ç†ã€‚", vbInformation, "å®Œæˆ"
+        MsgBox "µ¼³ö³É¹¦£¡" & vbCrLf & _
+               "Ñ¹Ëõ°üÂ·¾¶£º" & zippath & vbCrLf & _
+               "Ô­Ê¼ STP ÎÄ¼şÒÑ×Ô¶¯ÇåÀí¡£", vbInformation, "Íê³É"
         KCL.SmartOPenPath zippath
     End If
 
@@ -107,7 +107,7 @@ Wexit:
     Exit Sub
 
 ErrHandler:
-    ErrorMessage = "å¯¼å‡ºè¿‡ç¨‹å‘ç”Ÿé”™è¯¯ï¼š" & Err.Description
+    ErrorMessage = "µ¼³ö¹ı³Ì·¢Éú´íÎó£º" & Err.Description
     Resume ShowMessage
 End Sub
 
@@ -133,6 +133,8 @@ Private Function ex2zip(ByVal oFilepath As String) As Boolean
     End If
 
 seterror:
-    ErrorMessage = "å‹ç¼©å¤±è´¥ï¼è¯·ç¡®ä¿ PowerShell ç‰ˆæœ¬ä¸ä½äº 5.0 æˆ– 7-Zip å·²æ­£ç¡®å®‰è£…ã€‚"
+    ErrorMessage = "Ñ¹ËõÊ§°Ü£¡ÇëÈ·±£ PowerShell °æ±¾²»µÍÓÚ 5.0 »ò 7-Zip ÒÑÕıÈ·°²×°¡£"
     ex2zip = False
 End Function
+
+

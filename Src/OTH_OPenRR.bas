@@ -1,57 +1,58 @@
+Attribute VB_Name = "OTH_OPenRR"
 ' ============================================
-' 模块功能: 终极安全保存系统 (纯净版 - 无属性注入)
+' ģ�鹦��: �ռ���ȫ����ϵͳ (������ - ������ע��)
 '
-' [工作原理 - 纯文件属性流]
-' 1. 初始化: 所有文件在硬盘上被设为 [只读] -> 无法保存
-' 2. 解锁: 选中文件在硬盘上被设为 [可写] -> 唯一可保存的特征
-' 3. 保存: 扫描所有打开文档，只保存那些 [可写] 的文件
+' [����ԭ�� - ���ļ�������]
+' 1. ��ʼ��: �����ļ���Ӳ���ϱ���Ϊ [ֻ��] -> �޷�����
+' 2. ����: ѡ���ļ���Ӳ���ϱ���Ϊ [��д] -> Ψһ�ɱ��������
+' 3. ����: ɨ�����д��ĵ���ֻ������Щ [��д] ���ļ�
 '
-' [包含宏命令]
-' 1. OpenProductReadOnly  : [推荐] 按钮打开文件 -> 自动全锁
-' 2. InitializeSafetyLock : [补救] 拖拽打开后 ->手动点此全锁
-' 3. UnlockSelection      : [编辑] 选中零件 -> 解锁 (仅修改文件属性，不改模型)
-' 4. CheckAndSaveUnlocked : [保存] 强制保存 (仅保存可写文件)
+' [����������]
+' 1. OpenProductReadOnly  : [�Ƽ�] ��ť���ļ� -> �Զ�ȫ��
+' 2. InitializeSafetyLock : [����] ��ק�򿪺� ->�ֶ����ȫ��
+' 3. UnlockSelection      : [�༭] ѡ����� -> ���� (���޸��ļ����ԣ�����ģ��)
+' 4. CheckAndSaveUnlocked : [����] ǿ�Ʊ��� (�������д�ļ�)
 ' ============================================
 Option Explicit
 
 ' ============================================
-' 1. 安全打开入口 (标准做法)
-' 功能: 弹出对话框选择文件 -> 只读打开 -> 自动上锁
+' 1. ��ȫ����� (��׼����)
+' ����: �����Ի���ѡ���ļ� -> ֻ���� -> �Զ�����
 ' ============================================
 Private Const mdlname As String = "OTH_OPenRR"
 Sub OpenProductReadOnly()
     
-    ' 1. 弹出文件选择框
+    ' 1. �����ļ�ѡ���
     Dim filePath As String
-    filePath = CATIA.Application.FileSelectionBox("请选择要安全打开的产品", "*.CATProduct", CatFileSelectionModeOpen)
+    filePath = CATIA.Application.FileSelectionBox("��ѡ��Ҫ��ȫ�򿪵Ĳ�Ʒ", "*.CATProduct", CatFileSelectionModeOpen)
     
-    If filePath = "" Then Exit Sub ' 用户取消
+    If filePath = "" Then Exit Sub ' �û�ȡ��
     
     On Error Resume Next
     
-    ' 2. 以只读模式打开文档 (ReadOnly:=True)
+    ' 2. ��ֻ��ģʽ���ĵ� (ReadOnly:=True)
     Dim doc As Document
     Set doc = CATIA.Application.Documents.Open(filePath)
     
     If Err.Number <> 0 Then
-        MsgBox "打开文件失败: " & Err.Description, vbCritical
+        MsgBox "���ļ�ʧ��: " & Err.Description, vbCritical
         Err.Clear
         Exit Sub
     End If
     
-    ' 3. 自动上硬盘锁
+    ' 3. �Զ���Ӳ����
     LockAllFiles_Internal
     
-    MsgBox "文件已安全打开!" & vbCrLf & _
-           "状态: [Session只读] + [硬盘只读]" & vbCrLf & _
-           "提示: 现在的解锁机制非常纯净，不会在属性中写入任何标记。", vbInformation, "安全模式启动"
+    MsgBox "�ļ��Ѱ�ȫ��!" & vbCrLf & _
+           "״̬: [Sessionֻ��] + [Ӳ��ֻ��]" & vbCrLf & _
+           "��ʾ: ���ڵĽ������Ʒǳ�������������������д���κα�ǡ�", vbInformation, "��ȫģʽ����"
 End Sub
 
 Sub InitializeSafetyLock()
     LockAllFiles_Internal
-    MsgBox "【安全系统已激活】" & vbCrLf & _
-           "所有文件都已强制设为硬盘只读。" & vbCrLf & _
-           "系统已就绪，等待您的解锁指令。", vbInformation, "手动锁定完成"
+    MsgBox "����ȫϵͳ�Ѽ��" & vbCrLf & _
+           "�����ļ�����ǿ����ΪӲ��ֻ����" & vbCrLf & _
+           "ϵͳ�Ѿ������ȴ����Ľ���ָ�", vbInformation, "�ֶ��������"
 End Sub
 
 Sub LockAllFiles_Internal()
@@ -65,7 +66,7 @@ Sub LockAllFiles_Internal()
     For i = 1 To docs.count
         Set doc = docs.item(i)
         If doc.fullname <> "" Then
-            ' 强制设为只读
+            ' ǿ����Ϊֻ��
             SetAttr doc.fullname, vbReadOnly
             Err.Clear
         End If
@@ -76,7 +77,7 @@ Sub UnlockSelection()
     Dim sel As Selection
     Set sel = CATIA.Application.ActiveDocument.Selection
     If sel.count = 0 Then
-        MsgBox "请先选择要解锁的产品或零件!", vbExclamation
+        MsgBox "����ѡ��Ҫ�����Ĳ�Ʒ�����!", vbExclamation
         Exit Sub
     End If
     Dim i As Integer
@@ -99,7 +100,7 @@ Sub UnlockSelection()
                     SetAttr docPath, vbNormal
                     If Err.Number = 0 Then
                         unlockedCount = unlockedCount + 1
-                       ' Debug.Print "已解锁(变更为可写): " & doc.Name
+                       ' Debug.Print "�ѽ���(���Ϊ��д): " & doc.Name
                     End If
                 End If
             End If
@@ -108,16 +109,16 @@ Sub UnlockSelection()
     Next i
     
     If unlockedCount > 0 Then
-        MsgBox "成功解锁 " & unlockedCount & " 个文件。" & vbCrLf & _
-               "现在它是硬盘上唯一的'可写'文件，可以被保存宏识别。", vbInformation
+        MsgBox "�ɹ����� " & unlockedCount & " ���ļ���" & vbCrLf & _
+               "��������Ӳ����Ψһ��'��д'�ļ������Ա������ʶ��", vbInformation
     Else
-        MsgBox "未能解锁文件。请确保选中的是有效的产品节点且已保存过。", vbExclamation
+        MsgBox "δ�ܽ����ļ�����ȷ��ѡ�е�����Ч�Ĳ�Ʒ�ڵ����ѱ������", vbExclamation
     End If
 End Sub
 
 ' ============================================
-' 4. 强制保存 (核心更新 - 纯净识别)
-' 功能: 扫描所有文件，只保存那些硬盘属性为"可写"的文档
+' 4. ǿ�Ʊ��� (���ĸ��� - ����ʶ��)
+' ����: ɨ�������ļ���ֻ������ЩӲ������Ϊ"��д"���ĵ�
 ' ============================================
 Sub CheckAndSaveUnlocked()
     
@@ -134,47 +135,48 @@ Sub CheckAndSaveUnlocked()
     
     On Error Resume Next
     
-    ' 遍历所有打开的文档
+    ' �������д򿪵��ĵ�
     For i = 1 To docs.count
         Set doc = docs.item(i)
         
-        ' 仅处理已保存过的、有路径的文件
+        ' �������ѱ�����ġ���·�����ļ�
         If doc.fullname <> "" Then
-            ' 获取文件属性
+            ' ��ȡ�ļ�����
             attr = GetAttr(doc.fullname)
             
-            ' ??? 核心判断 ???
-            ' 检查文件是否包含 vbReadOnly 属性
-            ' 如果 (attr And vbReadOnly) 为 0，说明没有只读属性 -> 它是可写的(Unlocked)
+            ' ??? �����ж� ???
+            ' ����ļ��Ƿ���� vbReadOnly ����
+            ' ��� (attr And vbReadOnly) Ϊ 0��˵��û��ֻ������ -> ���ǿ�д��(Unlocked)
             If (attr And vbReadOnly) = 0 Then
                 
-                ' === 核心逻辑: 突破只读保存 ===
+                ' === �����߼�: ͻ��ֻ������ ===
                 If doc.ReadOnly Then
-                    ' 如果是CATIA只读模式打开的，必须用SaveAs覆盖原文件
-                    ' 因为我们这一步确认了硬盘是可写的，所以SaveAs会成功
+                    ' �����CATIAֻ��ģʽ�򿪵ģ�������SaveAs����ԭ�ļ�
+                    ' ��Ϊ������һ��ȷ����Ӳ���ǿ�д�ģ�����SaveAs��ɹ�
                     doc.SaveAs doc.fullname
                 Else
-                    ' 如果是正常模式，直接Save
+                    ' ���������ģʽ��ֱ��Save
                     doc.Save
                 End If
                 
                 If Err.Number = 0 Then
                     savedCount = savedCount + 1
-                   ' Debug.Print "已保存: " & doc.Name
+                   ' Debug.Print "�ѱ���: " & doc.Name
                 Else
-                  '  Debug.Print "保存失败: " & doc.Name & " - " & Err.Description
+                  '  Debug.Print "����ʧ��: " & doc.Name & " - " & Err.Description
                     Err.Clear
                 End If
                 
             Else
-                Debug.Print "跳过(只读保护中): " & doc.Name
+                Debug.Print "����(ֻ��������): " & doc.Name
             End If
         End If
     Next i
     
     If savedCount > 0 Then
-        MsgBox "保存完成!" & vbCrLf & "成功保存 " & savedCount & " 个文件(这些文件在硬盘上是可写状态)。", vbInformation
+        MsgBox "�������!" & vbCrLf & "�ɹ����� " & savedCount & " ���ļ�(��Щ�ļ���Ӳ�����ǿ�д״̬)��", vbInformation
     Else
-        MsgBox "没有保存任何文件。" & vbCrLf & "原因：所有文件在硬盘上都是只读的(未解锁)。", vbExclamation
+        MsgBox "û�б����κ��ļ���" & vbCrLf & "ԭ�������ļ���Ӳ���϶���ֻ����(δ����)��", vbExclamation
     End If
 End Sub
+

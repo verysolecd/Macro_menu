@@ -1,7 +1,8 @@
+Attribute VB_Name = "RW_3initme"
 '{GP:1}
 '{Ep:iniThis}
-'{Caption:åˆå§‹åŒ–æ¨¡æ¿}
-'{ControlTipText:å°†é€‰æ‹©çš„äº§å“å’Œå­äº§å“æ–‡æ¡£æŒ‰æ¨¡æ¿æ ¼å¼åŒ–}
+'{Caption:³õÊ¼»¯Ä£°å}
+'{ControlTipText:½«Ñ¡ÔñµÄ²úÆ·ºÍ×Ó²úÆ·ÎÄµµ°´Ä£°å¸ñÊ½»¯}
 '{BackColor:1229803}
 Option Explicit
 
@@ -13,14 +14,14 @@ Sub iniThis()
     
     Set g_allPN = KCL.InitDic(vbTextCompare)
     
-    ' 1. å•é›¶ä»¶æ–‡æ¡£ç›´æ¥åˆå§‹åŒ–
+    ' 1. µ¥Áã¼şÎÄµµÖ±½Ó³õÊ¼»¯
     If KCL.checkDocType("PartDocument") Then
         Call initPrtdoc(CATIA.ActiveDocument)
-        MsgBox "é›¶ä»¶æ¨¡æ¿å·²ç»åº”ç”¨ï¼", vbInformation, "æç¤º"
+        MsgBox "Áã¼şÄ£°åÒÑ¾­Ó¦ÓÃ£¡", vbInformation, "ÌáÊ¾"
         Exit Sub
     End If
     
-    ' 2. è£…é…ä½“æ–‡æ¡£æ¯æ¬¡é‡æ–°ç¡®è®¤ç›®æ ‡äº§å“ï¼ˆé˜²æ­¢å¤ç”¨æ—§ç¼“å­˜ï¼‰
+    ' 2. ×°ÅäÌåÎÄµµÃ¿´ÎÖØĞÂÈ·ÈÏÄ¿±ê²úÆ·£¨·ÀÖ¹¸´ÓÃ¾É»º´æ£©
     Dim iprd As Object: Set iprd = KCL.defPrd()
     If iprd Is Nothing Then Exit Sub
     Set PDM.CurrentProduct = iprd
@@ -31,9 +32,9 @@ Sub iniThis()
     g_allPN.RemoveAll
     
     If Err.Number = 0 Then
-        MsgBox "é›¶ä»¶æ¨¡æ¿å·²ç»åº”ç”¨ï¼", vbInformation, "æç¤º"
+        MsgBox "Áã¼şÄ£°åÒÑ¾­Ó¦ÓÃ£¡", vbInformation, "ÌáÊ¾"
     Else
-        MsgBox "è‡³å°‘ä¸€ä¸ªå‚æ•°åˆ›å»ºé”™è¯¯ï¼Œè¯·æ£€æŸ¥ License æˆ–åªè¯»æƒé™ï¼" & vbCrLf & Err.Description, vbExclamation, "æç¤º"
+        MsgBox "ÖÁÉÙÒ»¸ö²ÎÊı´´½¨´íÎó£¬Çë¼ì²é License »òÖ»¶ÁÈ¨ÏŞ£¡" & vbCrLf & Err.Description, vbExclamation, "ÌáÊ¾"
     End If
     On Error GoTo 0
 End Sub
@@ -57,3 +58,4 @@ Private Sub recurInitPrd(ByVal oprd As Object)
         Call recurInitPrd(children.item(i))
     Next i
 End Sub
+

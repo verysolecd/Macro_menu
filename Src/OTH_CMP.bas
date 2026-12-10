@@ -1,8 +1,9 @@
+Attribute VB_Name = "OTH_CMP"
 'Attribute VB_Name = "ASM_CMP"
 '{GP:6}
 '{Ep:myCMP}
-'{Caption:æ•°æ®å¯¹æ¯”}
-'{ControlTipText:å¯¹æ¯”æ—§ã€æ–°æ•°æ®}
+'{Caption:Êı¾İ¶Ô±È}
+'{ControlTipText:¶Ô±È¾É¡¢ĞÂÊı¾İ}
 '{BackColor:}
 
 Private Const mdlname As String = "OTH_CMP"
@@ -22,11 +23,11 @@ Set oComps = oWB.PartComps
 Set rprd = rtDoc.Product
 Set colls = rprd.Products
  Dim imsg, filter(0)
-    imsg = "è¯·ä¾æ¬¡é€‰æ‹©æ—§ç‰ˆæœ¬ã€æ–°ç‰ˆæœ¬é›¶ä»¶"
+    imsg = "ÇëÒÀ´ÎÑ¡Ôñ¾É°æ±¾¡¢ĞÂ°æ±¾Áã¼ş"
     filter(0) = "Product"
     Set prd1 = KCL.SelectItem(imsg, filter)
     If prd1 Is Nothing Then Exit Sub
-    imsg = "è¯·é€‰æ‹©æ–°ç‰ˆæœ¬é›¶ä»¶"
+    imsg = "ÇëÑ¡ÔñĞÂ°æ±¾Áã¼ş"
     Set prd2 = KCL.SelectItem(imsg, filter)
       If prd2 Is Nothing Then Exit Sub
     If Not IsNothing(prd1) And Not IsNothing(prd1) Then

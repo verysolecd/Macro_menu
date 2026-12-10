@@ -1,9 +1,10 @@
+Attribute VB_Name = "OTH_LayersMng"
 'Attribute VB_Name = "OTH_LayersMng"
-' è·å¾—è¯†åˆ«ç‰¹å¾ä¸‹çš„æ‰€æœ‰å­”ä¸­å¿ƒ
+' »ñµÃÊ¶±ğÌØÕ÷ÏÂµÄËùÓĞ¿×ÖĞĞÄ
 '{GP:}
 '{EP:LayersMng}
-'{Caption:å½“å‰å±‚åˆ›å»ºYZå‘å›¾çº¸}
-'{ControlTipText: è®¾ç½®åªæ˜¾ç¤ºå½“å‰å›¾å±‚ï¼Œç„¶ååˆ›å»ºYZå‘å›¾çº¸}
+'{Caption:µ±Ç°²ã´´½¨YZÏòÍ¼Ö½}
+'{ControlTipText: ÉèÖÃÖ»ÏÔÊ¾µ±Ç°Í¼²ã£¬È»ºó´´½¨YZÏòÍ¼Ö½}
 '{BackColor:12648447}
 Private i
 Private Const mdlname As String = "OTH_LayersMng"
@@ -13,8 +14,8 @@ Set rdoc = CATIA.ActiveDocument
 Set rprd = rdoc.Product
     Call appFilterLayer(rdoc)
     Call addDrw(rprd)
- '---æ˜¾ç¤ºç®¡ç†
-'    '---å›¾å±‚ç®¡ç†
+ '---ÏÔÊ¾¹ÜÀí
+'    '---Í¼²ã¹ÜÀí
 '    Dim layer: layer = CLng(0)
 '    Dim layertype As CatVisLayerType
 '    Dim Visp, osel
@@ -33,13 +34,13 @@ Set rprd = rdoc.Product
 '    End If
 '        MsgBox "layer =" & layer
 '        Visp.SetLayer catVisLayerBasic, 100
-''--- éšè—\æ˜¾ç¤º
+''--- Òş²Ø\ÏÔÊ¾
 '
-'Visp.SetShow 0  '' è®¾ç½®ä¸ºå¯è§
-'Visp.SetShow 1  '' è®¾ç½®ä¸ºä¸å¯è§
+'Visp.SetShow 0  '' ÉèÖÃÎª¿É¼û
+'Visp.SetShow 1  '' ÉèÖÃÎª²»¿É¼û
 '
 '
-''--é¢œè‰²\çº¿å‹ ç®¡ç†
+''--ÑÕÉ«\ÏßĞÍ ¹ÜÀí
 '
 '    Call Visp.SetRealColor(128, 64, 64, 1)
 '    Call Visp.SetRealOpacity(128, 1)
@@ -55,24 +56,24 @@ End Sub
 Sub appFilterLayer(oDoc)
 Dim osel
 Set osel = CATIA.ActiveDocument.Selection
- '---æ˜¾ç¤ºè¿‡æ»¤å™¨ç®¡ç†ç®¡ç†
+ '---ÏÔÊ¾¹ıÂËÆ÷¹ÜÀí¹ÜÀí
  ily = ""
  ly = oDoc.CurrentLayer
 If ly <> "None" Then
      Dim btn, bTitle, bResult
-      imsg = "åªæ˜¾ç¤ºå½“å‰å›¾å±‚è¿˜æ˜¯æ‚¨è¾“å…¥ä¸€ä¸ªå›¾å±‚ï¼Ÿ" & vbCrLf & vbCrLf
-      imsg = imsg & "é€‰æ‹© â€œæ˜¯â€: åªæ˜¾ç¤ºå½“å‰å›¾å±‚ " & vbCrLf
-      imsg = imsg & "é€‰æ‹© â€œå¦â€: è¾“å…¥ä¸€ä¸ªæ˜¾ç¤ºå›¾å±‚" & vbCrLf
-      imsg = imsg & "é€‰æ‹© â€œå–æ¶ˆâ€: é€€å‡º" & vbCrLf & vbCrLf
+      imsg = "Ö»ÏÔÊ¾µ±Ç°Í¼²ã»¹ÊÇÄúÊäÈëÒ»¸öÍ¼²ã£¿" & vbCrLf & vbCrLf
+      imsg = imsg & "Ñ¡Ôñ ¡°ÊÇ¡±: Ö»ÏÔÊ¾µ±Ç°Í¼²ã " & vbCrLf
+      imsg = imsg & "Ñ¡Ôñ ¡°·ñ¡±: ÊäÈëÒ»¸öÏÔÊ¾Í¼²ã" & vbCrLf
+      imsg = imsg & "Ñ¡Ôñ ¡°È¡Ïû¡±: ÍË³ö" & vbCrLf & vbCrLf
        btn = vbYesNo + vbExclamation
        bResult = MsgBox(imsg, btn, "bTitle")  ' Yes(6),No(7),cancel(2)
        Select Case bResult
-           Case 2: Exit Sub '===é€‰æ‹©â€œå–æ¶ˆâ€====
-           Case 7:  '===é€‰æ‹©â€œå¦â€====
-                ipt = KCL.getuserInput("è¯·è¾“å…¥ä½ æƒ³æ˜¾ç¤ºçš„å›¾å±‚ï¼Œé€—å·åˆ†å‰²")
+           Case 2: Exit Sub '===Ñ¡Ôñ¡°È¡Ïû¡±====
+           Case 7:  '===Ñ¡Ôñ¡°·ñ¡±====
+                ipt = KCL.getuserInput("ÇëÊäÈëÄãÏëÏÔÊ¾µÄÍ¼²ã£¬¶ººÅ·Ö¸î")
                 If VarType(ipt) = vbString Then
                     ipt = VBA.LCase(ipt)
-                    ipt = Split(ipt, ",") 'è¿‡æ»¤å™¨è½¬æ•°ç»„
+                    ipt = Split(ipt, ",") '¹ıÂËÆ÷×ªÊı×é
                 End If
                 fstr = ""
                 For i = LBound(ipt) To UBound(ipt)
@@ -86,7 +87,7 @@ If ly <> "None" Then
                            oDoc.CreateFilter filtername, filterdef
                            oDoc.CurrentFilter = filtername
                     End If
-                Case 6  '===é€‰æ‹©â€œæ˜¯â€====
+                Case 6  '===Ñ¡Ôñ¡°ÊÇ¡±====
                  oDoc.CurrentFilter = "Only current layer visible"
        End Select
 End If

@@ -1,7 +1,8 @@
+Attribute VB_Name = "MDL_pt2Hb"
 '{GP:4}
 '{EP:Copypointsfromset}
-'{Caption:å¤åˆ¶ç‚¹åˆ°å›¾å½¢é›†}
-'{ControlTipText: é€‰æ‹©å‡ ä½•å›¾å½¢é›†åå¯¼å‡ºå…¶ä¸‹æ‰€æœ‰ç‚¹ï¼ˆå«é˜µåˆ—ï¼‰åˆ°æ–°å›¾å½¢é›†}
+'{Caption:¸´ÖÆµãµ½Í¼ĞÎ¼¯}
+'{ControlTipText: Ñ¡Ôñ¼¸ºÎÍ¼ĞÎ¼¯ºóµ¼³öÆäÏÂËùÓĞµã£¨º¬ÕóÁĞ£©µ½ĞÂÍ¼ĞÎ¼¯}
 '{BackColor:12648447}
 Private Const mdlname As String = "MDL_pt2Hb"
 
@@ -15,14 +16,14 @@ Sub Copypointsfromset()
     On Error GoTo 0
     If IsNothing(oprt) Then: MsgBox "No activated Part": Exit Sub
     Set HSF = oprt.HybridShapeFactory
-    '======= é€‰æ‹©æºå‡ ä½•å›¾å½¢é›†
+    '======= Ñ¡ÔñÔ´¼¸ºÎÍ¼ĞÎ¼¯
     Dim isel: Set isel = Nothing
-    Dim imsg: imsg = "è¯·é€‰æ‹©ä¸€ä¸ªå‡ ä½•å›¾å½¢é›†"
+    Dim imsg: imsg = "ÇëÑ¡ÔñÒ»¸ö¼¸ºÎÍ¼ĞÎ¼¯"
     Dim filter(0): filter(0) = "HybridBody"
     On Error Resume Next
         Set isel = KCL.SelectItem(imsg, filter)
     On Error GoTo 0
-    If isel Is Nothing Then MsgBox "æ“ä½œå–æ¶ˆ": Exit Sub
+    If isel Is Nothing Then MsgBox "²Ù×÷È¡Ïû": Exit Sub
     Dim osel As Selection
     Set osel = CATIA.ActiveDocument.Selection
     Dim oTempHb As HybridBody
@@ -30,15 +31,15 @@ Sub Copypointsfromset()
     oTempHb.Name = "_temp"
     osel.Clear
     osel.Add isel
-    osel.Copy                          ' å¤åˆ¶æ•´ä¸ªæºå›¾å½¢é›†
+    osel.Copy                          ' ¸´ÖÆÕû¸öÔ´Í¼ĞÎ¼¯
 
     osel.Clear
     osel.Add oTempHb
-    osel.PasteSpecial "CATPrtResultWithOutLink"  ' ç²˜è´´ä¸ºæ— é“¾æ¥ç»“æœ â†’ é˜µåˆ—è¢«å±•å¼€ï¼
+    osel.PasteSpecial "CATPrtResultWithOutLink"  ' Õ³ÌùÎªÎŞÁ´½Ó½á¹û ¡ú ÕóÁĞ±»Õ¹¿ª£¡
     osel.Clear
     oprt.Update
 
-    '======= Step2: åœ¨ä¸´æ—¶é›†ä¸­æœç´¢æ‰€æœ‰ç‚¹ï¼ˆæ­¤æ—¶é˜µåˆ—å·²å±•å¼€ä¸ºç‹¬ç«‹ç‚¹ï¼‰
+    '======= Step2: ÔÚÁÙÊ±¼¯ÖĞËÑË÷ËùÓĞµã£¨´ËÊ±ÕóÁĞÒÑÕ¹¿ªÎª¶ÀÁ¢µã£©
     Dim oTargetHb As HybridBody
     Set oTargetHb = oprt.HybridBodies.Add()
     oTargetHb.Name = "extracted points"
@@ -65,24 +66,26 @@ Sub Copypointsfromset()
     Next j
     osel.Clear
 
-    '======= Step3: åˆ é™¤ä¸´æ—¶é›†ï¼Œæ›´æ–°
+    '======= Step3: É¾³ıÁÙÊ±¼¯£¬¸üĞÂ
     osel.Add oTempHb
     osel.Delete
     osel.Clear
     oprt.Update
     
-'     '======= Step4: æ‰¹é‡é€‰ä¸­ç›®æ ‡é›†ä¸­æ‰€æœ‰ç‚¹ï¼Œç»Ÿä¸€è®¾ç½®ç¬¦å·ä¸ºåœ†åœˆ ?
+'     '======= Step4: ÅúÁ¿Ñ¡ÖĞÄ¿±ê¼¯ÖĞËùÓĞµã£¬Í³Ò»ÉèÖÃ·ûºÅÎªÔ²È¦ ?
 '    osel.Clear
 '    osel.Add oTargetHb
 '    osel.Search ".Point,sel"
 '    If osel.count > 0 Then
 '        Dim oVisProp As VisPropertySet
 '        Set oVisProp = osel.VisProperties
-'        oVisProp.SetSymbolType catVisPropertySymbolCircle   ' åœ†åœˆç¬¦å·
+'        oVisProp.SetSymbolType catVisPropertySymbolCircle   ' Ô²È¦·ûºÅ
 '    End If
 '    osel.Clear
-    MsgBox "å®Œæˆï¼å…±å¤åˆ¶ " & (i - 1) & " ä¸ªç‚¹åˆ° 'extracted points' å›¾å½¢é›†ï¼Œç¬¦å·å·²è®¾ä¸ºåœ†åœˆã€‚"
+    MsgBox "Íê³É£¡¹²¸´ÖÆ " & (i - 1) & " ¸öµãµ½ 'extracted points' Í¼ĞÎ¼¯£¬·ûºÅÒÑÉèÎªÔ²È¦¡£"
     Set isel = Nothing
     Set osel = Nothing
     
 End Sub
+
+

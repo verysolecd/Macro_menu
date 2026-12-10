@@ -1,7 +1,8 @@
+Attribute VB_Name = "RW_1setgprd"
 '{GP:1}
 '{Ep:setgprd}
-'{Caption:é€‰æ‹©äº§å“}
-'{ControlTipText:é€‰æ‹©è¦è¢«è¯»å–æˆ–ä¿®æ”¹çš„äº§å“}
+'{Caption:Ñ¡Ôñ²úÆ·}
+'{ControlTipText:Ñ¡ÔñÒª±»¶ÁÈ¡»òĞŞ¸ÄµÄ²úÆ·}
 '{BackColor:16744703}
 
 Private Const mdlname As String = "RW_1setgprd"
@@ -10,9 +11,9 @@ Sub setgprd()
 '    If pdm Is Nothing Then Set pdm = New Cls_PDM
     Set PDM.CurrentProduct = KCL.defPrd
         If Not PDM.CurrentProduct Is Nothing Then
-           imsg = "è¢«æ“ä½œäº§å“æ˜¯" & PDM.CurrentProduct.partNumber
+           imsg = "±»²Ù×÷²úÆ·ÊÇ" & PDM.CurrentProduct.partNumber
             MsgBox imsg
         Else
-             MsgBox "å·²é€€å‡ºï¼Œç¨‹åºå°†ç»“æŸ"
+             MsgBox "ÒÑÍË³ö£¬³ÌĞò½«½áÊø"
         End If
 End Sub

@@ -1,10 +1,11 @@
+Attribute VB_Name = "OTH_capture"
 'Attribute VB_Name = "mCaptureClipboard"
 '{GP:6}
 '{Ep:CaptureTopath}
-'{Caption:æˆªå›¾åˆ°æ–‡ä»¶å¤¹}
-'{ControlTipText:éå†äº§å“å¹¶æˆªå›¾åˆ°æ–‡ä»¶å¤¹}
+'{Caption:½ØÍ¼µ½ÎÄ¼ş¼Ğ}
+'{ControlTipText:±éÀú²úÆ·²¢½ØÍ¼µ½ÎÄ¼ş¼Ğ}
 '{BackColor:16744703}
-' éœ€è¦å£°æ˜Windows APIå‡½æ•°
+' ĞèÒªÉùÃ÷Windows APIº¯Êı
 '#If VBA7 Then
 '    Private Declare PtrSafe Function OpenClipboard Lib "user32" (ByVal hwnd As LongPtr) As LongPtr
 '    Private Declare PtrSafe Function EmptyClipboard Lib "user32" () As LongPtr
@@ -53,7 +54,7 @@ Sub CaptureTopath()
     If Not KCL.CanExecute("ProductDocument,PartDocument") Then Exit Sub
     CATIA.StartCommand ("* iso")
     Dim response As VbMsgBoxResult
-    response = MsgBox("å¦‚è¦æˆªå›¾ï¼Œè¯·ç­‰å¾…ISOè§†è§’è°ƒæ•´å®Œæ¯•åç‚¹å‡»ç¡®è®¤", vbYesNo + vbExclamation, "ç¡®è®¤æˆªå›¾")
+    response = MsgBox("ÈçÒª½ØÍ¼£¬ÇëµÈ´ıISOÊÓ½Çµ÷ÕûÍê±Ïºóµã»÷È·ÈÏ", vbYesNo + vbExclamation, "È·ÈÏ½ØÍ¼")
     If response <> vbYes Then Exit Sub
     CapPrd CATIA.ActiveDocument.Product
     If m_FirstImagePath <> "" Then
@@ -73,7 +74,7 @@ Sub CapPrd(ByVal oprd As Object)
     CATIA.RefreshDisplay = False
     oprd.ApplyWorkMode 3 ' DESIGN_MODE
     
-    'ä¸ºäº†ä¸éšè—ç„Šç‚¹ï¼Œéœ€è¦æ³¨é‡Šæ‰ä¸‹ä¸€è¡Œ
+    'ÎªÁË²»Òş²Øº¸µã£¬ĞèÒª×¢ÊÍµôÏÂÒ»ĞĞ
     'HideNonBody CATIA.ActiveDocument
     SetCAPDisplay
     Set m_ProcessedPN = KCL.InitDic
@@ -189,8 +190,13 @@ Private Sub HideNonBody(iDoc)
     On Error Resume Next
     sel.Search searchStr
     If sel.count > 0 Then
-        sel.VisProperties.SetShow 1 ' 1 éšè— (catVisPropertyNoShow)
+        sel.VisProperties.SetShow 1 ' 1 Òş²Ø (catVisPropertyNoShow)
         sel.Clear
     End If
     On Error GoTo 0
 End Sub
+
+
+
+
+

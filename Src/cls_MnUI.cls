@@ -1,3 +1,12 @@
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+END
+Attribute VB_Name = "cls_MnUI"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
 
 Option Explicit
 ' --- Private Variables ---
@@ -162,3 +171,9 @@ Public Function ToDictionary() As Object
     If dic.Exists(TAG_ENTRYPNT) Then dic(TAG_ENTRYPNT) = Me.EntryPoint Else dic.Add TAG_ENTRYPNT, Me.EntryPoint
     Set ToDictionary = dic
 End Function
+
+
+
+
+
+

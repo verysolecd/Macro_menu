@@ -1,10 +1,21 @@
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+END
+Attribute VB_Name = "Cls_allBTNEVT"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
 Option Explicit
 ' --- Variables ---
 Private WithEvents mBTN_SM As MSForms.CommandButton      ' For Script Mode
+Attribute mBTN_SM.VB_VarHelpID = -1
 Private WithEvents mBTN_RM As MSForms.CommandButton ' For Result Mode
+Attribute mBTN_RM.VB_VarHelpID = -1
 
-Private mFrm_SM As Object   ' [Script Mode] å·¥å…·æ çª—ä½“å¼•ç”¨ï¼ˆç”¨äº Unloadï¼‰ Private mFrm_Script As Object
-Private mFrm_RM As Object   ' [Result Mode] æ¨¡æ€çª—ä½“å¼•ç”¨ï¼ˆç”¨äº Hide + æ”¶é›†ç»“æœï¼‰ Private mFrm_Result As Object
+Private mFrm_SM As Object   ' [Script Mode] ¹¤¾ßÀ¸´°ÌåÒıÓÃ£¨ÓÃÓÚ Unload£© Private mFrm_Script As Object
+Private mFrm_RM As Object   ' [Result Mode] Ä£Ì¬´°ÌåÒıÓÃ£¨ÓÃÓÚ Hide + ÊÕ¼¯½á¹û£© Private mFrm_Result As Object
 
 Private mInfo As Object
 Private mKeepOpen As Boolean
@@ -12,14 +23,14 @@ Private mKeepOpen As Boolean
 Private mControlID As String
 Private mResultDict As Object
 
-Private Const TAG_ENTRYPNT = "ep"           ' å…¥å£ç‚¹æ ‡ç­¾
-Private Const TAG_PJTPATH = "pjt_path"      ' é¡¹ç›®è·¯å¾„æ ‡ç­¾
-Private Const TAG_MDLNAME = "mdl_name"      ' æ¨¡å—åç§°æ ‡ç­¾
-Private Const TAG_PASS_BTN = "springwdBTN"  ' ä¼ é€’æŒ‰é’®åç§°å¼€å…³
+Private Const TAG_ENTRYPNT = "ep"           ' Èë¿Úµã±êÇ©
+Private Const TAG_PJTPATH = "pjt_path"      ' ÏîÄ¿Â·¾¶±êÇ©
+Private Const TAG_MDLNAME = "mdl_name"      ' Ä£¿éÃû³Æ±êÇ©
+Private Const TAG_PASS_BTN = "springwdBTN"  ' ´«µİ°´Å¥Ãû³Æ¿ª¹Ø
 
 Private Const mdlname As String = "Cls_allBTNEVT"
-Public Property Set ParentFrm(ByVal frm As Object)
-    Set mFrm_RM = frm
+Public Property Set ParentFrm(ByVal Frm As Object)
+    Set mFrm_RM = Frm
 End Property
 Public Property Let ControlID(ByVal Value As String)
     mControlID = Value
@@ -40,7 +51,7 @@ Sub set_ButtonEvent(ByVal btn As MSForms.CommandButton, _
         Set mFrm_SM = ParentForm
         mKeepOpen = keepOpen
 End Sub
-'æ¨¡æ€å¼¹çª—ï¼ˆç»“æœæ¨¡å¼ï¼‰' Handler for Result Mode (mBTN_RM) æ¨¡æ€æŒ‰é’®çš„å¤„ç†
+'Ä£Ì¬µ¯´°£¨½á¹ûÄ£Ê½£©' Handler for Result Mode (mBTN_RM) Ä£Ì¬°´Å¥µÄ´¦Àí
 Private Sub mBTN_RM_Click()
     If mFrm_RM Is Nothing Then Exit Sub
         mFrm_RM.Tag = mControlID
@@ -58,7 +69,7 @@ Private Sub mBTN_RM_Click()
     End If
     mFrm_RM.Hide
 End Sub
-' Handler for Script Mode (mBTN_SM) éæ¨¡æ€æŒ‰é’®çš„å¤„ç†
+' Handler for Script Mode (mBTN_SM) ·ÇÄ£Ì¬°´Å¥µÄ´¦Àí
 Private Sub mBTN_SM_click()
     If Not mKeepOpen Then
         If Not mFrm_SM Is Nothing Then Unload mFrm_SM
@@ -78,7 +89,7 @@ Private Sub mBTN_SM_click()
     End If
    On Error Resume Next
    
-   'æ³¨æ„æ‰€æœ‰moduleçš„åå­—å¤§å°å†™ä¹Ÿä¼šå½±å“btnevtçš„è°ƒç”¨
+   '×¢ÒâËùÓĞmoduleµÄÃû×Ö´óĞ¡Ğ´Ò²»áÓ°ÏìbtnevtµÄµ÷ÓÃ
         Set g_Btn = mBTN_SM
         Call ss.ExecuteScript(mInfo(TAG_PJTPATH), _
                               catScriptLibraryTypeVBAProject, _
@@ -86,6 +97,6 @@ Private Sub mBTN_SM_click()
                               mInfo(TAG_ENTRYPNT), _
                               params)
          Err.Clear
-    'æ³¨æ„æ‰€æœ‰moduleçš„åå­—å¤§å°å†™ä¹Ÿä¼šå½±å“btnevtçš„è°ƒç”¨
+    '×¢ÒâËùÓĞmoduleµÄÃû×Ö´óĞ¡Ğ´Ò²»áÓ°ÏìbtnevtµÄµ÷ÓÃ
     On Error GoTo 0
 End Sub

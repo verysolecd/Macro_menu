@@ -1,11 +1,10 @@
+Attribute VB_Name = "RW_cMass"
 '{GP:1}
 '{Ep:Cal_Mass_m}
-'{Caption:è¿­ä»£é‡é‡}
-'{ControlTipText:é€‰æ‹©è¦è¢«è¯»å–æˆ–ä¿®æ”¹çš„äº§å“}
+'{Caption:µü´úÖØÁ¿}
+'{ControlTipText:Ñ¡ÔñÒª±»¶ÁÈ¡»òĞŞ¸ÄµÄ²úÆ·}
 '{BackColor:}
-'  %UI Label  lblInfo  è¯·é€‰æ‹©æ“ä½œï¼š
-'  %UI Button btna  æ›´æ–°é‡é‡
-'  %UI Button btnb æ›´æ–°LV2é‡é‡
+
 Option Explicit
 
 Private mWD As Cls_DynaWD
@@ -14,25 +13,15 @@ Private Const mdlname As String = "RW_cMass"
 Sub Cal_Mass_m()
     If Not KCL.CanExecute("ProductDocument") Then Exit Sub
     If PDM Is Nothing Then Set PDM = New Cls_PDM
-    Set mWD = New Cls_DynaWD
-    mWD.ShowToolbar mdlname
-End Sub
-
-Sub btna_click()
     On Error Resume Next
-    Err.Clear
-    Cal_Mass
-    If Err.Number <> 0 Then
-        MsgBox "ç¨‹åºé”™è¯¯ï¼Œè¯·ç¡®è®¤é›¶ä»¶æ¨¡æ¿æ˜¯å¦åº”ç”¨ï¼š" & Err.Description, vbCritical
-    Else
-        MsgBox "é‡é‡å·²è®¡ç®—ï¼", vbInformation
-    End If
-    On Error GoTo 0
-End Sub
-
-Sub btnb_click()
-    L2Mass
-    MsgBox "LV2é‡é‡å·²è®¡ç®—ï¼", vbInformation
+       Err.Clear
+       Cal_Mass
+       If Err.Number <> 0 Then
+           MsgBox "³ÌĞò´íÎó£¬ÇëÈ·ÈÏÁã¼şÄ£°åÊÇ·ñÓ¦ÓÃ£º" & Err.Description, vbCritical
+       Else
+           MsgBox "ÖØÁ¿ÒÑ¼ÆËã£¡", vbInformation
+       End If
+     On Error GoTo 0
 End Sub
 
 Public Sub Cal_Mass()
@@ -71,3 +60,4 @@ Private Function LV2_Mass(ByVal oprd As Object, ByVal Lv As Long) As Double
     On Error GoTo 0
     LV2_Mass = total
 End Function
+

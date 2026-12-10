@@ -1,23 +1,29 @@
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+END
+Attribute VB_Name = "Cls_PDM"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
 Option Explicit
-
 Private Type PropResult
     obj As Object
     Value As Variant
     IsValid As Boolean
 End Type
-
+'¹«ÓĞ±äÁ¿
 Public Event ProductChanged()
-
-' ç§æœ‰å˜é‡
-Private mProduct As Object          ' å­˜å‚¨å½“å‰äº§å“
-Private mSelection As Object        ' å­˜å‚¨å½“å‰é€‰æ‹©é›†
+' Ë½ÓĞ±äÁ¿
+Private mProduct As Object          ' ´æ´¢µ±Ç°²úÆ·
+Private mSelection As Object        ' ´æ´¢µ±Ç°Ñ¡Ôñ¼¯
 Private m_RvPnMap As Object
-
-' å˜é‡åŠè¾…åŠ©æ•°ç»„ (Updated for Array Storage)
+' ±äÁ¿¼°¸¨ÖúÊı×é (Updated for Array Storage)
 Private tempboms() As Bomline       ' Dynamic array for Bomlines
 Private tempboms_count As Long        ' Current count of items
 Private Const CHUNK_SIZE As Long = 150 ' Array growth chunk size
-
+' ±äEKLµÄ×Ö·û´®
 Private EKL_STR As String
 Private Const ekl1 As String = "let lst(list) set lst=Part_info\iBodys let V (Volume) V=0 let i(integer) i=1"
 Private Const ekl2 As String = " for i while i<=lst.Size() {V=V+smartVolume(lst.GetItem(i)) i=i+1} Part_info\sumVol =V"
@@ -40,7 +46,7 @@ Private Sub Class_Initialize()
 End Sub
 
 ' ==============================================================================
-' å±æ€§è®¿é—®å™¨
+' ÊôĞÔ·ÃÎÊÆ÷
 ' ==============================================================================
 Public Property Get CurrentProduct() As Object
     Set CurrentProduct = mProduct
@@ -68,7 +74,7 @@ Private Function GetPropertyValue(ByVal Collection As Object, ByVal ItemIdentifi
 End Function
 
 ' ==============================================================================
-' BOM è¯»å–ä¸ç”Ÿæˆæ ¸å¿ƒé€»è¾‘
+' BOM ¶ÁÈ¡ÓëÉú³ÉºËĞÄÂß¼­£¨µ¥±éÏßĞÔÉ¨Ãè O(N) ÌáËÙ°æ£©
 ' ==============================================================================
 Private Sub pushBOM(item As Bomline)
     tempboms_count = tempboms_count + 1
@@ -78,7 +84,7 @@ Private Sub pushBOM(item As Bomline)
     tempboms(tempboms_count) = item
 End Sub
 
-Public Function getBomLine(ByVal oprd As Object) As Bomline
+Public Function getBomLine(ByVal oprd As Object, Optional ByVal knownQty As Long = -1) As Bomline
     Dim item As Bomline
     Dim refPrd As Object: Set refPrd = oprd.ReferenceProduct
     Dim userProps As Object: Set userProps = refPrd.UserRefProperties
@@ -91,7 +97,7 @@ Public Function getBomLine(ByVal oprd As Object) As Bomline
         .Density = val(GetPropertyValue(userProps, "Density").Value)
         .mass = val(GetPropertyValue(userProps, "Mass").Value)
         .thickness = val(GetPropertyValue(userProps, "Thickness").Value)
-        .Quantity = QtyinLV(oprd)
+        .Quantity = IIf(knownQty > 0, knownQty, QtyinLV(oprd))
         .UID = refPrd.partNumber
     End With
     getBomLine = item
@@ -100,7 +106,7 @@ End Function
 Public Function ProduceBOM(ByVal rootPrd As Object, Optional ByVal filterDuplicate As Boolean = True) As Bomline()
     tempboms_count = 0
     ReDim tempboms(1 To CHUNK_SIZE)
-    TraverseProductTree rootPrd, 1, filterDuplicate
+    Call TraverseAndCalcBOM(rootPrd, 1, filterDuplicate, 1)
     If tempboms_count = 0 Then Exit Function
     Dim result() As Bomline
     ReDim result(1 To tempboms_count)
@@ -111,28 +117,64 @@ Public Function ProduceBOM(ByVal rootPrd As Object, Optional ByVal filterDuplica
     ProduceBOM = result
 End Function
 
-Private Sub TraverseProductTree(ByVal oprd As Object, ByVal level As Long, ByVal filterDuplicate As Boolean)
+Private Function TraverseAndCalcBOM(ByVal oprd As Object, ByVal level As Long, _
+                                      ByVal filterDuplicate As Boolean, ByVal knownQty As Long) As Double
     Dim bln As Bomline
-    bln = getBomLine(oprd)
+    bln = getBomLine(oprd, knownQty)
     bln.level = level
     pushBOM bln
+    Dim curRowIdx As Long: curRowIdx = tempboms_count
+    
     Dim children As Products: Set children = oprd.Products
-    If children.count > 0 Then
-        Dim dict As Object: Set dict = KCL.InitDic
-        Dim i As Long
-        For i = 1 To children.count
-            Dim child As Object: Set child = children.item(i)
-            If filterDuplicate Then
-                If Not dict.Exists(child.ReferenceProduct.partNumber) Then
-                    dict.Add child.ReferenceProduct.partNumber, 1
-                    TraverseProductTree child, level + 1, filterDuplicate
-                End If
-            Else
-                TraverseProductTree child, level + 1, filterDuplicate
-            End If
-        Next i
+    Dim childCount As Long: childCount = children.count
+    If childCount = 0 Then
+        TraverseAndCalcBOM = bln.mass
+        Exit Function
     End If
-End Sub
+    
+    Dim dictQty As Object: Set dictQty = KCL.InitDic(vbBinaryCompare)
+    Dim childArr() As Object, pnArr() As String
+    ReDim childArr(1 To childCount)
+    ReDim pnArr(1 To childCount)
+    
+    Dim i As Long, pn As String
+    For i = 1 To childCount
+        Set childArr(i) = children.item(i)
+        pn = childArr(i).ReferenceProduct.partNumber
+        pnArr(i) = pn
+        If dictQty.Exists(pn) Then
+            dictQty(pn) = dictQty(pn) + 1
+        Else
+            dictQty.Add pn, 1
+        End If
+    Next i
+    
+    Dim dictDone As Object: Set dictDone = KCL.InitDic(vbBinaryCompare)
+    Dim totalMass As Double: totalMass = 0
+    Dim subUnitMass As Double, qtyInCurLv As Long
+    
+    For i = 1 To childCount
+        pn = pnArr(i)
+        qtyInCurLv = dictQty(pn)
+        If filterDuplicate Then
+            If Not dictDone.Exists(pn) Then
+                dictDone.Add pn, True
+                subUnitMass = TraverseAndCalcBOM(childArr(i), level + 1, filterDuplicate, qtyInCurLv)
+                totalMass = totalMass + subUnitMass * qtyInCurLv
+            End If
+        Else
+            subUnitMass = TraverseAndCalcBOM(childArr(i), level + 1, filterDuplicate, qtyInCurLv)
+            totalMass = totalMass + subUnitMass
+        End If
+    Next i
+    
+    On Error Resume Next
+    oprd.ReferenceProduct.UserRefProperties.item("Mass").Value = totalMass
+    On Error GoTo 0
+    tempboms(curRowIdx).mass = totalMass
+    
+    TraverseAndCalcBOM = totalMass
+End Function
 
 Public Function GetReviseItems(ByVal oprd As Object) As Bomline()
     tempboms_count = 0
@@ -184,7 +226,7 @@ Private Function QtyinLV(ByVal oprd As Object) As Long
 End Function
 
 ' ==============================================================================
-' åŒå‘åŒæ­¥ä¸å±æ€§å›å†™å¼•æ“ï¼ˆå·²æ•´åˆç»Ÿä¸€å®ä¾‹åé˜²é‡åé‡æ’ï¼‰
+' Ë«ÏòÍ¬²½ÓëÊôĞÔ»ØĞ´ÒıÇæ£¨º¬Í³Ò»ÊµÀıÃûÖØÅÅÓë´íÎóÏ¸½Ú²¶»ñ£©
 ' ==============================================================================
 Public Function SyncBomToCatia(ByVal rootPrd As Object, ByVal dictSyncMap As Object, _
                                ByVal xlWs As Object, ByVal anchorCol As Long, _
@@ -197,13 +239,13 @@ Public Function SyncBomToCatia(ByVal rootPrd As Object, ByVal dictSyncMap As Obj
     Dim okCnt As Long: okCnt = 0
     Dim errMsg As String: errMsg = ""
     
-    ' 1. åŒæ­¥é¡¶å±‚æ ¹èŠ‚ç‚¹æœ¬èº«
+    ' 1. Í¬²½¶¥²ã¸ù½Úµã±¾Éí
     Dim rootKey As String: rootKey = rootPrd.ReferenceProduct.partNumber
     If dictSyncMap.Exists(rootKey) Then
         Dim Arr_att2rv As Cls_PropInfo: Set Arr_att2rv = dictSyncMap(rootKey)
         Dim rNewPN As String: rNewPN = Trim$(Arr_att2rv.pn)
         dictDone.Add rootKey, True
-        If modatt(rootPrd, Arr_att2rv) Then
+        If modatt(rootPrd, Arr_att2rv, errMsg) Then
             okCnt = okCnt + 1
             If rNewPN <> "" And Not xlWs Is Nothing Then
                 xlWs.Cells(Arr_att2rv.xlrow_rv, anchorCol).Value = rNewPN
@@ -211,21 +253,21 @@ Public Function SyncBomToCatia(ByVal rootPrd As Object, ByVal dictSyncMap As Obj
         End If
     End If
     
-    ' 2. é€’å½’åŒæ­¥æ‰€æœ‰å­èŠ‚ç‚¹
+    ' 2. µİ¹éÍ¬²½ËùÓĞ×Ó½Úµã
     TraverseAndApply rootPrd, dictSyncMap, dictDone, xlWs, anchorCol, syncInstName, okCnt, errMsg
     Call Assmass(rootPrd)
     On Error Resume Next: rootPrd.Update: On Error GoTo 0
 
 SafeExit:
     KCL.CatiaFreeze False
-    If okCnt = 0 Then
+    If okCnt = 0 And errMsg = "" Then
         Dim sampleExcelKey As String: sampleExcelKey = ""
         If dictSyncMap.count > 0 Then sampleExcelKey = dictSyncMap.keys()(0)
-        SyncBomToCatia = "åŒ¹é…åˆ° 0 ä¸ªèŠ‚ç‚¹ï¼" & vbCrLf & _
-                         "CATIAæ ¹èŠ‚ç‚¹ï¼š[" & rootKey & "]" & vbCrLf & _
-                         "Excelé¦–è¡Œé”šç‚¹ï¼š[" & sampleExcelKey & "]"
+        SyncBomToCatia = "Æ¥Åäµ½ 0 ¸ö½Úµã£¡" & vbCrLf & _
+                         "CATIA¸ù½Úµã£º[" & rootKey & "]" & vbCrLf & _
+                         "ExcelÊ×ĞĞÃªµã£º[" & sampleExcelKey & "]"
     Else
-        SyncBomToCatia = "æˆåŠŸåŒæ­¥ " & okCnt & " ä¸ªé›¶éƒ¨ä»¶ï¼" & IIf(errMsg <> "", vbCrLf & "ä»¥ä¸‹æ¡ç›®å­˜åœ¨å†²çªæˆ–åªè¯»ï¼š" & vbCrLf & errMsg, "")
+        SyncBomToCatia = "³É¹¦Í¬²½ " & okCnt & " ¸öÁã²¿¼ş£¡" & IIf(errMsg <> "", vbCrLf & "ÒÔÏÂÌõÄ¿´æÔÚ³åÍ»»òÖ»¶Á£º" & vbCrLf & errMsg, "")
     End If
 End Function
 
@@ -245,13 +287,12 @@ Private Sub TraverseAndApply(ByVal oprd As Object, ByVal dictSyncMap As Object, 
             Dim rowInfo As Cls_PropInfo: Set rowInfo = dictSyncMap(curKey)
             Dim newPN As String: newPN = Trim$(rowInfo.pn)
             
-            ' A. ä»…å¯¹è¯¥é›¶ä»¶ç¬¬ä¸€æ¬¡å‡ºç°æ—¶å†™å…¥ ReferenceProduct å…±æœ‰å±æ€§
+            ' A. ½ö¶Ô¸ÃÁã¼şµÚÒ»´Î³öÏÖÊ±Ğ´Èë ReferenceProduct ¹²ÓĞÊôĞÔ
             If Not dictDone.Exists(curKey) Then
                 dictDone.Add curKey, True
                 Dim origInst As String: origInst = rowInfo.inst
-                ' å¼€å¯è‡ªåŠ¨é‡æ’æˆ–åŒçº§å¤šå®ä¾‹æ—¶ï¼Œè·³è¿‡ modatt é‡Œçš„å•å®ä¾‹å¼ºåˆ¶æ”¹å
                 If syncInstName Or QtyinLV(child) > 1 Then rowInfo.inst = ""
-                If modatt(child, rowInfo) Then
+                If modatt(child, rowInfo, errMsg) Then
                     okCnt = okCnt + 1
                     If newPN <> "" And Not xlWs Is Nothing Then
                         xlWs.Cells(rowInfo.xlrow_rv, anchorCol).Value = newPN
@@ -266,53 +307,59 @@ Private Sub TraverseAndApply(ByVal oprd As Object, ByVal dictSyncMap As Object, 
         End If
     Next i
     
-    ' B. å‹¾é€‰â€œå›å†™æ—¶æ’åºå®ä¾‹åâ€æ—¶ï¼Œç»Ÿä¸€è°ƒç”¨å…¬å…±é˜²é‡åé‡æ’å¼•æ“ï¼ˆæŒ‰æœ€æ–° Nomenclature ç¼–å·ï¼‰
+    ' B. ¹´Ñ¡¡°»ØĞ´Ê±ÅÅĞòÊµÀıÃû¡±Ê±£¬Í³Ò»µ÷ÓÃ¹«¹²·ÀÖØÃûÖØÅÅÒıÇæ
     If syncInstName Then
         RenameChildrenInstByPN children, False, "", "", "0"
     End If
 End Sub
 
-Public Function modatt(ByVal oprd As Object, ByVal att2rv As Cls_PropInfo) As Boolean
+Public Function modatt(ByVal oprd As Object, ByVal att2rv As Cls_PropInfo, Optional ByRef errDetail As String = "") As Boolean
     modatt = False
     Dim refPrd As Object: Set refPrd = oprd.ReferenceProduct
-    Dim currAtt As Bomline: currAtt = getBomLine(oprd)
+    Dim currAtt As Bomline: currAtt = getBomLine(oprd, 1)
     Dim anyChanged As Boolean: anyChanged = False
+    Dim itemErr As String: itemErr = ""
+    
     On Error Resume Next
     If att2rv.nom <> "" And att2rv.nom <> currAtt.Nomenclature Then
         Err.Clear: refPrd.Nomenclature = att2rv.nom
-        If Err.Number = 0 Then anyChanged = True
+        If Err.Number = 0 Then anyChanged = True Else itemErr = itemErr & "Ó¢ÎÄÃûÊ§°Ü;"
     End If
     If att2rv.def <> "" And att2rv.def <> currAtt.Definition Then
         Err.Clear: refPrd.Definition = att2rv.def
-        If Err.Number = 0 Then anyChanged = True
+        If Err.Number = 0 Then anyChanged = True Else itemErr = itemErr & "ÖĞÎÄÃûÊ§°Ü;"
     End If
     If Trim$(att2rv.inst) <> "" And Trim$(att2rv.inst) <> currAtt.InstanceName Then
         Err.Clear: oprd.Name = Trim$(att2rv.inst)
-        If Err.Number = 0 Then anyChanged = True
+        If Err.Number = 0 Then anyChanged = True Else itemErr = itemErr & "ÊµÀıÃûÊ§°Ü;"
     End If
     If att2rv.mat <> "" And att2rv.mat <> currAtt.material Then
         Err.Clear: refPrd.UserRefProperties.item("Material").Value = att2rv.mat
-        If Err.Number = 0 Then anyChanged = True
+        If Err.Number = 0 Then anyChanged = True Else itemErr = itemErr & "²ÄÁÏÊôĞÔÈ±Ê§»òÖ»¶Á;"
     End If
     If att2rv.dens <> "" And val(att2rv.dens) <> currAtt.Density Then
         Err.Clear: refPrd.Parent.part.Parameters.RootParameterSet.ParameterSets.item("Part_info").DirectParameters.item("Density").Value = val(att2rv.dens)
-        If Err.Number = 0 Then anyChanged = True
+        If Err.Number = 0 Then anyChanged = True Else itemErr = itemErr & "ÃÜ¶È²ÎÊıÈ±Ê§»òÖ»¶Á;"
     End If
     If att2rv.thk <> "" And val(att2rv.thk) <> currAtt.thickness Then
         Err.Clear: refPrd.Parent.part.Parameters.RootParameterSet.ParameterSets.item("Part_info").DirectParameters.item("Thickness").Value = val(att2rv.thk)
-        If Err.Number = 0 Then anyChanged = True
+        If Err.Number = 0 Then anyChanged = True Else itemErr = itemErr & "ºñ¶È²ÎÊıÈ±Ê§»òÖ»¶Á;"
     End If
-    ' æœ€åä¸€æ­¥å†ä¿®æ”¹ PartNumberï¼Œé˜²æ­¢æå‰åˆ·æ–°å¥æŸ„å½±å“åç»­å±æ€§å†™å…¥
+    ' ×îºóÒ»²½ÔÙĞŞ¸Ä PartNumber£¬·ÀÖ¹ÌáÇ°Ë¢ĞÂ¾ä±úÓ°ÏìºóĞøÊôĞÔĞ´Èë
     If att2rv.pn <> "" And att2rv.pn <> currAtt.partNumber Then
         Err.Clear: refPrd.partNumber = att2rv.pn
-        If Err.Number = 0 Then anyChanged = True
+        If Err.Number = 0 Then anyChanged = True Else itemErr = itemErr & "Áã¼şºÅĞŞ¸ÄÊ§°Ü;"
     End If
     On Error GoTo 0
+    
+    If itemErr <> "" Then
+        errDetail = errDetail & "[" & currAtt.partNumber & "]: " & itemErr & vbCrLf
+    End If
     modatt = anyChanged
 End Function
 
 ' ==============================================================================
-' ç»Ÿä¸€å®ä¾‹åé‡æ’å…¬å…±å¼•æ“ï¼ˆä¾› BOM å›å†™ä¸ ASM_NomOrder å…±åŒè°ƒç”¨ï¼‰
+' Í³Ò»ÊµÀıÃûÖØÅÅ¹«¹²ÒıÇæ£¨¹© BOM »ØĞ´Óë ASM_NomOrder ¹²Í¬µ÷ÓÃ£©
 ' ==============================================================================
 Public Function RenameInstByPN_Level(ByVal oprd As Object, Optional ByVal mName As String = "", Optional ByVal numFmt As String = "00") As Long
     RenameInstByPN_Level = 0
@@ -433,21 +480,44 @@ Private Function NextUniqueInstName(ByVal base As String, ByVal startK As Long, 
 End Function
 
 ' ==============================================================================
-' è´¨é‡è®¡ç®—ä¸æ¨¡æ¿åˆå§‹åŒ–é€»è¾‘
+' ÓÅ»¯°æÖÊÁ¿¼ÆËã£¨Í¬¼¶È¥ÖØ³Ë·¨ÌáËÙ£©ÓëÄ£°å³õÊ¼»¯Âß¼­
 ' ==============================================================================
 Public Function Assmass(ByVal oprd As Object) As Double
     Dim children As Products: Set children = oprd.Products
+    Dim childCount As Long: childCount = children.count
     Dim totalMass As Double: totalMass = 0
-    Dim i As Long
+    
     On Error Resume Next
-    If children.count > 0 Then
-        For i = 1 To children.count
-            totalMass = totalMass + Assmass(children.item(i))
-        Next i
-        oprd.ReferenceProduct.UserRefProperties.item("Mass").Value = totalMass
-    Else
-        totalMass = oprd.ReferenceProduct.UserRefProperties.item("Mass").Value
+    If childCount = 0 Then
+        totalMass = val(oprd.ReferenceProduct.UserRefProperties.item("Mass").Value)
+        Assmass = totalMass
+        Exit Function
     End If
+    
+    Dim dictQty As Object: Set dictQty = KCL.InitDic(vbBinaryCompare)
+    Dim childArr() As Object, pnArr() As String
+    ReDim childArr(1 To childCount): ReDim pnArr(1 To childCount)
+    Dim i As Long, pn As String
+    
+    For i = 1 To childCount
+        Set childArr(i) = children.item(i)
+        pn = childArr(i).ReferenceProduct.partNumber
+        pnArr(i) = pn
+        If dictQty.Exists(pn) Then dictQty(pn) = dictQty(pn) + 1 Else dictQty.Add pn, 1
+    Next i
+    
+    Dim dictDone As Object: Set dictDone = KCL.InitDic(vbBinaryCompare)
+    Dim subMass As Double
+    For i = 1 To childCount
+        pn = pnArr(i)
+        If Not dictDone.Exists(pn) Then
+            dictDone.Add pn, True
+            subMass = Assmass(childArr(i))
+            totalMass = totalMass + subMass * dictQty(pn)
+        End If
+    Next i
+    
+    oprd.ReferenceProduct.UserRefProperties.item("Mass").Value = totalMass
     On Error GoTo 0
     Assmass = totalMass
 End Function
@@ -568,7 +638,7 @@ Private Sub ApplyEngineeringLogic(ByVal oPart As Object, ByVal refPrd As Object,
     Dim rule As Object: Set rule = rels.item("sum_all_Vol")
     EKL_STR = ekl1 & ekl2
     If rule Is Nothing Then
-        Set rule = rels.CreateProgram("sum_all_Vol", "è®¡ç®—ä½“ç§¯", EKL_STR)
+        Set rule = rels.CreateProgram("sum_all_Vol", "¼ÆËãÌå»ı", EKL_STR)
     Else
         rule.Modify EKL_STR
     End If
@@ -606,3 +676,5 @@ Public Sub DelQuery(ByVal iQuery As String, Optional ByVal iRange = Nothing)
     Err.Clear
     On Error GoTo 0
 End Sub
+
+

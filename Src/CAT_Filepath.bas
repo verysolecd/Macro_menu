@@ -1,7 +1,8 @@
+Attribute VB_Name = "CAT_Filepath"
 ''{GP:7}
 ''{Ep:findme}
-''{Caption:褰撳墠鏂囦欢澶箎
-''{ControlTipText:鎵撳紑褰撳墠娲诲姩浜у搧鎵�鍦ㄧ殑鏂囦欢澶箎
+''{Caption:当前文件夹}
+''{ControlTipText:打开当前活动产品所在的文件夹}
 ''{BackColor: }
 '------------------------------------------------
 Private ErrorMessage As String
@@ -12,3 +13,4 @@ Sub findme()
    Dim opath: opath = IIf(oDoc.path = "", "", oDoc.fullname)
    KCL.SmartOPenPath opath
 End Sub
+

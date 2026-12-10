@@ -1,3 +1,4 @@
+Attribute VB_Name = "Drw_myframe"
 'COPYRIGHT DASSAULT SYSTEMES 2001
 ' ****************************************************************************
 ' Purpose:       To draw a Frame and TitleBlock
@@ -856,3 +857,7 @@ End Function
 Function GetRevLetter(index)
    GetRevLetter = Chr(Asc("A") + index - 1)
 End Function
+
+
+
+

@@ -1,14 +1,15 @@
+Attribute VB_Name = "OTH_Minibox"
 '{GP:6}
 '{Ep:cRMinibox}
-'{Caption:æœ€å°åŒ…ç»œä½“}
-'{ControlTipText:ä¸€é”®åˆ›å»ºæœ€å°åŒ…ç»œä½“}
+'{Caption:×îĞ¡°üÂçÌå}
+'{ControlTipText:Ò»¼ü´´½¨×îĞ¡°üÂçÌå}
 '{BackColor:}
 
-' %UI Label lbL_jpzcs  é”®ç›˜é€ è½¦æ‰‹å‡ºå“
+' %UI Label lbL_jpzcs  ¼üÅÌÔì³µÊÖ³öÆ·
 ' %UI txt txt_size  null
-' %UI Button btnOK  åˆ›å»ºæœ€å°åŒ…ç»œä½“
-' %UI Button btn_onlySize åªè¾“å‡ºå°ºå¯¸
-' %UI Button btncancel  å–æ¶ˆ
+' %UI Button btnOK  ´´½¨×îĞ¡°üÂçÌå
+' %UI Button btn_onlySize Ö»Êä³ö³ß´ç
+' %UI Button btncancel  È¡Ïû
 
 Option Explicit
 Private Const MINBODYNAME = "MinimumBox"
@@ -32,7 +33,7 @@ Sub cRMinibox()
 '    On Error GoTo ErrorHandler
     Dim workDoc As Document
     Dim prod As Product
-    Dim msg As String: msg = "è¯·é€‰æ‹©è¦åˆ›å»ºåŒ…ç»œå°ºå¯¸çš„äº§å“"
+    Dim msg As String: msg = "ÇëÑ¡ÔñÒª´´½¨°üÂç³ß´çµÄ²úÆ·"
     Dim osel: Set osel = CATIA.ActiveDocument.Selection
             If KCL.checkDocType("PartDocument") Then
                 Set prod = CATIA.ActiveDocument.Product
@@ -46,7 +47,7 @@ Sub cRMinibox()
    Dim oWD: Set oWD = KCL.new_spWD(mdlname)
     oWD.Show
     Select Case oWD.btnClicked
-        Case "btnOK": 'è¦åˆ›å»ºminiboxåˆ™
+        Case "btnOK": 'Òª´´½¨miniboxÔò
             On Error Resume Next
                 Set workDoc = prod.ReferenceProduct.Parent.part: Error.Clear
             On Error GoTo 0
@@ -69,7 +70,7 @@ Sub cRMinibox()
     Dim totalBox As Box3D
     totalBox = GetMaxSize_Bodies(workPt, targetBodies, ax)
     If Not totalBox.IsValid Then
-         MsgBox "æ— æ³•è®¡ç®—åŒ…ç»œä½“ (No valid geometry found).", vbExclamation
+         MsgBox "ÎŞ·¨¼ÆËã°üÂçÌå (No valid geometry found).", vbExclamation
          Exit Sub
     End If
         
@@ -154,7 +155,7 @@ Private Function GetMaxSize_Bodies( _
     For Each bdy In bodies
         For i = 0 To 5
             dist = GetMimLength(pt, bdy, axRef, Dirs(i))
-           ' -X, +X, -Y, +Y, -Z, +Z ï¼Œ'æ­¤å¤„0ï¼Œ2ï¼Œ4ä¸ºè´Ÿå‘;1,3,5 ä¸ºæ­£å‘
+           ' -X, +X, -Y, +Y, -Z, +Z £¬'´Ë´¦0£¬2£¬4Îª¸ºÏò;1,3,5 ÎªÕıÏò
             limits(i) = (dynaExtrum - dist) * IIf(i Mod 2 = 0, -1, 1)
         Next i
         
@@ -479,3 +480,14 @@ End Sub
 Private Function Dist2D_Ary2Ary(ByVal XY1 As Variant, ByVal XY2 As Variant) As Double
     Dist2D_Ary2Ary = Sqr((XY2(0) - XY1(0)) ^ 2 + (XY2(1) - XY1(1)) ^ 2)
 End Function
+
+
+
+
+
+
+
+
+
+
+

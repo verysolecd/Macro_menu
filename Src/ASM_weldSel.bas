@@ -1,8 +1,9 @@
+Attribute VB_Name = "ASM_weldSel"
 'Attribute VB_Name = "weldSel"
 '{GP:3}
 '{Ep:createWd}
-'{Caption:ç„Šæ¥å‘½å}
-'{ControlTipText:é€‰æ‹©è¢«è¿æ¥çš„å…ƒç´ åæŒ‰é›¶ä»¶å·ç”Ÿæˆç‚¹ç„Šå‡ ä½•å›¾å½¢é›†}
+'{Caption:º¸½ÓÃüÃû}
+'{ControlTipText:Ñ¡Ôñ±»Á¬½ÓµÄÔªËØºó°´Áã¼şºÅÉú³Éµãº¸¼¸ºÎÍ¼ĞÎ¼¯}
 '{BackColor:}
 Option Explicit
 Private Const mdlname As String = "ASM_weldSel"
@@ -19,7 +20,7 @@ Dim osel: Set osel = oDoc.Selection: osel.Clear
 Dim i, j, oPn, itm, itp, odict, wdGeoname: wdGeoname = ""
 Set odict = KCL.InitDic
 Set osel = CATIA.ActiveDocument.Selection: osel.Clear
-    If osel.count = 0 Then Set osel = KCL.Selectmulti("è¯·é€‰æ‹©è¢«ç‚¹ç„Šå¯¹è±¡")  ', "Body,Product"
+    If osel.count = 0 Then Set osel = KCL.Selectmulti("ÇëÑ¡Ôñ±»µãº¸¶ÔÏó")  ', "Body,Product"
     For i = 1 To osel.count
         On Error Resume Next
              Set itp = osel.item(i).LeafProduct
@@ -33,10 +34,10 @@ Set osel = CATIA.ActiveDocument.Selection: osel.Clear
 ' KCL.showdict odict
  Dim arrKeys: arrKeys = odict.keys
  If UBound(arrKeys) < 1 Or UBound(arrKeys) > 2 Then
-    MsgBox "ç‚¹ç„Šå±‚æ•°é”™è¯¯"
+    MsgBox "µãº¸²ãÊı´íÎó"
     Exit Sub
  End If
-' æ’åº
+' ÅÅĞò
 Dim tmp
 For i = 0 To UBound(arrKeys) - 1
     For j = i + 1 To UBound(arrKeys)
@@ -48,7 +49,7 @@ For i = 0 To UBound(arrKeys) - 1
     Next j
 Next i
 
-' æ’åºåçš„ keys æ‹¼æ¥
+' ÅÅĞòºóµÄ keys Æ´½Ó
 Dim istr
 For i = 0 To UBound(arrKeys)
     If i = 0 Then
@@ -62,3 +63,5 @@ Dim colls, og
     Set colls = oprt.HybridBodies
     Set og = colls.Add(): og.Name = wdGeoname
 End Sub
+ 
+

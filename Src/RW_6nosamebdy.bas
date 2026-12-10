@@ -1,8 +1,9 @@
+Attribute VB_Name = "RW_6nosamebdy"
 'Attribute VB_Name = "RW_6nosamebdy"
 '{GP:1}
 '{Ep:nosamebdy}
-'{Caption:è®¡é‡å®ä½“å»é‡}
-'{ControlTipText:å°†é›¶ä»¶è®¡ç®—é‡é‡çš„å®ä½“æ¸…å•ä¸­é‡å¤çš„å®ä½“åˆ é™¤}
+'{Caption:¼ÆÖØÊµÌåÈ¥ÖØ}
+'{ControlTipText:½«Áã¼ş¼ÆËãÖØÁ¿µÄÊµÌåÇåµ¥ÖĞÖØ¸´µÄÊµÌåÉ¾³ı}
 '{BackColor:1229803}
 Option Explicit
 Private Const mdlname As String = "RW_6nosamebdy"
@@ -16,7 +17,7 @@ Public Sub nosamebdy()
     Exit Sub
  End If
   If PDM Is Nothing Then Set PDM = New Cls_PDM
-  Set g_allPN = KCL.InitDic(vbTextCompare): g_allPN.RemoveAll  'g_allPN æ˜¯å…¨å±€å˜é‡ï¼Œä¸éœ€è¦ä¼ é€’
+  Set g_allPN = KCL.InitDic(vbTextCompare): g_allPN.RemoveAll  'g_allPN ÊÇÈ«¾Ö±äÁ¿£¬²»ĞèÒª´«µİ
 If PDM.CurrentProduct Is Nothing Then Set PDM.CurrentProduct = KCL.defPrd
  Set iprd = PDM.CurrentProduct
  If Not iprd Is Nothing Then
@@ -24,13 +25,13 @@ If PDM.CurrentProduct Is Nothing Then Set PDM.CurrentProduct = KCL.defPrd
             Call nosamebdy_prds(iprd)
             g_allPN.RemoveAll
        If Error.Number = 0 Then
-                MsgBox "å·²åˆ é™¤é‡å¤å®ä½“"
+                MsgBox "ÒÑÉ¾³ıÖØ¸´ÊµÌå"
           Else
-                MsgBox "é”™è¯¯ï¼Œå¯èƒ½æœ‰å®ä½“æœªåˆ é™¤"
+                MsgBox "´íÎó£¬¿ÉÄÜÓĞÊµÌåÎ´É¾³ı"
                  End If
       On Error GoTo 0
    Else
-    MsgBox "æ²¡æœ‰äº§å“æˆ–é›¶ä»¶ï¼Œå°†é€€å‡º"
+    MsgBox "Ã»ÓĞ²úÆ·»òÁã¼ş£¬½«ÍË³ö"
  End If
  g_allPN.RemoveAll
 End Sub
@@ -83,3 +84,5 @@ Sub nosamebdy_bdylst(oprt)
            If keeplst.Exists(KCL.GetInternalName(bdy)) Then colls.Add bdy
     Next
 End Sub
+
+

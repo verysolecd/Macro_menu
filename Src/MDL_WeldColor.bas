@@ -1,12 +1,13 @@
+Attribute VB_Name = "MDL_WeldColor"
 ''{GP:4}
 ''{EP:Yellow_Weld}
-''{Caption:ç„Šç¼æ”¹è‰²}
-''{ControlTipText: å°†æ‰€æœ‰ç„Šç¼æ”¹ä¸ºé»„è‰²}
+''{Caption:º¸·ì¸ÄÉ«}
+''{ControlTipText: ½«ËùÓĞº¸·ì¸ÄÎª»ÆÉ«}
 ''{BackColor:12648447}
-'Private m_Doc         As Document       ' å½“å‰æ¿€æ´»æ–‡æ¡£
-'Private m_workPrtDoc   As PartDocument   ' å½“å‰æ¿€æ´»çš„é›¶ä»¶æ–‡æ¡£
-'Private m_prt         As part           ' å½“å‰æ¿€æ´»çš„Partå¯¹è±¡
-'Private m_sel         As Selection      ' é€‰æ‹©é›†å¯¹è±¡
+'Private m_Doc         As Document       ' µ±Ç°¼¤»îÎÄµµ
+'Private m_workPrtDoc   As PartDocument   ' µ±Ç°¼¤»îµÄÁã¼şÎÄµµ
+'Private m_prt         As part           ' µ±Ç°¼¤»îµÄPart¶ÔÏó
+'Private m_sel         As Selection      ' Ñ¡Ôñ¼¯¶ÔÏó
 'Private Const TYPE_SWEEP As Long = 7
 'Private Const mdlname As String = "MDL_WeldColor"
 'Sub Yellow_Weld()
@@ -18,7 +19,7 @@
 '    m_sel.Clear
 '    CATIA.HSOSynchronized = False
 ''  '  sel.Search "Type=*,scr"'
-''    'm_sel.Search "CATGMOSearch.Surface,all" ' Sweep æ˜¯æ›²é¢çš„å­ç±»å‹,
+''    'm_sel.Search "CATGMOSearch.Surface,all" ' Sweep ÊÇÇúÃæµÄ×ÓÀàĞÍ,
 ''    m_sel.Search ("CATGMOSearch.HybridShape,all")
 '  Set m_sel = KCL.SelectQuery("(.'Volume geometry'+.Surface& Type!=Plane)& Color!=Yellow")
 '    Color = Array(255, 255, 0)

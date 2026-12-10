@@ -1,76 +1,100 @@
+Attribute VB_Name = "RW_attmgr"
 '{GP:1}
 '{Ep:AttrManager}
-'{Caption:å±æ€§ç®¡ç†}
-'{ControlTipText: è¯»å–å’Œå†™å…¥äº§å“å±æ€§ï¼ˆæ‚¬æµ®å·¥å…·æ ï¼‰}
+'{Caption:ÊôĞÔ¹ÜÀí}
+'{ControlTipText: ¶ÁÈ¡ºÍĞ´Èë²úÆ·ÊôĞÔ£¨Ğü¸¡¹¤¾ßÀ¸£©}
 '{BackColor:}
-'  %UI Label  lblInfo  å±æ€§ç®¡ç†å·¥å…· #FFFF00
-'  %UI Button btnRead  è¯»å–å±æ€§
-'  %UI Button btnWrite å†™å›å±æ€§
+'  %UI Label  lblInfo  ÊôĞÔ¹ÜÀí¹¤¾ß #FFFF00
+'  %UI Button btnRead  ¶ÁÈ¡ÊôĞÔ
+'  %UI Button btnWrite Ğ´»ØÊôĞÔ
 Option Explicit
+
 Private mWD As Cls_DynaWD
 Private Const mdlname As String = "RW_attmgr"
-' === å…¥å£ï¼šæ˜¾ç¤ºæ‚¬æµ®å·¥å…·æ  ===
+
 Sub AttrManager()
     If Not KCL.CanExecute("ProductDocument") Then Exit Sub
     If PDM Is Nothing Then Set PDM = New Cls_PDM
-    '==ç”ŸæˆUItoolbar===================
     Set mWD = New Cls_DynaWD
     mWD.ShowToolbar mdlname
 End Sub
-' === è¯»å–å±æ€§ï¼šä»CATIAè¯»å–åˆ°Excel ===
+
 Sub btnRead_click()
+    If Not KCL.CanExecute("ProductDocument") Then Exit Sub
     If PDM Is Nothing Then Set PDM = New Cls_PDM
-    If PDM.CurrentProduct Is Nothing Then Set PDM.CurrentProduct = KCL.defPrd()
-    Dim Prd2Read As Object
-    Set Prd2Read = PDM.CurrentProduct
-    If Not Prd2Read Is Nothing Then
-        If gws Is Nothing Then Set XLM = New Cls_XLM
-        Dim bomlns() As Bomline
-        bomlns = PDM.GetReviseItems(Prd2Read)
-        XLM.push2XL_rvData bomlns
-        xlApp.Visible = True
-    End If
+    
+    ' Ã¿´Î¶ÁÈ¡ÖØĞÂÈ·ÈÏÄ¿±ê²úÆ·£¬·ÀÖ¹ÇĞ»»×Ü³Éºó¶ÁÈ¡¾É»º´æ
+    Dim Prd2Read As Object: Set Prd2Read = KCL.defPrd()
+    If Prd2Read Is Nothing Then Exit Sub
+    Set PDM.CurrentProduct = Prd2Read
+    
+    If XLM Is Nothing Then Set XLM = New Cls_XLM
+    Dim bomlns() As Bomline
+    bomlns = PDM.GetReviseItems(Prd2Read)
+    XLM.push2XL_rvData bomlns
     Set Prd2Read = Nothing
 End Sub
+
 Sub btnWrite_click()
+    If Not KCL.CanExecute("ProductDocument") Then Exit Sub
     On Error GoTo ErrorHandler
-    If gws Is Nothing Then
-        Err.Description = "Excelé”™è¯¯ï¼Œè¯·å…ˆè¯»å–å±æ€§"
-        Err.Raise vbObjectError + 1
-    End If
-    If PDM Is Nothing Then Set PDM = New Cls_PDM
-    If PDM.CurrentProduct Is Nothing Then Exit Sub
     
+    ' 1. ¶¯Ì¬»ñÈ¡µ±Ç°¼¤»îµÄ Excel ±í¸ñ£¨Ö§³Ö±£´æ¹Ø±ÕºóÖØĞÂ´ò¿ªĞ´»Ø£©
+    Dim xlWs As Object
+    On Error Resume Next
+    Dim extApp As Object: Set extApp = GetObject(, "Excel.Application")
+    If Not extApp Is Nothing Then
+        Set xlWs = extApp.ActiveSheet
+        Set xlApp = extApp
+        Set gws = xlWs
+    End If
+    On Error GoTo ErrorHandler
+    
+    If xlWs Is Nothing Then
+        MsgBox "Î´¼ì²âµ½´ò¿ªµÄ Excel ÊôĞÔĞŞ¶©±í£¡", vbExclamation, "ÌáÊ¾"
+        Exit Sub
+    End If
+    
+    If XLM Is Nothing Then Set XLM = New Cls_XLM
+    If Trim$(CStr(xlWs.Cells(1, MapRV.UID).Value)) <> "UID" Then
+        MsgBox "µ±Ç°¹¤×÷±í [" & xlWs.Name & "] ²»ÊÇÓĞĞ§µÄÊôĞÔĞŞ¶©±í£¨È±ÉÙ UID ÁĞ£©£¡", vbExclamation, "Ğ£ÑéÊ§°Ü"
+        Exit Sub
+    End If
+    
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
     Dim prd2rv As Object: Set prd2rv = PDM.CurrentProduct
-    Dim lastRow As Long: lastRow = gws.Cells(gws.rows.count, MapRV.UID).End(xlUp).row
+    If prd2rv Is Nothing Then Set prd2rv = CATIA.ActiveDocument.Product
+    
+    ' 2. Ò»´ÎĞÔÕû¿é¶ÁÈëÄÚ´æ¶şÎ¬Êı×é£¬Ïû³ıÖğ¸ñ COM Í¨ĞÅ
+    Dim uidCol As Long: uidCol = MapRV.UID
+    Dim lastRow As Long: lastRow = xlWs.Cells(xlWs.rows.count, uidCol).End(xlUp).row
     If lastRow < 2 Then Exit Sub
     
+    Dim rawArr As Variant: rawArr = xlWs.Range(xlWs.Cells(2, 1), xlWs.Cells(lastRow, uidCol)).Value
     Dim dictSync As Object: Set dictSync = KCL.InitDic(vbBinaryCompare)
     Dim r As Long, uid_value As String
-    Dim prop2rv As Cls_PropInfo
     
-    For r = 2 To lastRow
-        uid_value = Trim$(CStr(gws.Cells(r, MapRV.UID).Value))
+    For r = 1 To UBound(rawArr, 1)
+        uid_value = Trim$(CStr(rawArr(r, uidCol)))
         If uid_value <> "" And Not dictSync.Exists(uid_value) Then
-            Set prop2rv = New Cls_PropInfo
-            prop2rv.pn = Trim$(CStr(gws.Cells(r, MapRV.pn).Value))
-            prop2rv.nom = Trim$(CStr(gws.Cells(r, MapRV.nom).Value))
-            prop2rv.def = Trim$(CStr(gws.Cells(r, MapRV.def).Value))
-            prop2rv.inst = Trim$(CStr(gws.Cells(r, MapRV.inst).Value))
-            prop2rv.mat = Trim$(CStr(gws.Cells(r, MapRV.mat).Value))
-            prop2rv.dens = Trim$(CStr(gws.Cells(r, MapRV.dens).Value))
-            prop2rv.xlrow_rv = r
+            Dim prop2rv As Cls_PropInfo: Set prop2rv = New Cls_PropInfo
+            prop2rv.pn = Trim$(CStr(rawArr(r, MapRV.pn)))
+            prop2rv.nom = Trim$(CStr(rawArr(r, MapRV.nom)))
+            prop2rv.def = Trim$(CStr(rawArr(r, MapRV.def)))
+            prop2rv.inst = Trim$(CStr(rawArr(r, MapRV.inst)))
+            prop2rv.mat = Trim$(CStr(rawArr(r, MapRV.mat)))
+            prop2rv.dens = Trim$(CStr(rawArr(r, MapRV.dens)))
+            prop2rv.xlrow_rv = r + 1
             dictSync.Add uid_value, prop2rv
         End If
     Next r
-    ' å¤ç”¨å…¨æ ‘åŒæ­¥å¼•æ“ï¼ˆsyncInstName è®¾ä¸º Falseï¼Œä¼˜å…ˆä¿ç•™ç”¨æˆ·åœ¨â€œæ›´æ”¹å®ä¾‹åâ€åˆ—è¾“å…¥çš„è‡ªå®šä¹‰åç§°ï¼‰
+    
     Dim resMsg As String
-    resMsg = PDM.SyncBomToCatia(prd2rv, dictSync, gws, MapRV.UID, False)
-    Set prd2rv = Nothing
-    MsgBox resMsg, vbInformation, "å±æ€§å†™å›ç»“æœ"
+    resMsg = PDM.SyncBomToCatia(prd2rv, dictSync, xlWs, uidCol, False)
+    MsgBox resMsg, vbInformation, "ÊôĞÔĞ´»Ø½á¹û"
     Exit Sub
 
 ErrorHandler:
-    MsgBox Err.Description, vbCritical
-    Err.Clear
+    MsgBox "ÊôĞÔĞ´»ØÒì³££º" & Err.Description, vbCritical, "´íÎó"
 End Sub
+

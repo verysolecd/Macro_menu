@@ -1,14 +1,15 @@
+Attribute VB_Name = "DRW_ExPDF"
 '{GP:5}
 '{EP:ExportPDF}
-'{Caption:å¯¼å‡ºPDF}
-'{ControlTipText: ä¸€é”®å¯¼å‡ºPDF}
-'{èƒŒæ™¯é¢œè‰²: 12648447}
+'{Caption:µ¼³öPDF}
+'{ControlTipText: Ò»¼üµ¼³öPDF}
+'{±³¾°ÑÕÉ«: 12648447}
 
-' %UI Label lbL_jpzcs  é”®ç›˜é€ è½¦æ‰‹å‡ºå“
-' %UI CheckBox chk_path  æ˜¯å¦å¯¼å‡ºåˆ°å½“å‰è·¯å¾„
-' %UI CheckBox  chk_save  æ˜¯å¦ä¿å­˜å½“å‰å›¾çº¸
-' %UI Button btnOK  ç¡®å®š
-' %UI Button btncancel  å–æ¶ˆ
+' %UI Label lbL_jpzcs  ¼üÅÌÔì³µÊÖ³öÆ·
+' %UI CheckBox chk_path  ÊÇ·ñµ¼³öµ½µ±Ç°Â·¾¶
+' %UI CheckBox  chk_save  ÊÇ·ñ±£´æµ±Ç°Í¼Ö½
+' %UI Button btnOK  È·¶¨
+' %UI Button btncancel  È¡Ïû
 
 '------------------------------------------------
 Option Explicit
@@ -16,7 +17,7 @@ Option Explicit
 Private Const mdlname As String = "DRW_ExPDF"
 Sub ExportPDF()
 If Not CanExecute("DrawingDocument") Then Exit Sub
-'On Error Resume Next ' ä¸´æ—¶å¼€å¯é”™è¯¯å¤„ç†
+'On Error Resume Next ' ÁÙÊ±¿ªÆô´íÎó´¦Àí
  Err.Number = 0
  Dim oWD: Set oWD = KCL.new_spWD(mdlname): oWD.Show
  If LCase(oWD.btnClicked) <> "btnok" Then Exit Sub
@@ -33,7 +34,7 @@ If Not CanExecute("DrawingDocument") Then Exit Sub
         DraftMgr.PutAttr "DimDesignMode", False
         DraftMgr.Commit
    If oWD.Results("chk_save") Then oDoc.Save
-        Dim filePath(2) '0=è·¯å¾„ï¼Œ1=nameï¼Œ2=extname
+        Dim filePath(2) '0=Â·¾¶£¬1=name£¬2=extname
         filePath(0) = opath
         filePath(1) = Replace(UCase(oDoc.Name), UCase(".CATDrawing"), "_") & KCL.timestamp("day") & "_"
         filePath(2) = "pdf"
@@ -44,3 +45,5 @@ If Not CanExecute("DrawingDocument") Then Exit Sub
     DraftMgr.Commit
 On Error GoTo 0
 End Sub
+
+

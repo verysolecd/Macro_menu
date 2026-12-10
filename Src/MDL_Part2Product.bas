@@ -1,8 +1,9 @@
-' æ£€æŸ¥é›¶ä»¶æ–‡æ¡£ä¸­æ˜¯å¦å­˜åœ¨å·¦æ‰‹åæ ‡ç³»
+Attribute VB_Name = "MDL_Part2Product"
+' ¼ì²éÁã¼şÎÄµµÖĞÊÇ·ñ´æÔÚ×óÊÖ×ø±êÏµ
 '{Gp:4}
 '{Ep:isLhcoord}
-'{Caption:é›¶ä»¶è½¬äº§å“}
-'{ControlTipText:æ­¤æŒ‰é’®å°†å¤šå®ä½“é›¶ä»¶è½¬åŒ–ä¸ºäº§å“}
+'{Caption:Áã¼ş×ª²úÆ·}
+'{ControlTipText:´Ë°´Å¥½«¶àÊµÌåÁã¼ş×ª»¯Îª²úÆ·}
 '{BackColor:}
 Option Explicit
 
@@ -15,15 +16,15 @@ Sub isLhcoord()
     Dim LeafItems As Collection: Set LeafItems = Get_LeafItemLst(pt.bodies)
     Dim msg As String
     If LeafItems Is Nothing Then
-        msg = "æ²¡æœ‰å¯å¤åˆ¶çš„å…ƒç´ ï¼"
+        msg = "Ã»ÓĞ¿É¸´ÖÆµÄÔªËØ£¡"
         MsgBox msg, vbOKOnly + vbExclamation
         Exit Sub
     End If
-    msg = LeafItems.count & " ä¸ªå¯å¤åˆ¶çš„å…ƒç´ ã€‚" & vbNewLine & _
-          "è¯·æŒ‡å®šç²˜è´´çš„ç±»å‹" & vbNewLine & vbNewLine & _
-          "æ˜¯ : å¸¦é“¾æ¥çš„ç»“æœ(As Result With Link)" & vbNewLine & _
-          "å¦ : ä½œä¸ºç»“æœ(As Result)" & vbNewLine & _
-          "å–æ¶ˆ : å®ä¸­æ­¢"
+    msg = LeafItems.count & " ¸ö¿É¸´ÖÆµÄÔªËØ¡£" & vbNewLine & _
+          "ÇëÖ¸¶¨Õ³ÌùµÄÀàĞÍ" & vbNewLine & vbNewLine & _
+          "ÊÇ : ´øÁ´½ÓµÄ½á¹û(As Result With Link)" & vbNewLine & _
+          "·ñ : ×÷Îª½á¹û(As Result)" & vbNewLine & _
+          "È¡Ïû : ºêÖĞÖ¹"
     Dim PasteType As String
     Select Case MsgBox(msg, vbQuestion + vbYesNoCancel)
         Case vbYes
@@ -39,8 +40,8 @@ Sub isLhcoord()
     Call ToProduct(TopDoc, LeafItems, PasteType)
     Call UpdateScene(BaseScene)
     TopDoc.Product.Update
-    'Debug.Print "æ—¶é—´:" & KCL.SW_GetTime & "s"
-    MsgBox "å®Œæˆ"
+    'Debug.Print "Ê±¼ä:" & KCL.SW_GetTime & "s"
+    MsgBox "Íê³É"
 End Sub
 
 Private Sub ToProduct(ByVal TopDoc As ProductDocument, _
@@ -231,3 +232,7 @@ End Function
 Private Function GetViewPnt3D() As Viewpoint3D
     Set GetViewPnt3D = CATIA.ActiveWindow.ActiveViewer.Viewpoint3D
 End Function
+
+
+
+

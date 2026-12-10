@@ -1,3 +1,4 @@
+Attribute VB_Name = "DRW_viewBOM_drawing_template"
 Private Const mdlname As String = "DRW_viewBOM_drawing_template"
 Sub Main()
     CATIA.RefreshDisplay = False
@@ -5,23 +6,23 @@ Sub Main()
    fmt = Array("Number", "Part Number", "Quantity", "Nomenclature", "Definition", "Material", "Product Description")
     Dim tmpPath: tmpPath = CATIA.SystemService.Environ("TEMP") & "\bom_temp.md"
     Debug.Print tmpPath
-' 2. è·å–è§†å›¾ä¸äº§å“
+' 2. »ñÈ¡ÊÓÍ¼Óë²úÆ·
     Dim oSheet: Set oSheet = CATIA.ActiveDocument.sheets.ActiveSheet
     Dim oView: Set oView = oSheet.Views.ActiveView
     Dim iScene: Set iScene = oView.GenerativeBehavior.Document
-    If iScene Is Nothing Then MsgBox "æ²¡æœ‰å…³è”çš„Product": Exit Sub
+    If iScene Is Nothing Then MsgBox "Ã»ÓĞ¹ØÁªµÄProduct": Exit Sub
     If TypeName(iScene) = "ProductScene" Then
         iScene.Parent.Parent
     ElseIf TypeName(iScene) = "Product" Then
     End If
     Dim oprd: Set oprd = oView.GenerativeBehavior.Document
-    If oprd Is Nothing Then MsgBox "æ²¡æœ‰å…³è”çš„ Product": Exit Sub
-' 3. å¯¼å‡ºå¹¶å¤„ç†æ•°æ®
+    If oprd Is Nothing Then MsgBox "Ã»ÓĞ¹ØÁªµÄ Product": Exit Sub
+' 3. µ¼³ö²¢´¦ÀíÊı¾İ
     oprd.GetItem("BillOfMaterial").SetSecondaryFormat fmt
     oprd.GetItem("BillOfMaterial").Print "TXT", tmpPath, oprd
-    Dim flatData: flatData = GetSortedBOM(tmpPath) ' è·å–å¤„ç†å¥½å¹¶æ’åºçš„æ•°æ®
+    Dim flatData: flatData = GetSortedBOM(tmpPath) ' »ñÈ¡´¦ÀíºÃ²¢ÅÅĞòµÄÊı¾İ
     If IsEmpty(flatData) Then Exit Sub
-    ' 4. æ›´æ–°è¡¨æ ¼
+    ' 4. ¸üĞÂ±í¸ñ
     Dim tbl, r, c
     Err.Clear: Set tbl = oView.Tables.item("GenBOM")
     If Err.Number = 0 Then oView.Selection.Clear: oView.Selection.Add tbl: oView.Selection.Delete
@@ -35,16 +36,16 @@ Sub Main()
     CATIA.RefreshDisplay = True
 End Sub
 
-' --- æ ¸å¿ƒå¤„ç†å‡½æ•° (è¯»å– + è§£æ + æ’åº) ---
+' --- ºËĞÄ´¦Àíº¯Êı (¶ÁÈ¡ + ½âÎö + ÅÅĞò) ---
 Function GetSortedBOM(fPath)
     Dim fso, ts, rawLines, i, validRows(), vCount, line
     Set fso = CreateObject("Scripting.FileSystemObject")
     If Not fso.FileExists(fPath) Then Exit Function
     
-    ' è¯»å–æ‰€æœ‰è¡Œ
+    ' ¶ÁÈ¡ËùÓĞĞĞ
     Set ts = fso.OpenTextFile(fPath, 1): rawLines = Split(ts.ReadAll, vbCrLf): ts.Close
     
-    ' ç­›é€‰æœ‰æ•ˆè¡Œ (Recapitulation ä¹‹å, ä»¥ | å¼€å¤´ä½†ä¸æ˜¯é +-- è¡Œ)
+    ' É¸Ñ¡ÓĞĞ§ĞĞ (Recapitulation Ö®ºó, ÒÔ | ¿ªÍ·µ«²»ÊÇ·Ç +-- ĞĞ)
     ReDim validRows(UBound(rawLines))
     Dim isBody: isBody = False
     vCount = 0
@@ -59,7 +60,7 @@ Function GetSortedBOM(fPath)
     
     If vCount = 0 Then Exit Function
     
-    ' è½¬ä¸º 2D çŸ©é˜µ (1-based fit for CATIA Table)
+    ' ×ªÎª 2D ¾ØÕó (1-based fit for CATIA Table)
     Dim r, c, colCount, mat
     colCount = UBound(validRows(0)) + 1
     ReDim mat(vCount, colCount)
@@ -70,13 +71,13 @@ Function GetSortedBOM(fPath)
         Next
     Next
     
-    ' å†’æ³¡æ’åº (ä»ç¬¬2è¡Œå¼€å§‹ï¼Œè·³è¿‡æ ‡é¢˜)
+    ' Ã°ÅİÅÅĞò (´ÓµÚ2ĞĞ¿ªÊ¼£¬Ìø¹ı±êÌâ)
     Dim j, k, tmp
     For r = 2 To vCount
         For j = r + 1 To vCount
-            ' æ¯”è¾ƒç¬¬1åˆ— (Number)
+            ' ±È½ÏµÚ1ÁĞ (Number)
             If ShouldSwap(mat(r, 1), mat(j, 1)) Then
-                For k = 1 To colCount ' äº¤æ¢æ•´è¡Œ
+                For k = 1 To colCount ' ½»»»ÕûĞĞ
                     tmp = mat(r, k): mat(r, k) = mat(j, k): mat(j, k) = tmp
                 Next
             End If
@@ -85,22 +86,22 @@ Function GetSortedBOM(fPath)
     GetSortedBOM = mat
 End Function
 
-' --- è¾…åŠ©ï¼šè¡Œåˆ†å‰² ---
+' --- ¸¨Öú£ºĞĞ·Ö¸î ---
 Function SplitLine(s)
-    s = Mid(s, 2, Len(s) - 2) ' å»å¤´å°¾ |
+    s = Mid(s, 2, Len(s) - 2) ' È¥Í·Î² |
     Dim arr: arr = Split(s, "|")
     Dim i: For i = 0 To UBound(arr): arr(i) = Trim(arr(i)): Next
     SplitLine = arr
 End Function
 
-' --- è¾…åŠ©ï¼šæ’åºé€»è¾‘ (æ•°å­—ä¼˜å…ˆ > æ–‡æœ¬ > ç©ºå€¼å«åº•) ---
+' --- ¸¨Öú£ºÅÅĞòÂß¼­ (Êı×ÖÓÅÏÈ > ÎÄ±¾ > ¿ÕÖµµæµ×) ---
 Function ShouldSwap(v1, v2)
     ShouldSwap = False
     Dim e1: e1 = (v1 = "")
     Dim e2: e2 = (v2 = "")
     
-    If e1 And Not e2 Then ShouldSwap = True: Exit Function ' v1ç©ºï¼Œå¾€åæ’
-    If e2 Then Exit Function                               ' v2ç©ºï¼Œä¸åŠ¨ï¼ˆv1åœ¨v2å‰ï¼‰
+    If e1 And Not e2 Then ShouldSwap = True: Exit Function ' v1¿Õ£¬ÍùºóÅÅ
+    If e2 Then Exit Function                               ' v2¿Õ£¬²»¶¯£¨v1ÔÚv2Ç°£©
     
     If IsNumeric(v1) And IsNumeric(v2) Then
         If CDbl(v1) > CDbl(v2) Then ShouldSwap = True
@@ -110,7 +111,7 @@ Function ShouldSwap(v1, v2)
 End Function
 
 ' ------------------------------------------------------------------
-' Sub: äºŒç»´æ•°ç»„æ’åº (Bubble Sort)
-' sortCol: æ’åºåˆ—ç´¢å¼• (1-based)
-' hasHeader: æ˜¯å¦åŒ…å«æ ‡é¢˜è¡Œ
+' Sub: ¶şÎ¬Êı×éÅÅĞò (Bubble Sort)
+' sortCol: ÅÅĞòÁĞË÷Òı (1-based)
+' hasHeader: ÊÇ·ñ°üº¬±êÌâĞĞ
 ' ------------------------------------------------------------------

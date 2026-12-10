@@ -1,16 +1,17 @@
-'------å®ä¿¡æ¯---------------------------------
+Attribute VB_Name = "ASM_ChildMng"
+'------ºêĞÅÏ¢---------------------------------
 '{GP:3}
 '{EP:ChildMng}
-'{Caption:å­äº§å“ç®¡ç†}
-'{ControlTipText: å¤åˆ¶é»è´´å’Œåˆ é™¤å­äº§å“}
+'{Caption:×Ó²úÆ·¹ÜÀí}
+'{ControlTipText: ¸´ÖÆğ¤ÌùºÍÉ¾³ı×Ó²úÆ·}
 '{BackColor:}
-'------æ§ä»¶ä¿¡æ¯------------------------------
-' %UI Label lbL_jpzcs  é”®ç›˜é€ è½¦æ‰‹å‡ºå“
-' %UI Label lbL_tip ç‚¹å‡»åŠŸèƒ½å,ä¾æ¬¡é€‰æ‹©æºäº§å“â†’ç›®æ ‡äº§å“
-' %UI Button btn_leafcopy å¤åˆ¶æ‰€æœ‰leaf
-' %UI Button btn_copy å¤åˆ¶åé»è´´
-' %UI Button btn_delete åˆ é™¤å­ä»¶
-' %UI Button btn_cancel å–æ¶ˆ
+'------¿Ø¼şĞÅÏ¢------------------------------
+' %UI Label lbL_jpzcs  ¼üÅÌÔì³µÊÖ³öÆ·
+' %UI Label lbL_tip µã»÷¹¦ÄÜºó,ÒÀ´ÎÑ¡ÔñÔ´²úÆ·¡úÄ¿±ê²úÆ·
+' %UI Button btn_leafcopy ¸´ÖÆËùÓĞleaf
+' %UI Button btn_copy ¸´ÖÆºóğ¤Ìù
+' %UI Button btn_delete É¾³ı×Ó¼ş
+' %UI Button btn_cancel È¡Ïû
 
 Option Explicit
 Private mWD As Cls_DynaWD
@@ -38,14 +39,14 @@ Sub btn_copy_click()
     On Error GoTo ErrorHandler
     Call KCL.CATquick(False)
     
-    imsg = "è¯·å…ˆç‚¹å‡»é€‰æ‹©æºçˆ¶äº§å“ï¼Œå†ç‚¹å‡»é€‰æ‹©ç›®æ ‡çˆ¶äº§å“"
+    imsg = "ÇëÏÈµã»÷Ñ¡ÔñÔ´¸¸²úÆ·£¬ÔÙµã»÷Ñ¡ÔñÄ¿±ê¸¸²úÆ·"
     filter(0) = "Product"
     Dim sourcePrd As Object: Set sourcePrd = KCL.SelectItem(imsg, filter)
     If sourcePrd Is Nothing Then GoTo SafeExit
     
     Dim children As Products: Set children = sourcePrd.Products
     If children.count = 0 Then
-        MsgBox "æ‰€é€‰äº§å“ä¸‹æ²¡æœ‰å­ä»¶ï¼", vbInformation, "æç¤º"
+        MsgBox "ËùÑ¡²úÆ·ÏÂÃ»ÓĞ×Ó¼ş£¡", vbInformation, "ÌáÊ¾"
         GoTo SafeExit
     End If
     
@@ -56,7 +57,7 @@ Sub btn_copy_click()
     msel.Copy
     msel.Clear
     
-    imsg = "è¯·ç‚¹å‡»é€‰æ‹©ç›®æ ‡çˆ¶äº§å“"
+    imsg = "Çëµã»÷Ñ¡ÔñÄ¿±ê¸¸²úÆ·"
     Dim targetPrd As Object: Set targetPrd = KCL.SelectItem(imsg, filter)
     If Not targetPrd Is Nothing Then
         msel.Add targetPrd
@@ -70,21 +71,21 @@ SafeExit:
 
 ErrorHandler:
     Call KCL.CATquick(True)
-    MsgBox "CATIA ç¨‹åºé”™è¯¯ï¼š" & Err.Description, vbCritical
+    MsgBox "CATIA ³ÌĞò´íÎó£º" & Err.Description, vbCritical
 End Sub
 
 Sub btn_delete_click()
     initmVar
     msel.Clear
     Dim imsg As String, filter(0)
-    imsg = "è¯·é€‰æ‹©è¦æ¸…ç©ºå­ä»¶çš„çˆ¶çº§äº§å“"
+    imsg = "ÇëÑ¡ÔñÒªÇå¿Õ×Ó¼şµÄ¸¸¼¶²úÆ·"
     filter(0) = "Product"
     Dim isel As Object: Set isel = KCL.SelectItem(imsg, filter)
     If isel Is Nothing Then Exit Sub
     
     Dim children As Products: Set children = isel.Products
     If children.count = 0 Then
-        MsgBox "è¯¥äº§å“ä¸‹æ²¡æœ‰å­ä»¶ï¼", vbInformation, "æç¤º"
+        MsgBox "¸Ã²úÆ·ÏÂÃ»ÓĞ×Ó¼ş£¡", vbInformation, "ÌáÊ¾"
         Exit Sub
     End If
     
@@ -93,8 +94,8 @@ Sub btn_delete_click()
         msel.Add children.item(i)
     Next i
     
-    imsg = "å°†åˆ é™¤ [" & isel.ReferenceProduct.partNumber & " / " & isel.Name & "] ä¸‹çš„æ‰€æœ‰å­äº§å“ï¼Œæ‚¨ç¡®è®¤å—ï¼Ÿ"
-    If MsgBox(imsg, vbYesNo + vbExclamation, "åˆ é™¤ç¡®è®¤") = vbYes Then
+    imsg = "½«É¾³ı [" & isel.ReferenceProduct.partNumber & " / " & isel.Name & "] ÏÂµÄËùÓĞ×Ó²úÆ·£¬ÄúÈ·ÈÏÂğ£¿"
+    If MsgBox(imsg, vbYesNo + vbExclamation, "É¾³ıÈ·ÈÏ") = vbYes Then
         On Error Resume Next
         msel.Delete
         msel.Clear
@@ -111,7 +112,7 @@ Sub btn_leafcopy_click()
     On Error GoTo ErrorHandler
     Call KCL.CATquick(False)
     
-    imsg = "è¯·å…ˆç‚¹å‡»é€‰æ‹©æºçˆ¶äº§å“ï¼Œå†ç‚¹å‡»é€‰æ‹©ç›®æ ‡çˆ¶äº§å“"
+    imsg = "ÇëÏÈµã»÷Ñ¡ÔñÔ´¸¸²úÆ·£¬ÔÙµã»÷Ñ¡ÔñÄ¿±ê¸¸²úÆ·"
     filter(0) = "Product"
     Dim sourcePrd As Object: Set sourcePrd = KCL.SelectItem(imsg, filter)
     If sourcePrd Is Nothing Then GoTo SafeExit
@@ -119,13 +120,13 @@ Sub btn_leafcopy_click()
     msel.Add sourcePrd
     msel.Search "CATProductSearch.Part,sel"
     If msel.count = 0 Then
-        MsgBox "æœªæœç´¢åˆ°åº•å±‚é›¶ä»¶ï¼ˆLeafï¼‰ï¼", vbInformation, "æç¤º"
+        MsgBox "Î´ËÑË÷µ½µ×²ãÁã¼ş£¨Leaf£©£¡", vbInformation, "ÌáÊ¾"
         GoTo SafeExit
     End If
     msel.Copy
     msel.Clear
     
-    imsg = "è¯·ç‚¹å‡»é€‰æ‹©ç›®æ ‡çˆ¶äº§å“"
+    imsg = "Çëµã»÷Ñ¡ÔñÄ¿±ê¸¸²úÆ·"
     Dim targetPrd As Object: Set targetPrd = KCL.SelectItem(imsg, filter)
     If Not targetPrd Is Nothing Then
         msel.Add targetPrd
@@ -139,7 +140,7 @@ SafeExit:
 
 ErrorHandler:
     Call KCL.CATquick(True)
-    MsgBox "CATIA ç¨‹åºé”™è¯¯ï¼š" & Err.Description, vbCritical
+    MsgBox "CATIA ³ÌĞò´íÎó£º" & Err.Description, vbCritical
 End Sub
 
 Sub btn_cancel_click()
@@ -147,3 +148,4 @@ Sub btn_cancel_click()
     If Not mWD Is Nothing Then Set mWD = Nothing
     On Error GoTo 0
 End Sub
+

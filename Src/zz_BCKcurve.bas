@@ -1,39 +1,40 @@
+Attribute VB_Name = "zz_BCKcurve"
 'Private Const TYPE_CURVE As Long = 3
 'Private Const TYPE_SWEEP As Long = 7
 '
 'Sub rmCrv()
-'    If CATIA.Windows.count < 1 Then MsgBox "æ²¡æœ‰æ‰“å¼€çš„çª—å£": Exit Sub
+'    If CATIA.Windows.count < 1 Then MsgBox "Ã»ÓÐ´ò¿ªµÄ´°¿Ú": Exit Sub
 '    Dim oDoc:  Set oDoc = CATIA.ActiveDocument
 '    Dim oprt:  Set oprt = KCL.get_workPartDoc.part
 '    Dim osel:  Set osel = oDoc.Selection
 '    Dim HSF:   Set HSF = oDoc.part.HybridShapeFactory
 '    CATIA.RefreshDisplay = False
 '    CATIA.HSOSynchronized = False
-'    ' â•â• Step 1: Search èŽ·å–æ‰€æœ‰ Sweepï¼Œæå–å¼•ç”¨æ›²çº¿ â•â•
+'    ' ¨T¨T Step 1: Search »ñÈ¡ËùÓÐ Sweep£¬ÌáÈ¡ÒýÓÃÇúÏß ¨T¨T
 '    Dim refSet: Set refSet = KCL.InitDic
 '    Dim sweeps: Set sweeps = KCL.Initlst
 '    osel.Clear
-'    osel.Search "CATGMOSearch.Surface,all" ' Sweep æ˜¯æ›²é¢çš„å­ç±»åž‹,æˆ–è®¸å¯ä»¥ä½¿ç”¨
+'    osel.Search "CATGMOSearch.Surface,all" ' Sweep ÊÇÇúÃæµÄ×ÓÀàÐÍ,»òÐí¿ÉÒÔÊ¹ÓÃ
 '    'osel.Search "CATPrtSearch.HybridShapeSweep,all"
 '    Dim i
 '    For i = 1 To osel.count
 '        Dim shp: Set shp = osel.item(i).Value
 '        If HSF.GetGeometricalFeatureType(shp) = TYPE_SWEEP Then sweeps.Add shp
 '    Next
-'    ' è§£æžæ¯ä¸ª Sweep å¼•ç”¨çš„å¼•å¯¼çº¿ï¼ˆReference â†’ Shape ä»éœ€ Resolveï¼‰
+'    ' ½âÎöÃ¿¸ö Sweep ÒýÓÃµÄÒýµ¼Ïß£¨Reference ¡ú Shape ÈÔÐè Resolve£©
 '    Dim sw, crv
 '    For Each sw In sweeps
 '        Set crv = Resolve(osel, sw.FirstGuideCrv)
 '        If Not crv Is Nothing Then refSet(KCL.GetInternalName(crv)) = 1
 '    Next
-'    ' â•â• Step 2: Search èŽ·å–æ‰€æœ‰æ›²çº¿ â•â•
+'    ' ¨T¨T Step 2: Search »ñÈ¡ËùÓÐÇúÏß ¨T¨T
 '    osel.Clear
 '    osel.Search "CATGMOSearch.Curve,all"
 '    Dim curves: Set curves = KCL.Initlst
 '    For i = 1 To osel.count
 '        curves.Add osel.item(i).Value
 '    Next
-'    ' â•â• Step 3: æ‰¹é‡é€‰ä¸­æœªå¼•ç”¨æ›²çº¿ â†’ ä¸€æ¬¡åˆ é™¤ â•â•
+'    ' ¨T¨T Step 3: ÅúÁ¿Ñ¡ÖÐÎ´ÒýÓÃÇúÏß ¡ú Ò»´ÎÉ¾³ý ¨T¨T
 '    osel.Clear
 '    Dim c
 '    For Each c In curves
@@ -67,30 +68,30 @@
 '
 '
 ''==============================================================================
-'' rmCrv - åˆ é™¤æœªè¢« Sweep å¼•ç”¨çš„æ›²çº¿
+'' rmCrv - É¾³ýÎ´±» Sweep ÒýÓÃµÄÇúÏß
 ''
-'' è®¾è®¡å“²å­¦:
-''   1. ä¸€æ¬¡éåŽ†ï¼Œå¤šæ¬¡è¿‡æ»¤ â€” é€’å½’åªå‘ç”Ÿä¸€æ¬¡
-''   2. é˜¶æ®µåˆ†ç¦» â€” æ”¶é›†ã€åˆ†æžã€è¡ŒåŠ¨ï¼Œå„å¸å…¶èŒ
-''   3. é­”æ³•æ•°å­—å‘½å â€” æ„å›¾è‡ªæ˜Ž
-''   4. å‰¯ä½œç”¨éš”ç¦» â€” åˆ é™¤æ“ä½œé›†ä¸­åœ¨æœ€åŽä¸€æ­¥
+'' Éè¼ÆÕÜÑ§:
+''   1. Ò»´Î±éÀú£¬¶à´Î¹ýÂË ¡ª µÝ¹éÖ»·¢ÉúÒ»´Î
+''   2. ½×¶Î·ÖÀë ¡ª ÊÕ¼¯¡¢·ÖÎö¡¢ÐÐ¶¯£¬¸÷Ë¾ÆäÖ°
+''   3. Ä§·¨Êý×ÖÃüÃû ¡ª ÒâÍ¼×ÔÃ÷
+''   4. ¸±×÷ÓÃ¸ôÀë ¡ª É¾³ý²Ù×÷¼¯ÖÐÔÚ×îºóÒ»²½
 ''==============================================================================
 'Private Const TYPE_CURVE As Long = 3
 'Private Const TYPE_SWEEP As Long = 7
 '
 'Sub rmCrv()
-'    If CATIA.Windows.count < 1 Then MsgBox "æ²¡æœ‰æ‰“å¼€çš„çª—å£": Exit Sub
+'    If CATIA.Windows.count < 1 Then MsgBox "Ã»ÓÐ´ò¿ªµÄ´°¿Ú": Exit Sub
 '
 '    Dim oDoc:  Set oDoc = CATIA.ActiveDocument
 '    Dim oprt:  Set oprt = KCL.get_workPartDoc.part
 '    Dim osel:  Set osel = oDoc.Selection
 '    Dim HSF:   Set HSF = oDoc.part.HybridShapeFactory
 '
-'    ' â”€â”€ Phase 1: ä¸€æ¬¡éåŽ†ï¼Œæ”¶é›†æ‰€æœ‰å€™é€‰ Shape â”€â”€
+'    ' ©¤©¤ Phase 1: Ò»´Î±éÀú£¬ÊÕ¼¯ËùÓÐºòÑ¡ Shape ©¤©¤
 '    Dim allShapes: Set allShapes = KCL.Initlst
 '   Gather allShapes, oprt, HSF
 '
-'    ' â”€â”€ Phase 2: ä»Ž Sweep ä¸­æå–è¢«å¼•ç”¨çš„æ›²çº¿ â”€â”€
+'    ' ©¤©¤ Phase 2: ´Ó Sweep ÖÐÌáÈ¡±»ÒýÓÃµÄÇúÏß ©¤©¤
 '    Dim Dict_ref: Set Dict_ref = KCL.InitDic
 '    Dim shp, crv
 '
@@ -98,15 +99,15 @@
 '        If HSF.GetGeometricalFeatureType(shp) = TYPE_SWEEP Then
 '            On Error Resume Next
 '            Set shp = Resolve(osel, shp)
-'            Set crv = Nothing ' æ³›åž‹ â†’ çœŸå®žç±»åž‹
-'            Set crv = Resolve(osel, shp.FirstGuideCrv)      ' Reference â†’ Shape
+'            Set crv = Nothing ' ·ºÐÍ ¡ú ÕæÊµÀàÐÍ
+'            Set crv = Resolve(osel, shp.FirstGuideCrv)      ' Reference ¡ú Shape
 '            If Not crv Is Nothing Then Dict_ref(KCL.GetInternalName(crv)) = 1
 '            Error.Clear
 '            On Error GoTo 0
 '        End If
 '    Next
 '
-'    ' â”€â”€ Phase 3: æ”¶é›†æœªè¢«å¼•ç”¨çš„æ›²çº¿ â”€â”€
+'    ' ©¤©¤ Phase 3: ÊÕ¼¯Î´±»ÒýÓÃµÄÇúÏß ©¤©¤
 '    Dim toDelete: Set toDelete = KCL.Initlst
 '    For Each shp In allShapes
 '        If HSF.GetGeometricalFeatureType(shp) = TYPE_CURVE Then
@@ -114,7 +115,7 @@
 '        End If
 '    Next
 '
-'    ' â”€â”€ Phase 4: é›†ä¸­åˆ é™¤ â”€â”€
+'    ' ©¤©¤ Phase 4: ¼¯ÖÐÉ¾³ý ©¤©¤
 '    CATIA.RefreshDisplay = False
 '    Dim itm
 '    For Each itm In toDelete
@@ -124,9 +125,9 @@
 '    CATIA.RefreshDisplay = True
 'End Sub
 '
-''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-'' Gather â€” é€’å½’æ”¶é›†æ‰€æœ‰ Curve å’Œ Sweepï¼Œé€’å½’åªåœ¨è¿™ä¸€å¤„å‘ç”Ÿ
-''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
+'' Gather ¡ª µÝ¹éÊÕ¼¯ËùÓÐ Curve ºÍ Sweep£¬µÝ¹éÖ»ÔÚÕâÒ»´¦·¢Éú
+''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
 'Private Sub Gather(lst, iHB, HSF)
 '    On Error Resume Next
 '    Dim shps: Set shps = iHB.HybridShapes
@@ -144,10 +145,10 @@
 '    On Error GoTo 0
 'End Sub
 '
-''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-'' Resolve â€” å°† CATIA æ³›åž‹å¯¹è±¡/Reference è§£æžä¸ºçœŸå®žç±»åž‹å¯¹è±¡
-''           å°è£… Selection é»‘é­”æ³•ï¼Œä½¿è°ƒç”¨å¤„æ„å›¾æ¸…æ™°
-''â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
+'' Resolve ¡ª ½« CATIA ·ºÐÍ¶ÔÏó/Reference ½âÎöÎªÕæÊµÀàÐÍ¶ÔÏó
+''           ·â×° Selection ºÚÄ§·¨£¬Ê¹µ÷ÓÃ´¦ÒâÍ¼ÇåÎú
+''©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤©¤
 'Private Function Resolve(osel, obj) As Object
 '    Set Resolve = Nothing
 '    On Error Resume Next

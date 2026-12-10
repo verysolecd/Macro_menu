@@ -1,49 +1,50 @@
+Attribute VB_Name = "OTH_PrePn"
 '{GP:6}
 '{Ep:Pnmgr}
-'{Caption:é›¶ä»¶å·ç®¡ç†}
-'{ControlTipText:é›¶ä»¶å·æ‰¹é‡ç®¡ç†}
+'{Caption:Áã¼şºÅ¹ÜÀí}
+'{ControlTipText:Áã¼şºÅÅúÁ¿¹ÜÀí}
 '{BackColor:}
-'æ§ä»¶æ ¼å¼ä¸º %UI <ControlType> <ControlName> <Caption/Text>
-' %UI Label lbL_jpzcs  é”®ç›˜é€ è½¦æ‰‹å‡ºå“
-' %UI TextBox  txt_oldstr è¾“å…¥è¢«æ›¿æ¢å­—ç¬¦ä¸²æˆ–ç•™ç©º
-' %UI TextBox  txt_str å­—ç¬¦ä¸²
-' %UI CheckBox chk_delete_CN åˆ é™¤é›¶ä»¶å·ä¸­æ–‡
-' %UI CheckBox chk_prefix  å­—ç¬¦ä¸²å¢åŠ ä¸ºå‰ç¼€
-' %UI CheckBox  chk_suffix  å­—ç¬¦ä¸²å¢åŠ ä¸ºåç¼€
-' %UI CheckBox  chk_rep  æ›¿æ¢é›¶ä»¶å·å†…å­—ç¬¦ä¸²
-' %UI CheckBox chk_delete  åˆ é™¤é›¶ä»¶å·å†…å­—ç¬¦ä¸²
+'¿Ø¼ş¸ñÊ½Îª %UI <ControlType> <ControlName> <Caption/Text>
+' %UI Label lbL_jpzcs  ¼üÅÌÔì³µÊÖ³öÆ·
+' %UI TextBox  txt_oldstr ÊäÈë±»Ìæ»»×Ö·û´®»òÁô¿Õ
+' %UI TextBox  txt_str ×Ö·û´®
+' %UI CheckBox chk_delete_CN É¾³ıÁã¼şºÅÖĞÎÄ
+' %UI CheckBox chk_prefix  ×Ö·û´®Ôö¼ÓÎªÇ°×º
+' %UI CheckBox  chk_suffix  ×Ö·û´®Ôö¼ÓÎªºó×º
+' %UI CheckBox  chk_rep  Ìæ»»Áã¼şºÅÄÚ×Ö·û´®
+' %UI CheckBox chk_delete  É¾³ıÁã¼şºÅÄÚ×Ö·û´®
 
-' %UI Button btnOK  ç¡®å®š
-' %UI Button btncancel  å–æ¶ˆ
-' å¼ºåˆ¶å˜é‡å£°æ˜ï¼ˆæ ¸å¿ƒä¿®å¤ï¼‰
+' %UI Button btnOK  È·¶¨
+' %UI Button btncancel  È¡Ïû
+' Ç¿ÖÆ±äÁ¿ÉùÃ÷£¨ºËĞÄĞŞ¸´£©
 Option Explicit
 
 Private prj, mWD
 Private allPN As Object
 Private Const mdlname As String = "OTH_PrePn"
 
-Sub Pnmgr()
+Sub PNMgr()
     If Not KCL.CanExecute("ProductDocument,partdocument") Then Exit Sub
     If PDM Is Nothing Then Set PDM = New Cls_PDM
     If PDM.CurrentProduct Is Nothing Then Set PDM.CurrentProduct = KCL.defPrd
     Dim oprd As Object: Set oprd = PDM.CurrentProduct
     If oprd Is Nothing Then Exit Sub
-    Set mWD = New Cls_DynaWD   'åˆ›å»ºçª—å£å®ä¾‹
-    mWD.getUIcfgfromModDEC mdlname 'è·å–çª—å£æ§ä»¶é…ç½®
-    mWD.Show 'æ˜¾ç¤ºçª—å£
-    Dim istr As String, oldstr As String
+    Set mWD = New Cls_DynaWD   '´´½¨´°¿ÚÊµÀı
+    mWD.getUIcfgfromModDEC mdlname '»ñÈ¡´°¿Ú¿Ø¼şÅäÖÃ
+    mWD.Show 'ÏÔÊ¾´°¿Ú
+    Dim istr As String, oldStr As String
     Select Case mWD.btnClicked
         Case "btnOK"
             istr = ""
-            If mWD.Results("txt_str") <> "" And Not KCL.ExistsKey(mWD.Results("txt_str"), "å­—ç¬¦") Then
+            If mWD.Results("txt_str") <> "" And Not KCL.ExistsKey(mWD.Results("txt_str"), "×Ö·û") Then
                 istr = mWD.Results("txt_str")  'Trim(mWD.Results("txt_str"))
             End If
-            If mWD.Results("txt_oldstr") <> "" And Not KCL.ExistsKey(mWD.Results("txt_oldstr"), "å­—ç¬¦") Then
-                oldstr = mWD.Results("txt_oldstr")  'Trim(mWD.Results("txt_str"))
+            If mWD.Results("txt_oldstr") <> "" And Not KCL.ExistsKey(mWD.Results("txt_oldstr"), "×Ö·û") Then
+                oldStr = mWD.Results("txt_oldstr")  'Trim(mWD.Results("txt_str"))
             End If
  
             If istr = "" Then
-                MsgBox "è¯·è¾“å…¥æœ‰æ•ˆå­—ç¬¦ä¸²ï¼", vbExclamation
+                MsgBox "ÇëÊäÈëÓĞĞ§×Ö·û´®£¡", vbExclamation
                 Exit Sub
             End If
             Set allPN = KCL.InitDic
@@ -55,12 +56,12 @@ Sub Pnmgr()
             ElseIf mWD.Results("chk_delete") Then
                 Call del_pn_midx(oprd, istr)
             ElseIf mWD.Results("chk_rep") Then
-                Call rep_pn_midx(oprd, oldstr, istr)
+                Call rep_pn_midx(oprd, oldStr, istr)
             ElseIf mWD.Results("chk_delete_CN") Then
                 Call recur_del_CN_in_PN(oprd)
             End If
             Set allPN = Nothing
-            MsgBox "é›¶ä»¶å·æ‰¹é‡ä¿®æ”¹å®Œæˆï¼", vbInformation
+            MsgBox "Áã¼şºÅÅúÁ¿ĞŞ¸ÄÍê³É£¡", vbInformation
         Case Else: Exit Sub
     End Select
 End Sub
@@ -74,7 +75,7 @@ Private Sub c_pn_Prefix(oprd As Object, istr As String)
         purePN = KCL.StrAF(pn, "_._")
         newPN = istr & "_._" & purePN
         oprd.partNumber = newPN
-        allPN(newPN) = 1 ' è®°å½•æ–°é›¶ä»¶å·
+        allPN(newPN) = 1 ' ¼ÇÂ¼ĞÂÁã¼şºÅ
     End If
     If oprd.Products.count > 0 Then
         For Each childProduct In oprd.Products
@@ -119,13 +120,13 @@ Private Sub del_pn_midx(oprd As Object, istr As String)
     End If
 End Sub
 
-Private Sub rep_pn_midx(oprd, oldstr, istr)
+Private Sub rep_pn_midx(oprd, oldStr, istr)
     Dim pn As String, newPN As String
     Dim childProduct As Object
     pn = oprd.ReferenceProduct.partNumber
     If Not allPN.Exists(pn) Then
         allPN(pn) = 1
-        newPN = Replace(pn, oldstr, istr)
+        newPN = Replace(pn, oldStr, istr)
         If newPN <> "" Then
             oprd.partNumber = newPN
         End If
@@ -133,7 +134,7 @@ Private Sub rep_pn_midx(oprd, oldstr, istr)
     End If
     If oprd.Products.count > 0 Then
         For Each childProduct In oprd.Products
-            Call rep_pn_midx(childProduct, oldstr, istr)
+            Call rep_pn_midx(childProduct, oldStr, istr)
         Next
     End If
 End Sub

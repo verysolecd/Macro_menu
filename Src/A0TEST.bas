@@ -1,3 +1,4 @@
+Attribute VB_Name = "A0TEST"
 Private mdict
 Sub test()
 Set refPrd = CATIA.ActiveDocument.Product

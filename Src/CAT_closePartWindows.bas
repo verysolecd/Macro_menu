@@ -1,9 +1,10 @@
-' Partçª—å£ä¸€æ¬¡æ€§å…¨å…³é—­
+Attribute VB_Name = "CAT_closePartWindows"
+' Part´°¿ÚÒ»´ÎĞÔÈ«¹Ø±Õ
 '{GP:7}
 '{EP:CLSpart}
-'{Caption:å…³é—­é›¶ä»¶çª—}
-'{ControlTipText: ç‚¹å‡»åä¸€æ¬¡æ€§å…¨å…³é—­æ‰€æœ‰é›¶ä»¶çª—å£}
-'{èƒŒæ™¯é¢œè‰²: 12648447}
+'{Caption:¹Ø±ÕÁã¼ş´°}
+'{ControlTipText: µã»÷ºóÒ»´ÎĞÔÈ«¹Ø±ÕËùÓĞÁã¼ş´°¿Ú}
+'{±³¾°ÑÕÉ«: 12648447}
 
 Private Const mdlname As String = "CAT_closePartWindows"
 Sub CLSpart()
@@ -11,7 +12,7 @@ Dim wds, WD
  On Error Resume Next
    Set wds = CATIA.Windows
     If wds.count <= 1 Then
-           MsgBox "æ²¡æœ‰æ‰“å¼€çš„é›¶ä»¶çª—å£"
+           MsgBox "Ã»ÓĞ´ò¿ªµÄÁã¼ş´°¿Ú"
            Exit Sub
     End If
     For i = 1 To wds.count

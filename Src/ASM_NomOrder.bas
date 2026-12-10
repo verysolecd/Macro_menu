@@ -1,12 +1,13 @@
+Attribute VB_Name = "ASM_NomOrder"
 '{GP:3}
 '{Ep:InsNameorder}
-'{Caption:å®ä¾‹åæ’åº}
-'{ControlTipText: é€‰æ‹©äº§å“åæŒ‰å±‚çº§å¯¹äº§å“çš„å®ä¾‹åæ’åº}
+'{Caption:ÊµÀıÃûÅÅĞò}
+'{ControlTipText: Ñ¡Ôñ²úÆ·ºó°´²ã¼¶¶Ô²úÆ·µÄÊµÀıÃûÅÅĞò}
 '{BackColor:}
-'  %UI Label  lblInfo  è‹¥éœ€æ–°å®ä¾‹åè¯·è¾“å…¥ #FFFF00
-'  %UI TextBox   txt_oName å®ä¾‹å
-'  %UI Button btn_LV  æ‰§è¡Œï¼šå½“å‰å±‚çº§
-'  %UI Button btn_full  æ‰§è¡Œï¼šå…¨å±€æ‰€æœ‰è¯¥ä»¶
+'  %UI Label  lblInfo  ÈôĞèĞÂÊµÀıÃûÇëÊäÈë #FFFF00
+'  %UI TextBox   txt_oName ÊµÀıÃû
+'  %UI Button btn_LV  Ö´ĞĞ£ºµ±Ç°²ã¼¶
+'  %UI Button btn_full  Ö´ĞĞ£ºÈ«¾ÖËùÓĞ¸Ã¼ş
 
 Option Explicit
 
@@ -32,7 +33,7 @@ Private Function getSelPrd() As Object
         On Error GoTo 0
     End If
     If getSelPrd Is Nothing Then
-        Set getSelPrd = KCL.selPrd("è¯·é€‰æ‹©è¦é‡å‘½åçš„äº§å“")
+        Set getSelPrd = KCL.selPrd("ÇëÑ¡ÔñÒªÖØÃüÃûµÄ²úÆ·")
     End If
 End Function
 
@@ -42,7 +43,7 @@ Private Sub inttext()
     Dim txt As Object: Set txt = mWD.GetCtrlbyname("txt_oName")
     If txt Is Nothing Then Exit Sub
     Dim s As String: s = Trim$(CStr(txt.text))
-    If s <> "" And s <> "å®ä¾‹å" Then mName = s
+    If s <> "" And s <> "ÊµÀıÃû" Then mName = s
 End Sub
 
 Sub btn_LV_click()
@@ -66,8 +67,9 @@ End Sub
 
 Private Sub showcnt(ByVal targetPN As String)
     If cnt = 0 Then
-        MsgBox "æœªæ‰¾åˆ°é›¶ä»¶å· [" & targetPN & "] çš„å¯é‡å‘½åå®ä¾‹ï¼Œæœªæ‰§è¡Œé‡å‘½åã€‚", vbInformation, "æç¤º"
+        MsgBox "Î´ÕÒµ½Áã¼şºÅ [" & targetPN & "] µÄ¿ÉÖØÃüÃûÊµÀı£¬Î´Ö´ĞĞÖØÃüÃû¡£", vbInformation, "ÌáÊ¾"
     Else
-        MsgBox "é‡å‘½åå®Œæˆï¼é›¶ä»¶å· [" & targetPN & "]ï¼Œå…±å¤„ç† " & cnt & " ä¸ªå®ä¾‹ã€‚", vbInformation, "å®Œæˆ"
+        MsgBox "ÖØÃüÃûÍê³É£¡Áã¼şºÅ [" & targetPN & "]£¬¹²´¦Àí " & cnt & " ¸öÊµÀı¡£", vbInformation, "Íê³É"
     End If
 End Sub
+

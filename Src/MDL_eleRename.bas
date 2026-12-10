@@ -1,7 +1,8 @@
+Attribute VB_Name = "MDL_eleRename"
 '{GP:4}
 '{EP:eleRename}
-'{Caption:å…ƒç´ é‡å‘½å}
-'{ControlTipText: æç¤ºé€‰æ‹©åå°†å®ä½“æˆ–å‡ ä½•å›¾å½¢é›†ä¸‹çš„å…ƒç´ æŒ‰é¡ºåºé‡å‘½å}
+'{Caption:ÔªËØÖØÃüÃû}
+'{ControlTipText: ÌáÊ¾Ñ¡Ôñºó½«ÊµÌå»ò¼¸ºÎÍ¼ĞÎ¼¯ÏÂµÄÔªËØ°´Ë³ĞòÖØÃüÃû}
 '{BackColor: }
 '' Type of feature
 '= 0 , Unknown
@@ -12,28 +13,28 @@
 '= 5 , Surface
 '= 6 , Plane
 '= 7 , Solid, Volume
-'----------å¼¹çª—ä¿¡æ¯=----------------------------------
-' %UI Label lbL_jpzcs  é”®ç›˜é€ è½¦æ‰‹å‡ºå“
+'----------µ¯´°ĞÅÏ¢=----------------------------------
+' %UI Label lbL_jpzcs  ¼üÅÌÔì³µÊÖ³öÆ·
 ' %UI txtbox txtname  Vbnull
-' %UI Button bodyReName  å®ä½“é‡å‘½å
-' %UI Button hybodyReName shapeé‡å‘½å
-' %UI Button HBReName  å‡ ä½•å›¾å½¢é›†é‡å‘½å
-' %UI Button btncancel  å–æ¶ˆ
+' %UI Button bodyReName  ÊµÌåÖØÃüÃû
+' %UI Button hybodyReName shapeÖØÃüÃû
+' %UI Button HBReName  ¼¸ºÎÍ¼ĞÎ¼¯ÖØÃüÃû
+' %UI Button btncancel  È¡Ïû
 
 Option Explicit
 Private mWD
-' ==================== æ¨¡å—çº§å˜é‡ï¼ˆå…¨å±€å¤ç”¨ï¼Œé¿å…é‡å¤å®šä¹‰ï¼‰ ====================
-Private m_Doc         As Document       ' å½“å‰æ¿€æ´»æ–‡æ¡£
-Private m_workPrtDoc   As PartDocument   ' å½“å‰æ¿€æ´»çš„é›¶ä»¶æ–‡æ¡£
-Private m_prt         As part           ' å½“å‰æ¿€æ´»çš„Partå¯¹è±¡
-Private m_sel         As Selection      ' é€‰æ‹©é›†å¯¹è±¡
+' ==================== Ä£¿é¼¶±äÁ¿£¨È«¾Ö¸´ÓÃ£¬±ÜÃâÖØ¸´¶¨Òå£© ====================
+Private m_Doc         As Document       ' µ±Ç°¼¤»îÎÄµµ
+Private m_workPrtDoc   As PartDocument   ' µ±Ç°¼¤»îµÄÁã¼şÎÄµµ
+Private m_prt         As part           ' µ±Ç°¼¤»îµÄPart¶ÔÏó
+Private m_sel         As Selection      ' Ñ¡Ôñ¼¯¶ÔÏó
   '  If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_sel) Then Exit Sub
-Private Const m_mdlname As String = "MDL_eleRename" ' UIå¼•æ“åç§°
+Private Const m_mdlname As String = "MDL_eleRename" ' UIÒıÇæÃû³Æ
 Private Const mdlname As String = "MDL_eleRename"
 Sub eleRename()
     If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_sel) Then Exit Sub
-    Set mWD = New Cls_DynaWD   'åˆ›å»ºçª—å£å®ä¾‹
-    mWD.getUIcfgfromModDEC mdlname 'è·å–çª—å£æ§ä»¶é…ç½®
+    Set mWD = New Cls_DynaWD   '´´½¨´°¿ÚÊµÀı
+    mWD.getUIcfgfromModDEC mdlname '»ñÈ¡´°¿Ú¿Ø¼şÅäÖÃ
     mWD.ShowToolbar mdlname
     Dim txt1: Set txt1 = mWD.GetCtrlbyname("txtname")
     txt1.text = ""
@@ -44,7 +45,7 @@ Function fetchtxt()
 End Function
 Sub bodyReName_Click()
     If m_sel.count = 0 Then
-        Set m_sel = KCL.Selectmulti("è¯·é€‰æ‹©éœ€è¦é‡å‘½åçš„å®ä½“Bodyï¼ˆå¯å¤šé€‰ï¼‰")
+        Set m_sel = KCL.Selectmulti("ÇëÑ¡ÔñĞèÒªÖØÃüÃûµÄÊµÌåBody£¨¿É¶àÑ¡£©")
         If m_sel.count = 0 Then Exit Sub
     End If
     Dim lst As Object: Set lst = KCL.Initlst
@@ -68,14 +69,14 @@ Sub bodyReName_Click()
             End Select
         End If
     Next
-    MsgBox "å®ä½“é‡å‘½åå®Œæˆï¼å…±å¤„ç† " & ct - 1 & " ä¸ªBodyã€‚", vbInformation
+    MsgBox "ÊµÌåÖØÃüÃûÍê³É£¡¹²´¦Àí " & ct - 1 & " ¸öBody¡£", vbInformation
 End Sub
-' =======ï¼šå‡ ä½•å›¾å½¢é›†ï¼ˆHybridBodyï¼‰é‡å‘½å ====
+' =======£º¼¸ºÎÍ¼ĞÎ¼¯£¨HybridBody£©ÖØÃüÃû ====
 Sub HBReName_Click()
     Dim filter: filter = "HybridBody"
-    Dim OHB As Object: Set OHB = KCL.SelectItem("è¯·é€‰æ‹©éœ€è¦é‡å‘½åå…ƒç´ çš„å‡ ä½•å›¾å½¢é›†", filter)
+    Dim OHB As Object: Set OHB = KCL.SelectItem("ÇëÑ¡ÔñĞèÒªÖØÃüÃûÔªËØµÄ¼¸ºÎÍ¼ĞÎ¼¯", filter)
     If OHB Is Nothing Then Exit Sub
-    ' 2. æŒ‰ç±»å‹åˆ†ç±»é‡å‘½å
+    ' 2. °´ÀàĞÍ·ÖÀàÖØÃüÃû
     Dim HSF As HybridShapeFactory: Set HSF = m_prt.HybridShapeFactory
     Dim oshapes As HybridShapes: Set oshapes = OHB.HybridShapes
     Dim ct As Variant: ct = Array(0, 0, 0, 0, 0, 0, 0, 0)
@@ -94,11 +95,11 @@ Sub HBReName_Click()
             Case Else: oWF.Name = "SHape_" & ct(7): ct(7) = ct(7) + 1
         End Select
     Next i
-    MsgBox "çº¿æ¡†å…ƒç´ é‡å‘½åå®Œæˆï¼å…±å¤„ç† " & oshapes.count & " ä¸ªå…ƒç´ ã€‚", vbInformation
+    MsgBox "Ïß¿òÔªËØÖØÃüÃûÍê³É£¡¹²´¦Àí " & oshapes.count & " ¸öÔªËØ¡£", vbInformation
 End Sub
 Sub hybodyReName_Click()
     If m_sel.count = 0 Then
-        Set m_sel = KCL.Selectmulti("è¯·é€‰æ‹©éœ€è¦é‡å‘½åçš„shapeï¼ˆå¯å¤šé€‰ï¼‰")
+        Set m_sel = KCL.Selectmulti("ÇëÑ¡ÔñĞèÒªÖØÃüÃûµÄshape£¨¿É¶àÑ¡£©")
         If m_sel.count = 0 Then Exit Sub
     End If
     Dim lst As Object: Set lst = KCL.Initlst
@@ -115,5 +116,5 @@ Sub hybodyReName_Click()
             Case Else: itm.Name = fetchtxt & "." & ct: ct = ct + 1
             End Select
     Next
-    MsgBox "çº¿æ¡†å…ƒç´ é‡å‘½åå®Œæˆï¼å…±å¤„ç† " & ct - 1 & " ä¸ªBodyã€‚", vbInformation
+    MsgBox "Ïß¿òÔªËØÖØÃüÃûÍê³É£¡¹²´¦Àí " & ct - 1 & " ¸öBody¡£", vbInformation
 End Sub

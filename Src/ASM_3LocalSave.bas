@@ -1,8 +1,9 @@
-'------å®ä¿¡æ¯-----------------------------------------------------
+Attribute VB_Name = "ASM_3LocalSave"
+'------ºêĞÅÏ¢-----------------------------------------------------
 '{GP:3}
 '{EP:Localsave}
-'{Caption:ä¿å­˜æœ¬åœ°}
-'{ControlTipText: æŒ‰é›¶ä»¶å·ä¿å­˜æ–‡ä»¶åˆ°æŒ‡å®šç›®å½•}
+'{Caption:±£´æ±¾µØ}
+'{ControlTipText: °´Áã¼şºÅ±£´æÎÄ¼şµ½Ö¸¶¨Ä¿Â¼}
 '{BackColor:}
 Option Explicit
 
@@ -20,7 +21,7 @@ Sub Localsave()
     On Error GoTo ErrHandler
     Dim rootProd As Product: Set rootProd = CATIA.ActiveDocument.Product
     
-    ' 1. å¼ºåˆ¶å°†æ‰€æœ‰å­ä»¶åŠ è½½ä¸ºè®¾è®¡æ¨¡å¼ï¼Œé˜²æ­¢ ReferenceProduct è°ƒç”¨å¤±è´¥
+    ' 1. Ç¿ÖÆ½«ËùÓĞ×Ó¼ş¼ÓÔØÎªÉè¼ÆÄ£Ê½£¬·ÀÖ¹ ReferenceProduct µ÷ÓÃÊ§°Ü
     On Error Resume Next
     rootProd.ApplyWorkMode 3   ' 3 = DESIGN_MODE
     On Error GoTo ErrHandler
@@ -30,7 +31,7 @@ Sub Localsave()
     
     Call recurTreeLV(1, rootProd, docs, maxLvl)
     Call SaveByLV(docs, maxLvl, savePath, rootProd)
-    MsgBox "æ‰¹é‡ä¿å­˜å®Œæˆï¼" & vbCrLf & "ä¿å­˜è·¯å¾„ï¼š" & savePath, vbInformation, "CATIAæ‰¹é‡ä¿å­˜"
+    MsgBox "ÅúÁ¿±£´æÍê³É£¡" & vbCrLf & "±£´æÂ·¾¶£º" & savePath, vbInformation, "CATIAÅúÁ¿±£´æ"
 
 Cleanup:
     CATIA.DisplayFileAlerts = origAlert
@@ -39,11 +40,11 @@ Cleanup:
     Exit Sub
 
 ErrHandler:
-    MsgBox "ä¿å­˜å¤±è´¥ï¼š" & Err.Description & vbCrLf & "é”™è¯¯ä»£ç ï¼š" & Err.Number, vbCritical, "CATIAæ‰¹é‡ä¿å­˜"
+    MsgBox "±£´æÊ§°Ü£º" & Err.Description & vbCrLf & "´íÎó´úÂë£º" & Err.Number, vbCritical, "CATIAÅúÁ¿±£´æ"
     Resume Cleanup
 End Sub
 
-' é€’å½’éå†è£…é…ä½“ï¼šæŒ‰é›¶ä»¶å·(PartNumber)å»é‡ï¼Œä¸¥æ ¼è¿‡æ»¤å†…éƒ¨è™šæ‹Ÿç»„ä»¶ Component
+' µİ¹é±éÀú×°ÅäÌå£º°´Áã¼şºÅ(PartNumber)È¥ÖØ£¬ÑÏ¸ñ¹ıÂËÄÚ²¿ĞéÄâ×é¼ş Component
 Private Sub recurTreeLV(ByVal lvl As Integer, ByRef aProd As Product, ByRef dict As Object, ByRef maxLvl As Integer)
     If lvl > maxLvl Then maxLvl = lvl
     
@@ -86,7 +87,7 @@ Private Sub recurTreeLV(ByVal lvl As Integer, ByRef aProd As Product, ByRef dict
     Next i
 End Sub
 
-' æŒ‰å±‚çº§ä»æ·±åˆ°æµ…ä¿å­˜ï¼ˆè‡ªåº•å‘ä¸Šï¼Œæœ€åæ˜¾å¼æ›´æ–°å¹¶ä¿å­˜é¡¶å±‚æ ¹äº§å“ï¼‰
+' °´²ã¼¶´ÓÉîµ½Ç³±£´æ£¨×Ôµ×ÏòÉÏ£¬×îºóÏÔÊ½¸üĞÂ²¢±£´æ¶¥²ã¸ù²úÆ·£©
 Private Sub SaveByLV(ByRef dict As Object, ByVal maxLvl As Integer, ByVal folder As String, ByVal rootProd As Product)
     Dim lvl As Integer, key As Variant, info As Variant
     
@@ -118,7 +119,7 @@ Private Sub SaveByLV(ByRef dict As Object, ByVal maxLvl As Integer, ByVal folder
         Next key
     Next lvl
     
-    ' æ˜¾å¼æ›´æ–°å¹¶ä¿å­˜é¡¶å±‚æ ¹äº§å“æ–‡æ¡£ï¼ˆç¡®ä¿å†…éƒ¨ Component åŠå…¶å­ä»¶é“¾æ¥ 100% è½ç›˜ï¼‰
+    ' ÏÔÊ½¸üĞÂ²¢±£´æ¶¥²ã¸ù²úÆ·ÎÄµµ£¨È·±£ÄÚ²¿ Component ¼°Æä×Ó¼şÁ´½Ó 100% ÂäÅÌ£©
     Dim rootDoc As Document: Set rootDoc = rootProd.ReferenceProduct.Parent
     Dim rootSuffix As String: rootSuffix = IIf(TypeName(rootDoc) = "PartDocument", ".CATPart", ".CATProduct")
     Dim rootName As String: rootName = KCL.ReplaceBadChar(Trim$(rootProd.ReferenceProduct.partNumber))
@@ -135,3 +136,4 @@ Private Sub SaveByLV(ByRef dict As Object, ByVal maxLvl As Integer, ByVal folder
         rootDoc.Save
     End If
 End Sub
+
