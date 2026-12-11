@@ -111,7 +111,7 @@ Private Function getBdyLst() As Object
     Dim i As Long, itm As body
     For i = 1 To m_Bds.count
         Set itm = m_Bds.item(i)
-        If itm.Shapes.count <> 0 And itm.InBooleanOperation = False Then
+        If itm.shapes.count <> 0 And itm.InBooleanOperation = False Then
             getBdyLst.Add itm
         End If
     Next i
@@ -119,13 +119,13 @@ End Function
 
 Private Function getpicklst(ByVal mlst As Object, Optional ByVal iType As String = "", Optional ByVal flValue As Double = 0) As Object
     Set getpicklst = KCL.Initlst()
-    Dim omeas As Object, itmValue As Double, itm As Object
+    Dim oMeas As Object, itmValue As Double, itm As Object
     For Each itm In mlst
-        If itm.Shapes.count <> 0 And itm.InBooleanOperation = False Then
+        If itm.shapes.count <> 0 And itm.InBooleanOperation = False Then
             If iType = type_vol Then
-                Set omeas = KCL.GetMeas(itm)
-                If Not omeas Is Nothing Then
-                    itmValue = Round(omeas.Volume * 1000000000#, 4)
+                Set oMeas = KCL.GetMeas(itm)
+                If Not oMeas Is Nothing Then
+                    itmValue = Round(oMeas.Volume * 1000000000#, 4)
                     If Abs(itmValue - flValue) <= 0.0003 Then getpicklst.Add itm
                 End If
             Else
@@ -171,9 +171,9 @@ End Sub
 Private Function GetBodyCOG(ByVal oBody As body, ByRef arrCoord() As Double) As Boolean
     GetBodyCOG = False
     On Error Resume Next
-    Dim omeas As Object: Set omeas = KCL.GetMeas(oBody)
-    If omeas Is Nothing Then Exit Function
-    omeas.GetCOG arrCoord
+    Dim oMeas As Object: Set oMeas = KCL.GetMeas(oBody)
+    If oMeas Is Nothing Then Exit Function
+    oMeas.GetCOG arrCoord
     GetBodyCOG = (Err.Number = 0)
     Err.Clear
     On Error GoTo 0
@@ -191,11 +191,11 @@ Private Function recurBD2lst(ByVal bd As body, ByRef visited As Object, Optional
     lst.Add bd
 
     Dim i As Long, subBd As Object
-    If bd.Shapes.count <> 0 Then
-        For i = 1 To bd.Shapes.count
+    If bd.shapes.count <> 0 Then
+        For i = 1 To bd.shapes.count
             On Error Resume Next
             Set subBd = Nothing
-            Set subBd = bd.Shapes.item(i).body
+            Set subBd = bd.shapes.item(i).body
             Err.Clear
             On Error GoTo 0
             If Not subBd Is Nothing Then

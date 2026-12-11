@@ -404,20 +404,20 @@ Sub PDM_SelfTest()
     tmpDir = Environ("TEMP") & "\CLPDM_PDM_TEST"
     EnsureFolder tmpDir
 
-    Dim rpt As String
-    rpt = "PDM 自检报告" & vbCrLf & String$(42, "-") & vbCrLf
+    Dim rPt As String
+    rPt = "PDM 自检报告" & vbCrLf & String$(42, "-") & vbCrLf
 
     ' 1. INI 配置检查
     Dim iniP As String
     iniP = PdmIniPath()
     If dir(iniP) <> "" Then
-        rpt = rpt & "[PASS] 配置文件: " & iniP & vbCrLf
+        rPt = rPt & "[PASS] 配置文件: " & iniP & vbCrLf
     Else
-        rpt = rpt & "[FAIL] 配置文件不存在: " & iniP & vbCrLf
+        rPt = rPt & "[FAIL] 配置文件不存在: " & iniP & vbCrLf
     End If
-    rpt = rpt & "       MasterDir  = " & IniRead("Vault", "MasterDir", "(空)") & vbCrLf
-    rpt = rpt & "       HistoryDir = " & HistoryDir() & vbCrLf
-    rpt = rpt & "       CsvLogFile = " & IniRead("Vault", "CsvLogFile", "(空)") & vbCrLf
+    rPt = rPt & "       MasterDir  = " & IniRead("Vault", "MasterDir", "(空)") & vbCrLf
+    rPt = rPt & "       HistoryDir = " & HistoryDir() & vbCrLf
+    rPt = rPt & "       CsvLogFile = " & IniRead("Vault", "CsvLogFile", "(空)") & vbCrLf
 
     ' 2. 锁文件生命周期
     Dim lk As String, owner As String, ok2 As Boolean
@@ -428,9 +428,9 @@ Sub PDM_SelfTest()
     ReleaseLock lk
     If dir(lk) <> "" Then ok2 = False
     If ok2 Then
-        rpt = rpt & "[PASS] 锁文件 写入/读取/释放" & vbCrLf
+        rPt = rPt & "[PASS] 锁文件 写入/读取/释放" & vbCrLf
     Else
-        rpt = rpt & "[FAIL] 锁文件生命周期, 读回=[" & owner & "]" & vbCrLf
+        rPt = rPt & "[FAIL] 锁文件生命周期, 读回=[" & owner & "]" & vbCrLf
     End If
 
     ' 3. CSV 追加 + 解析 + 版本递增 (重定向到临时文件, 不污染真实日志)
@@ -441,16 +441,16 @@ Sub PDM_SelfTest()
     Dim rev As String, mass As Double, ln As Long
     ReadLastRecord "TEST_9999", rev, mass, ln
     If rev = "A.02" And Abs(mass - 1.205) < 0.0001 And ln = 2 Then
-        rpt = rpt & "[PASS] CSV 追加/解析 (2行, 末条=A.02 / 1.205kg)" & vbCrLf
+        rPt = rPt & "[PASS] CSV 追加/解析 (2行, 末条=A.02 / 1.205kg)" & vbCrLf
     Else
-        rpt = rpt & "[FAIL] CSV: rev=[" & rev & "] mass=" & mass & " lines=" & ln & vbCrLf
+        rPt = rPt & "[FAIL] CSV: rev=[" & rev & "] mass=" & mass & " lines=" & ln & vbCrLf
     End If
     Dim nxt As String
     nxt = NextRevFor("TEST_9999")
     If nxt = "A.03" Then
-        rpt = rpt & "[PASS] 版本自增 A.02 -> A.03" & vbCrLf
+        rPt = rPt & "[PASS] 版本自增 A.02 -> A.03" & vbCrLf
     Else
-        rpt = rpt & "[FAIL] 版本递增结果: [" & nxt & "]" & vbCrLf
+        rPt = rPt & "[FAIL] 版本递增结果: [" & nxt & "]" & vbCrLf
     End If
     mTestCsv = ""
 
@@ -459,7 +459,7 @@ Sub PDM_SelfTest()
     Kill tmpDir & "\selftest_log.csv"
     On Error GoTo 0
 
-    MsgBox rpt, vbInformation, "PDM 自检"
+    MsgBox rPt, vbInformation, "PDM 自检"
 End Sub
 '============================================
 ' 宏 4: 重量历史报表 (ViewWeightHistory)

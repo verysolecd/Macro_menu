@@ -169,7 +169,7 @@ Private Function Get_LeafItemLst(ByVal pt As part) As Collection
 End Function
 
 Private Function Is_LeafBody(ByVal bdy As body) As Boolean
-    Is_LeafBody = bdy.InBooleanOperation = False And bdy.Shapes.count > 0
+    Is_LeafBody = bdy.InBooleanOperation = False And bdy.shapes.count > 0
 End Function
 
 Private Function Is_LeafHybridBody(ByVal Hbdy As AnyObject, _

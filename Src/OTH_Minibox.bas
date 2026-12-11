@@ -299,12 +299,12 @@ Private Function CreatePoint3D(ByVal X As Double, ByVal Y As Double, ByVal Z As 
     CreatePoint3D.Z = Z
 End Function
 
-Private Function Min(ByVal A As Double, ByVal B As Double) As Double
-    If A < B Then Min = A Else Min = B
+Private Function Min(ByVal A As Double, ByVal b As Double) As Double
+    If A < b Then Min = A Else Min = b
 End Function
 
-Private Function Max(ByVal A As Double, ByVal B As Double) As Double
-    If A > B Then Max = A Else Max = B
+Private Function Max(ByVal A As Double, ByVal b As Double) As Double
+    If A > b Then Max = A Else Max = b
 End Function
 
 Private Function GetAxis(ByVal doc As PartDocument) As AxisSystem
@@ -362,7 +362,7 @@ Private Function GetBodies(ByVal prod As Product) As Collection
     Dim bdy As body
     For i = 1 To sel.Count2
         Set bdy = sel.Item2(i).Value
-        If bdy.Shapes.count > 0 And bdy.Name <> MINBODYNAME Then
+        If bdy.shapes.count > 0 And bdy.Name <> MINBODYNAME Then
             lst.Add bdy
         End If
     Next
@@ -380,13 +380,13 @@ Private Function CreatePlane( _
     ByVal pt As part, _
     ByVal axRef As Reference, _
     ByVal A As Double, _
-    ByVal B As Double, _
+    ByVal b As Double, _
     ByVal c As Double) _
     As HybridShapePlaneEquation
     
     Dim Fact As HybridShapeFactory
     Set Fact = pt.HybridShapeFactory
-    Set CreatePlane = Fact.AddNewPlaneEquation(A, B, c, dynaExtrum)
+    Set CreatePlane = Fact.AddNewPlaneEquation(A, b, c, dynaExtrum)
     If Not axRef Is Nothing Then
         CreatePlane.RefAxisSystem = axRef
     End If

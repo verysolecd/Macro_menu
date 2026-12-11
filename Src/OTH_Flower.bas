@@ -84,8 +84,8 @@ Sub Flower(Optional ByVal pp As Double)
     'Step 5-4: Create Flower Line
     'Step 5-5: Create Plane Perp. to Flower Line through Start Point
     'Step 5-6: Create Plane Perp. to Flower Line through End Point
-    Dim Pi As Double
-    Pi = 3.14159265358979
+    Dim pi As Double
+    pi = 3.14159265358979
     
     Dim FlowerDirection As Boolean
     FlowerDirection = True
@@ -318,8 +318,8 @@ Sub Flower(Optional ByVal pp As Double)
     
      ' Create 2D Tool Box and Open Sketch ---------------------------
     
-    Dim F2D As Factory2D
-    Set F2D = mySketch.OpenEdition
+    Dim f2D As Factory2D
+    Set f2D = mySketch.OpenEdition
         
     ' Create Geometry ----------------------------------------------
    
@@ -338,13 +338,13 @@ Sub Flower(Optional ByVal pp As Double)
     
     Dim Circle1 As Circle2D
     If FlowerDirection = True Then
-        Set Circle1 = F2D.CreateCircle(Xcen1, Ycen1, R1, 2 * Pi - alfaRad, 2 * Pi + alfaRad) '0<=start<2*pi, start<end<=4*pi
+        Set Circle1 = f2D.CreateCircle(Xcen1, Ycen1, R1, 2 * pi - alfaRad, 2 * pi + alfaRad) '0<=start<2*pi, start<end<=4*pi
     Else
-        Set Circle1 = F2D.CreateCircle(Xcen1, Ycen1, R1, Pi - alfaRad, Pi + alfaRad) '0<=start<2*pi, start<end<=4*pi
+        Set Circle1 = f2D.CreateCircle(Xcen1, Ycen1, R1, pi - alfaRad, pi + alfaRad) '0<=start<2*pi, start<end<=4*pi
     End If
     
     Dim PtCtr As Point2D
-    Set PtCtr = F2D.CreatePoint(Xcen1, Ycen1)
+    Set PtCtr = f2D.CreatePoint(Xcen1, Ycen1)
     Circle1.CenterPoint = PtCtr
     
     ' Create R Constraint
@@ -392,12 +392,12 @@ Sub Flower(Optional ByVal pp As Double)
     
     Dim Circle2 As Circle2D
     If FlowerDirection = True Then
-        Set Circle2 = F2D.CreateCircle(Xcen2, Ycen2, R12, Pi - alfaRad2, Pi + alfaRad2)   '0<=start<2*pi, start<end<=4*pi
+        Set Circle2 = f2D.CreateCircle(Xcen2, Ycen2, R12, pi - alfaRad2, pi + alfaRad2)   '0<=start<2*pi, start<end<=4*pi
     Else
-        Set Circle2 = F2D.CreateCircle(Xcen2, Ycen2, R12, 2 * Pi - alfaRad2, 2 * Pi + alfaRad2)   '0<=start<2*pi, start<end<=4*pi
+        Set Circle2 = f2D.CreateCircle(Xcen2, Ycen2, R12, 2 * pi - alfaRad2, 2 * pi + alfaRad2)   '0<=start<2*pi, start<end<=4*pi
     End If
     Dim PtCtr2 As Point2D
-    Set PtCtr2 = F2D.CreatePoint(Xcen2, Ycen2)
+    Set PtCtr2 = f2D.CreatePoint(Xcen2, Ycen2)
     Circle2.CenterPoint = PtCtr2
 
    ' Create R Constraint
@@ -510,9 +510,9 @@ Sub Flower(Optional ByVal pp As Double)
         Set RefPlanemySketch2 = myPart.CreateReferenceFromObject(myOffsetPlane)
         Dim mySketch2 As Sketch
         Set mySketch2 = MySketches.Add(RefPlanemySketch2)
-        Set F2D = mySketch2.OpenEdition
+        Set f2D = mySketch2.OpenEdition
         Dim Circlefull1 As Circle2D
-        Set Circlefull1 = F2D.CreateClosedCircle(0, 0, R2)
+        Set Circlefull1 = f2D.CreateClosedCircle(0, 0, R2)
         
          mySketch2.CloseEdition
           Set Refskt = myPart.CreateReferenceFromObject(mySketch2)
@@ -692,7 +692,7 @@ Sub Flower(Optional ByVal pp As Double)
             
             For i = 1 To QtyHole - 1
                 Alfa = Alfa + 360 / QtyHole
-                Set myCenterHolePoint = HSF.AddNewPointOnPlane(RefPlaneHole, DistHole * Cos(Alfa * Pi / 180), DistHole * Sin(Alfa * Pi / 180))
+                Set myCenterHolePoint = HSF.AddNewPointOnPlane(RefPlaneHole, DistHole * Cos(Alfa * pi / 180), DistHole * Sin(Alfa * pi / 180))
                 myCenterHolePoint.Point = RefCenterBump
                 myHB.AppendHybridShape myCenterHolePoint
                         
@@ -1233,7 +1233,7 @@ Sub Flower(Optional ByVal pp As Double)
                 Dim anyObject2 As AnyObject
                 Set anyObject2 = myFlowerLoft
                 
-                myCircPattern1.ItemToCopy = anyObject2
+                myCircPattern1.itemToCopy = anyObject2
                 Set hybridShapePlaneOffset1 = myOffsetPlane
                 Set reference3 = myPart.CreateReferenceFromObject(hybridShapePlaneOffset1)
                 myCircPattern1.SetRotationAxis reference3
@@ -1262,7 +1262,7 @@ Sub Flower(Optional ByVal pp As Double)
                 Dim anyObject22 As AnyObject
                 Set anyObject22 = myFlowerLoft
                 
-                myCircPattern11.ItemToCopy = anyObject22
+                myCircPattern11.itemToCopy = anyObject22
                 Set hybridShapePlaneOffset11 = myPlaneNormaltoSketch2
                 Set Reference33 = myPart.CreateReferenceFromObject(hybridShapePlaneOffset11)
                 myCircPattern11.SetRotationAxis Reference33
@@ -1337,7 +1337,7 @@ Sub Flower(Optional ByVal pp As Double)
                 Dim anyObject222 As AnyObject
                 Set anyObject222 = HybridShapePetalRotate
                 
-                myCircPattern3.ItemToCopy = anyObject222
+                myCircPattern3.itemToCopy = anyObject222
                 Set hybridShapePlaneOffset1 = myOffsetPlane
                 Set reference3 = myPart.CreateReferenceFromObject(hybridShapePlaneOffset1)
                 myCircPattern3.SetRotationAxis reference3

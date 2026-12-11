@@ -1171,7 +1171,7 @@ Public Function new_spWD(Optional ByVal modName As String = "", Optional ByVal i
 End Function
 
 Public Function ParseHex(ByVal hexStr)
-Dim r, G, B
+Dim r, G, b
     hexStr = Replace(hexStr, "#", "")
     If Len(hexStr) <> 6 Then
         ParseHex = ""
@@ -1180,14 +1180,14 @@ Dim r, G, B
     On Error Resume Next ' 防止非法字符报错
     r = val("&H" & Mid(hexStr, 1, 2))
     G = val("&H" & Mid(hexStr, 3, 2))
-    B = val("&H" & Mid(hexStr, 5, 2))
+    b = val("&H" & Mid(hexStr, 5, 2))
    
     On Error GoTo 0
-   ParseHex = rgb(r, G, B)
+   ParseHex = rgb(r, G, b)
 End Function
 
 Public Function ParseBDcolor(ByVal hexStr)
-Dim r, G, B
+Dim r, G, b
     hexStr = Replace(hexStr, "#", "")
     If Len(hexStr) <> 6 Then
         ParseBDcolor = ""
@@ -1196,9 +1196,9 @@ Dim r, G, B
     On Error Resume Next ' 防止非法字符报错
     r = val("&H" & Mid(hexStr, 1, 2))
     G = val("&H" & Mid(hexStr, 3, 2))
-    B = val("&H" & Mid(hexStr, 5, 2))
+    b = val("&H" & Mid(hexStr, 5, 2))
     On Error GoTo 0
-   ParseBDcolor = Array(r, G, B)
+   ParseBDcolor = Array(r, G, b)
 End Function
 
 ' --- UI Parsing Helpers ---'

@@ -122,10 +122,10 @@ Private Function EncodeURL(text)
     st.Open: st.Type = 2: st.Charset = "UTF-8"
     st.WriteText text
     st.Position = 0: st.Type = 1: st.Position = 3    ' 跳过 BOM
-    Dim B() As Byte: B = st.Read: st.Close
+    Dim b() As Byte: b = st.Read: st.Close
     Dim r As String, i As Long, v As Long   ' v 必须用 Long，Integer 在 b(i)>=128 时会溢出为负
-    For i = 0 To UBound(B)
-        v = CLng(B(i)) And &HFF             ' 确保取无符号 0~255
+    For i = 0 To UBound(b)
+        v = CLng(b(i)) And &HFF             ' 确保取无符号 0~255
         If (v >= 65 And v <= 90) Or (v >= 97 And v <= 122) Or _
            (v >= 48 And v <= 57) Or v = 45 Or v = 95 Or v = 46 Then
             r = r & Chr(v)

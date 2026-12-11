@@ -94,7 +94,7 @@ Private Type Threadspec
     MaxDia As Double                             ' 最大直径 (包含)
     r As Integer                                 ' 红色通道 (0-255)
     G As Integer                                 ' 绿色通道 (0-255)
-    B As Integer                                 ' 蓝色通道 (0-255)
+    b As Integer                                 ' 蓝色通道 (0-255)
 End Type
 Private oSpec() As Threadspec
 Private Colormap
@@ -137,8 +137,8 @@ Sub ApplyColor2Body(ary As Variant)
     Set mHSF = a_Prt.HybridShapeFactory
     Dim osel
     Set osel = CATIA.ActiveDocument.Selection
-    Dim r, G, B, i
-    r = ary(0): G = ary(1): B = ary(2)
+    Dim r, G, b, i
+    r = ary(0): G = ary(1): b = ary(2)
     If osel.count = 0 Then
         Set osel = KCL.Selectmulti("请选择BODY")
     End If
@@ -165,7 +165,7 @@ Set itm = Nothing
 For Each itm In lst
     osel.Add itm
 Next
-    osel.VisProperties.SetRealColor r, G, B, 0 '(R, G, B, Inheritance=1)
+    osel.VisProperties.SetRealColor r, G, b, 0 '(R, G, B, Inheritance=1)
     osel.Clear
     On Error GoTo 0
 End Sub
@@ -244,19 +244,19 @@ Private Sub initThreadSpec()
     ReDim oSpec(3)
     With oSpec(0) '  M4 (D=4.0, 范围 3.6 ~ 4.4) -> 黄色 (Yellow)
         .MinDia = 3.6: .MaxDia = 4.4
-        .r = 255: .G = 255: .B = 0
+        .r = 255: .G = 255: .b = 0
     End With
     With oSpec(1) 'M5 (D=5.0, 范围 4.6 ~ 5.4) -> 紫色 (Purple)
         .MinDia = 4.6: .MaxDia = 5.4
-        .r = 255: .G = 0: .B = 255
+        .r = 255: .G = 0: .b = 255
     End With
     With oSpec(2) 'M6 (D=6.0, 范围 5.6 ~ 6.4) -> 绿色 (Green)
         .MinDia = 5.6: .MaxDia = 6.4
-        .r = 0: .G = 255: .B = 0
+        .r = 0: .G = 255: .b = 0
     End With
     With oSpec(3) 'M8及以上 (D=8.0+, 范围 7.6 ~ 100) -> 蓝色 (Blue)
         .MinDia = 7.6: .MaxDia = 100
-        .r = 0: .G = 0: .B = 255
+        .r = 0: .G = 0: .b = 255
     End With
 End Sub
 Private Sub ProcessProduct(ByVal oProd As Product)
@@ -288,14 +288,14 @@ Private Sub ProcessPart(ByVal oPart As part)
     Dim i As Integer, j As Integer
     Dim dThreadDia As Double
     Dim bIsThread As Boolean
-    Dim r As Integer, G As Integer, B As Integer
+    Dim r As Integer, G As Integer, b As Integer
     ' ── 改动：按颜色分组存储特征，key = "R,G,B"
     Dim colorGroups As Object
     Set colorGroups = CreateObject("Scripting.Dictionary")
     For i = 1 To oPart.bodies.count
         Set oBody = oPart.bodies.item(i)
-        For j = 1 To oBody.Shapes.count
-            Set oShape = oBody.Shapes.item(j)
+        For j = 1 To oBody.shapes.count
+            Set oShape = oBody.shapes.item(j)
             bIsThread = False
             dThreadDia = 0#
             Select Case TypeName(oShape)
@@ -312,9 +312,9 @@ Private Sub ProcessPart(ByVal oPart As part)
             End Select
             ' ── 改动：不立刻上色，按颜色 key 归组
             If bIsThread Then
-                If GetColorByDia(dThreadDia, r, G, B) Then
+                If GetColorByDia(dThreadDia, r, G, b) Then
                     Dim colorKey As String
-                    colorKey = r & "," & G & "," & B
+                    colorKey = r & "," & G & "," & b
                     If Not colorGroups.Exists(colorKey) Then
                         Dim lst: Set lst = CreateObject("System.Collections.ArrayList")
                       colorGroups.Add colorKey, lst
@@ -378,7 +378,7 @@ Private Function GetColorByDia(ByVal dDia As Double, ByRef outR As Integer, ByRe
         If dDia >= oSpec(k).MinDia And dDia <= oSpec(k).MaxDia Then
             outR = oSpec(k).r
             outG = oSpec(k).G
-            outB = oSpec(k).B
+            outB = oSpec(k).b
             GetColorByDia = True
             Exit Function
         End If

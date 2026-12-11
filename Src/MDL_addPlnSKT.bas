@@ -21,9 +21,9 @@ Sub addPlnSKT()
     Set hb = hb.HybridBodies.Add
     hb.Name = "Skts"
      Set skts = hb.HybridSketches
-    Set ptcoord = HSF.AddNewPointCoord(ox, oy, oz)
-    Set refPoint = oprt.CreateReferenceFromObject(ptcoord)
-    hb.AppendHybridShape ptcoord
+    Set ptCoord = HSF.AddNewPointCoord(ox, oy, oz)
+    Set refPoint = oprt.CreateReferenceFromObject(ptCoord)
+    hb.AppendHybridShape ptCoord
     Dim pln(2)
     Set pln(0) = HSF.AddNewPlaneEquation(1#, 0#, 0#, 0)  ' YZ平面
     Set pln(1) = HSF.AddNewPlaneEquation(0#, 1#, 0#, 0)  ' XZ平面

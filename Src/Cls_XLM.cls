@@ -201,7 +201,7 @@ Public Sub clear_table()
     ws.Cells.Clear     ' 1. 清除所有单元格内容、公式、背景色与边框
     ws.Cells.ClearOutline     ' 2. 清除之前 BOM 遗留的层级分组折叠线（Outline）
     Dim shp As Object      ' 3. 清除之前截图导出的所有浮动图片对象
-    For Each shp In ws.Shapes
+    For Each shp In ws.shapes
         shp.Delete
     Next shp
     On Error GoTo 0
@@ -356,7 +356,7 @@ Public Sub push2XL_pic(ByVal irow As Long, ByVal pncol As Long, ByVal Piccol As 
             rng.Value = "缺少图片"
         Else
             rng.Value = ""
-            Set iPic = ws.Shapes.AddPicture(picpath, False, True, rng.Left, rng.Top, -1, -1)
+            Set iPic = ws.shapes.AddPicture(picpath, False, True, rng.Left, rng.Top, -1, -1)
             With iPic
                 .LockAspectRatio = msoTrue
                 imgRatio = .Width / .Height
