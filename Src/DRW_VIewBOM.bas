@@ -24,7 +24,7 @@ tempAry = getPrd_BomAry(dprd, iformat)
  Set otable = Nothing
  For i = 1 To bomview.Tables.count
     Set otable = bomview.Tables.item(i)
-    If otbale.Name = "bbom" Then
+    If otable.Name = "bbom" Then
             pos_x = otable.X - 20
             pos_y = otable.Y - 60
             bomview.Tables.Remove (i)

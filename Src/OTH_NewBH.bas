@@ -1,4 +1,3 @@
-'Attribute VB_Name = "OTH_NewBH"
 '{GP:6}
 '{Ep:NewBH}
 '{Caption:新电池箱体}
@@ -29,74 +28,137 @@
            ' %info C,_G8600,Group_fasteners,紧固件组合,Group_Fasteners
       ' %info c,_Abandon,Abandoned,废案,Abandoned
       ' %info c,_Patterns,Fasteners,紧固件阵列,Fasteners_Pattern
-Private prj
-Private Const mdlname As String = "OTH_NewBH"
-Sub NewBH()
-    prj = KCL.getuserInput("请输入项目名称"): If prj = "" Then Exit Sub
-    Dim Tree As Object: Set Tree = ParsePn(KCL.getDecCode(mdlname))
-    Dim PStack As Object: Set PStack = KCL.InitDic
-    Dim k, oprd As Object, ref As Object, fast As Object
-    For Each k In Tree.keys
-        Set oprd = AddNode(PStack, Tree(k))
-        If InStr(1, k, "_ref", 1) > 0 Then Set ref = oprd
-        If InStr(1, k, "_Patterns", 1) > 0 Then Set fast = oprd
-    Next
-    If Not (ref Is Nothing Or fast Is Nothing) Then
-        CATIA.ActiveDocument.Selection.Add ref: CATIA.ActiveDocument.Selection.Copy
-        CATIA.ActiveDocument.Selection.Clear: CATIA.ActiveDocument.Selection.Add fast
-        CATIA.ActiveDocument.Selection.Paste: CATIA.ActiveDocument.Selection.Clear
+Option Explicit
+Private m_ProjectPrefix As String
+Private Const MODULE_NAME As String = "OTH_NewBH"
+Public Sub NewBH()
+    m_ProjectPrefix = Trim$(KCL.getuserInput("请输入项目名称"))
+    If m_ProjectPrefix = "" Then Exit Sub
+    Dim treeSpecDict As Object
+    Set treeSpecDict = ParsePartNumberSpecs(KCL.getDecCode(MODULE_NAME))
+    If treeSpecDict.count = 0 Then Exit Sub
+    On Error GoTo ErrHandler
+    KCL.CatiaFreeze True
+    Dim levelStack As Object: Set levelStack = KCL.InitDic
+    Dim partNumKey As Variant
+    Dim createdPrd As Object
+    Dim refNode As Object
+    Dim patternNode As Object
+    For Each partNumKey In treeSpecDict.keys
+        Set createdPrd = AddTreeNode(levelStack, treeSpecDict(partNumKey))
+        If InStr(1, CStr(partNumKey), "_ref", vbTextCompare) > 0 Then Set refNode = createdPrd
+        If InStr(1, CStr(partNumKey), "_Patterns", vbTextCompare) > 0 Then Set patternNode = createdPrd
+    Next partNumKey
+    If Not (refNode Is Nothing Or patternNode Is Nothing) Then
+        Dim docSel As Selection: Set docSel = CATIA.ActiveDocument.Selection
+        CATIA.HSOSynchronized = True
+        docSel.Clear
+        docSel.Add refNode
+        docSel.Copy
+        docSel.Clear
+        docSel.Add patternNode
+        docSel.Paste
+        docSel.Clear
+        CATIA.HSOSynchronized = False
     End If
-    If PStack.Exists(1) Then Call recurInitPrd(PStack(1))
+    If levelStack.Exists(1) Then
+        InitProductTreeRecursive levelStack(1)
+        On Error Resume Next
+        levelStack(1).Update
+        On Error GoTo ErrHandler
+    End If
+    KCL.CatiaFreeze False
+    MsgBox "电池箱体结构树 [" & m_ProjectPrefix & "] 创建并初始化完成！", vbInformation, "执行完成"
+    Exit Sub
+ErrHandler:
+    Dim errDesc As String: errDesc = Err.Description
+    On Error Resume Next
+    KCL.CatiaFreeze False
+    On Error GoTo 0
+    MsgBox "新建电池箱体结构树时发生异常：" & errDesc, vbCritical, MODULE_NAME
 End Sub
-
-Function AddNode(PStack, d)
-    Dim L%: L = IIf(d.Exists("Level"), CInt(d("Level")), 1)
-    Dim oprd, par, TP$: TP = "Product"
-    If L < 1 Then L = 1
-    If L = 1 Then
-        Set oprd = CATIA.Documents.Add("Product").Product:  Set PStack(1) = oprd
+Private Sub InitProductTreeRecursive(ByVal targetPrd As Object)
+    If targetPrd Is Nothing Then Exit Sub
+    If PDM Is Nothing Then Set PDM = New Cls_PDM
+    PDM.initPrd targetPrd
+    Dim childProducts As Products: Set childProducts = targetPrd.Products
+    Dim childIdx As Long
+    For childIdx = 1 To childProducts.count
+        InitProductTreeRecursive childProducts.item(childIdx)
+    Next childIdx
+End Sub
+Private Function AddTreeNode(ByVal levelStack As Object, ByVal nodeSpec As Object) As Object
+    Dim nodeLevel As Integer
+    nodeLevel = IIf(nodeSpec.Exists("Level"), CInt(nodeSpec("Level")), 1)
+    If nodeLevel < 1 Then nodeLevel = 1
+    Dim newPrd As Object
+    Dim parentPrd As Object
+    Dim docType As String: docType = "Product"
+    If nodeLevel = 1 Then
+        Set newPrd = CATIA.Documents.Add("Product").Product
+        Set levelStack(1) = newPrd
     Else
-        Set par = PStack(IIf(PStack.Exists(L - 1), L - 1, 1))
-        If d.Exists("Type") Then
-            If VBA.UCase(VBA.Trim(d("Type"))) = "T" Then TP = "Part"
-            If VBA.UCase(VBA.Trim(d("Type"))) = "C" Then TP = "Component"
+        Set parentPrd = levelStack(IIf(levelStack.Exists(nodeLevel - 1), nodeLevel - 1, 1))
+        If nodeSpec.Exists("Type") Then
+            If VBA.UCase(VBA.Trim(nodeSpec("Type"))) = "T" Then docType = "Part"
+            If VBA.UCase(VBA.Trim(nodeSpec("Type"))) = "C" Then docType = "Component"
         End If
-        If TP = "Component" Then Set oprd = par.Products.AddNewProduct("") Else Set oprd = par.Products.AddNewComponent(TP, "")
-       Set PStack(L) = oprd
+        If docType = "Component" Then
+            Set newPrd = parentPrd.Products.AddNewProduct("")
+        Else
+            Set newPrd = parentPrd.Products.AddNewComponent(docType, "")
+        End If
+        Set levelStack(nodeLevel) = newPrd
     End If
     On Error Resume Next
-    oprd.Name = d("Name")
-    With oprd.ReferenceProduct
-        .partNumber = prj & d("PartNumber"): .Nomenclature = d("Nomenclature"): .Definition = d("Definition")
+    newPrd.Name = nodeSpec("Name")
+    With newPrd.ReferenceProduct
+        .partNumber = m_ProjectPrefix & nodeSpec("PartNumber")
+        .Nomenclature = nodeSpec("Nomenclature")
+        .Definition = nodeSpec("Definition")
     End With
-    oprd.Update
-    Set AddNode = oprd
+    On Error GoTo 0
+    Set AddTreeNode = newPrd
 End Function
+Private Function ParsePartNumberSpecs(ByVal headerCode As String) As Object
+    Dim regexObj As Object
+    Dim matchItem As Object
+    Dim specDict As Object
+    Dim indentHistory(20) As Integer
+    Dim currentLevel As Integer
+    Dim currentIndent As Integer
+    Set regexObj = CreateObject("VBScript.RegExp")
+    Set specDict = KCL.InitDic(1)
+    regexObj.Global = True
+    regexObj.MultiLine = True
+    regexObj.Pattern = "^(\s*)'\s*%info\s+([^,]*),+([^,]*),+([^,]*),+([^,]*),+([^,\r\n]*).*$"
 
-Private Function ParsePn(c$) As Object
-    Dim RE As Object, m, lst, curL%, h(20) As Integer, curI%
-    Set RE = CreateObject("VBScript.RegExp"): Set lst = KCL.InitDic(1)
-    RE.Global = True: RE.MultiLine = True: RE.Pattern = "^(\s*)'\s*%info\s+([^,]*),+([^,]*),+([^,]*),+([^,]*),+([^,\r\n]*).*$"
-    If RE.Test(c) Then
-        h(0) = -1: h(1) = 0
-        For Each m In RE.Execute(c)
-            curI = Len(m.SubMatches(0))
-            curL = GetLev(curI, curL, h)
-            Dim d: Set d = KCL.InitDic(1)
-            d.Add "Level", curL: d.Add "Type", VBA.Trim(m.SubMatches(1)): d.Add "PartNumber", VBA.Trim(m.SubMatches(2))
-            d.Add "Nomenclature", VBA.Trim(m.SubMatches(3)): d.Add "Definition", VBA.Trim(m.SubMatches(4)): d.Add "Name", VBA.Trim(m.SubMatches(5))
-            lst.Add d("PartNumber"), d
-        Next
+    If regexObj.Test(headerCode) Then
+        indentHistory(0) = -1: indentHistory(1) = 0
+        For Each matchItem In regexObj.Execute(headerCode)
+            currentIndent = Len(matchItem.SubMatches(0))
+            currentLevel = ResolveIndentLevel(currentIndent, currentLevel, indentHistory)
+            Dim nodeSpec As Object: Set nodeSpec = KCL.InitDic(1)
+            nodeSpec.Add "Level", currentLevel
+            nodeSpec.Add "Type", VBA.Trim(matchItem.SubMatches(1))
+            nodeSpec.Add "PartNumber", VBA.Trim(matchItem.SubMatches(2))
+            nodeSpec.Add "Nomenclature", VBA.Trim(matchItem.SubMatches(3))
+            nodeSpec.Add "Definition", VBA.Trim(matchItem.SubMatches(4))
+            nodeSpec.Add "Name", VBA.Trim(matchItem.SubMatches(5))
+            specDict.Add nodeSpec("PartNumber"), nodeSpec
+        Next matchItem
     End If
-    Set ParsePn = lst
+    Set ParsePartNumberSpecs = specDict
 End Function
-
-Private Function GetLev(ByVal i As Integer, ByVal L As Integer, ByRef h() As Integer) As Integer
-    If L = 0 Or i > h(L) Then
-        L = L + 1: If L > UBound(h) Then L = UBound(h)
-        h(L) = i
+Private Function ResolveIndentLevel(ByVal currentIndent As Integer, ByVal currentLevel As Integer, ByRef indentHistory() As Integer) As Integer
+    If currentLevel = 0 Or currentIndent > indentHistory(currentLevel) Then
+        currentLevel = currentLevel + 1
+        If currentLevel > UBound(indentHistory) Then currentLevel = UBound(indentHistory)
+        indentHistory(currentLevel) = currentIndent
     Else
-        While L > 1 And h(L) > i: L = L - 1: Wend
+        While currentLevel > 1 And indentHistory(currentLevel) > currentIndent
+            currentLevel = currentLevel - 1
+        Wend
     End If
-    GetLev = L
+    ResolveIndentLevel = currentLevel
 End Function

@@ -1,29 +1,32 @@
-' 检查零件文档中是否存在左手坐标系
+
 '{Gp:4}
-'{Ep:isLhcoord}
+'{Ep:prt2Prd}
 '{Caption:零件转产品}
-'{ControlTipText:此按钮将多实体零件转化为产品}
+'{ControlTipText:此按钮将多实体零件转化为产品，每个独立元素生成一个子零件}
 '{BackColor:}
 Option Explicit
 
 Private Const mdlname As String = "MDL_Part2Product"
-Sub isLhcoord()
+
+Public Sub prt2Prd()
     If Not CanExecute("PartDocument") Then Exit Sub
     Dim BaseDoc As PartDocument: Set BaseDoc = CATIA.ActiveDocument
-    Dim BasePath As Variant: BasePath = Array(BaseDoc.fullname)
     Dim pt As part: Set pt = BaseDoc.part
-    Dim LeafItems As Collection: Set LeafItems = Get_LeafItemLst(pt.bodies)
+    
+    Dim LeafItems As Collection: Set LeafItems = Get_LeafItemLst(pt)
     Dim msg As String
     If LeafItems Is Nothing Then
         msg = "没有可复制的元素！"
         MsgBox msg, vbOKOnly + vbExclamation
         Exit Sub
     End If
+    
     msg = LeafItems.count & " 个可复制的元素。" & vbNewLine & _
           "请指定粘贴的类型" & vbNewLine & vbNewLine & _
           "是 : 带链接的结果(As Result With Link)" & vbNewLine & _
           "否 : 作为结果(As Result)" & vbNewLine & _
           "取消 : 宏中止"
+          
     Dim PasteType As String
     Select Case MsgBox(msg, vbQuestion + vbYesNoCancel)
         Case vbYes
@@ -33,14 +36,18 @@ Sub isLhcoord()
         Case Else
             Exit Sub
     End Select
-   ' KCL.SW_Start
+    
     Dim BaseScene As Variant: BaseScene = GetScene3D(GetViewPnt3D())
     Dim TopDoc As ProductDocument: Set TopDoc = CATIA.Documents.Add("Product")
+    On Error Resume Next
+    TopDoc.Product.partNumber = "transform_" & KCL.ReplaceSpcChar(BaseDoc.Product.partNumber)
+    On Error GoTo 0
+    
     Call ToProduct(TopDoc, LeafItems, PasteType)
+    
     Call UpdateScene(BaseScene)
     TopDoc.Product.Update
-    'Debug.Print "时间:" & KCL.SW_GetTime & "s"
-    MsgBox "完成"
+    MsgBox "完成！共生成 " & LeafItems.count & " 个零件。", vbInformation
 End Sub
 
 Private Sub ToProduct(ByVal TopDoc As ProductDocument, _
@@ -54,15 +61,32 @@ Private Sub ToProduct(ByVal TopDoc As ProductDocument, _
     Set prods = TopDoc.Product.Products
     Dim itm As AnyObject
     Dim TgtDoc As PartDocument
-    Dim ProdsNameDic As Object: Set ProdsNameDic = KCL.InitDic()
-    CATIA.HSOSynchronized = False
+    
+    ' 仅用于统计同名次数，确保同名 Body 也能各自生成独立零件而不发生 PartNumber 冲突
+    Dim NameCountDic As Object: Set NameCountDic = KCL.InitDic(vbTextCompare)
+    Dim cleanName As String
+    Dim finalPtNum As String
+    Dim cnt As Long
+    
+    Call CatiaFreeze(True)
+    On Error GoTo Cleanup
+    
     For Each itm In LeafItems
-        If ProdsNameDic.Exists(itm.Name) Then
-            Set TgtDoc = ProdsNameDic.item(itm.Name)
+        cleanName = KCL.ReplaceSpcChar(itm.Name)
+        If cleanName = "" Then cleanName = "Part_Item"
+        
+        If NameCountDic.Exists(cleanName) Then
+            cnt = NameCountDic.item(cleanName) + 1
+            NameCountDic.item(cleanName) = cnt
+            finalPtNum = cleanName & "_" & cnt
         Else
-            Set TgtDoc = Init_Part(prods, itm.Name)
-            ProdsNameDic.Add itm.Name, TgtDoc
+            NameCountDic.Add cleanName, 1
+            finalPtNum = cleanName
         End If
+        
+        ' 每一个元素均无条件创建新的独立子零件
+        Set TgtDoc = Init_Part(prods, finalPtNum)
+        
         Call Preparing_Copy(BaseSel, itm)
         With BaseSel
             .Copy
@@ -72,11 +96,20 @@ Private Sub ToProduct(ByVal TopDoc As ProductDocument, _
             .Clear
             .Add TgtDoc.part
             .PasteSpecial PasteType
+            .Clear
         End With
     Next
-    BaseSel.Clear
-    TopSel.Clear
-    CATIA.HSOSynchronized = True
+    
+Cleanup:
+    Dim errNum As Long: errNum = Err.Number
+    Dim errDesc As String: errDesc = Err.Description
+    On Error Resume Next
+    If Not BaseSel Is Nothing Then BaseSel.Clear
+    If Not TopSel Is Nothing Then TopSel.Clear
+    Call CatiaFreeze(False)
+    If errNum <> 0 Then
+        MsgBox "执行异常 (" & errNum & ")：" & errDesc, vbCritical
+    End If
 End Sub
 
 Private Sub Preparing_Copy(ByVal sel As Selection, ByVal itm As AnyObject)
@@ -169,7 +202,7 @@ Private Function Get_LeafItemLst(ByVal pt As part) As Collection
 End Function
 
 Private Function Is_LeafBody(ByVal bdy As body) As Boolean
-    Is_LeafBody = bdy.InBooleanOperation = False And bdy.shapes.count > 0
+    Is_LeafBody = (bdy.InBooleanOperation = False And bdy.shapes.count > 0)
 End Function
 
 Private Function Is_LeafHybridBody(ByVal Hbdy As AnyObject, _
@@ -190,6 +223,7 @@ Private Function Is_LeafHybridBody(ByVal Hbdy As AnyObject, _
     CATIA.HSOSynchronized = True
     If cnt > 1 Then Is_LeafHybridBody = True
 End Function
+
 Private Function Init_Part(ByVal prods As Variant, _
                            ByVal PtNum As String) As PartDocument
     Dim prod As Product
@@ -199,7 +233,33 @@ Private Function Init_Part(ByVal prods As Variant, _
     Set Init_Part = prods.item(prods.count).ReferenceProduct.Parent
 End Function
 
+' =========================================================================
+' 屏幕刷新、树同步与弹窗冻结控制
+' =========================================================================
+Private Sub CatiaFreeze(Optional ByVal ison As Boolean = True)
+    On Error Resume Next
+    If ison = True Then
+        If CATIA.RefreshDisplay = True Then
+            CATIA.DisplayFileAlerts = False
+            CATIA.RefreshDisplay = False
+            CATIA.HSOSynchronized = False
+        End If
+    Else
+        CATIA.DisplayFileAlerts = True
+        CATIA.RefreshDisplay = True
+        CATIA.HSOSynchronized = True
+        If Not CATIA.ActiveWindow Is Nothing Then
+            If Not CATIA.ActiveWindow.ActiveViewer Is Nothing Then
+                CATIA.ActiveWindow.ActiveViewer.Update
+            End If
+        End If
+    End If
+    Err.Clear
+    On Error GoTo 0
+End Sub
+
 Private Sub UpdateScene(ByVal Scene As Variant)
+    On Error Resume Next
     Dim viewer As Viewer3D: Set viewer = CATIA.ActiveWindow.ActiveViewer
     Dim VPnt3D As Variant
     Set VPnt3D = viewer.Viewpoint3D
@@ -213,6 +273,8 @@ Private Sub UpdateScene(ByVal Scene As Variant)
     VPnt3D.FieldOfView = Scene(9)
     VPnt3D.FocusDistance = Scene(10)
     Call viewer.Update
+    Err.Clear
+    On Error GoTo 0
 End Sub
 
 Private Function GetScene3D(ViewPnt3D As Viewpoint3D) As Variant

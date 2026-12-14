@@ -76,9 +76,6 @@ Function SW_GetTime#()
     SW_GetTime = IIf(mSW = 0, -1, (timeGetTime - mSW) * 0.001)
 End Function
 '*****CATIA相关函数*****=================================================
-
-
-
 ' 循环选择项目
 Sub LoopSel()
     Dim msg$: msg = "请选择项目 : 按ESC键退出"
@@ -127,8 +124,11 @@ Function checkDocType(ByVal docTypes As Variant)
     End If
     checkDocType = True
 End Function
+
+'按信息和filter选择产品
 Function selPrd(ByVal msg$, _
                     Optional ByVal filter As Variant = Empty)
+                    
     If checkDocType("partdocument") Then
         Set selPrd = CATIA.ActiveDocument.Product
         Exit Function
@@ -141,6 +141,90 @@ Function selPrd(ByVal msg$, _
         Set selPrd = se.LeafProduct
     End If
 End Function
+
+' === 通用零件选择器：支持点击 3D 几何元素、结构树 Product 实例或 Part 本体 ===
+Public Function selPart(Optional ByVal msg As String = "请选择目标零件（支持点击几何元素或结构树节点）") As part
+    Set selPart = Nothing
+    If Not CanExecute("ProductDocument,PartDocument") Then Exit Function
+
+    ' 1. 若当前本身就是单零件文档，直接返回其 Part
+    If checkDocType("partdocument") Then
+        Set selPart = CATIA.ActiveDocument.part
+        Exit Function
+    End If
+
+    Dim oDoc As Document: Set oDoc = CATIA.ActiveDocument
+    Dim sel As Object: Set sel = oDoc.Selection
+    Dim targetPart As part
+
+    ' 2. 优先检查预选区（支持“先选后点”操作习惯）
+    If sel.count = 1 Then
+        Set targetPart = ResolvePartFromSelElem(sel.item(1))
+        If Not targetPart Is Nothing Then
+            sel.Clear
+            Set selPart = targetPart
+            Exit Function
+        End If
+    End If
+
+    ' 3. 交互点选：过滤器同时开放 Product 实例、Part 本体与所有几何元素（AnyObject）
+    Dim filter(0) As Variant: filter(0) = "AnyObject"
+    Dim se As Object
+    Do
+        sel.Clear
+        Select Case sel.SelectElement2(filter, msg, False)
+            Case "Cancel", "Undo", "Redo"
+                sel.Clear
+                Exit Function
+        End Select
+
+        Set se = sel.item(1)
+        Set targetPart = ResolvePartFromSelElem(se)
+        sel.Clear
+
+        If Not targetPart Is Nothing Then
+            Set selPart = targetPart
+            Exit Function
+        Else
+            MsgBox "所选对象不是有效的单个零件（请勿选择子装配体），请重新选择！", vbExclamation, "选择提示"
+        End If
+    Loop
+End Function
+
+' --- 内部解析器：从任意 SelectedElement 提取底层 Part 对象 ---
+Private Function ResolvePartFromSelElem(ByVal se As SelectedElement) As part
+    Set ResolvePartFromSelElem = Nothing
+    If se Is Nothing Then Exit Function
+
+    On Error Resume Next
+    ' 路径 A：装配体环境下的核心捷径（无论是点击几何体、Part 还是 Product 实例，LeafProduct 均指向所属实例）
+    Dim leafPrd As Product
+    Set leafPrd = se.LeafProduct
+    If Not leafPrd Is Nothing Then
+        ' 排除子装配体（子装配体 Products.count > 0，且其 ReferenceProduct.Parent 是 ProductDocument）
+        If leafPrd.Products.count = 0 Then
+            Dim refDoc As Object
+            Set refDoc = leafPrd.ReferenceProduct.Parent
+            If TypeName(refDoc) = "PartDocument" Then
+                Set ResolvePartFromSelElem = refDoc.part
+                Err.Clear
+                On Error GoTo 0
+                Exit Function
+            End If
+        End If
+    End If
+
+    ' 路径 B：兜底向上追溯父级树（兼容特殊上下文）
+    Dim valObj As AnyObject: Set valObj = se.Value
+    If TypeName(valObj) = "Part" Then
+        Set ResolvePartFromSelElem = valObj
+    Else
+        Set ResolvePartFromSelElem = GetParent_Of_T(valObj, "Part")
+    End If
+    Err.Clear
+    On Error GoTo 0
+End Function
+
 
 
 'SelectItem vs SelectElement 区别
@@ -210,13 +294,6 @@ Function Selectmulti(ByVal msg$, _
     End Select
     Set Selectmulti = sel
 End Function
-
-Public Function isnull()
-
-End Function
-
-
-
 Public Function defPrd()
     Dim res As Integer
     Dim tmp
@@ -1262,39 +1339,7 @@ Function GetControlType(ByVal alias As String) As String
         Case Else: GetControlType = "Forms.Label.1"
     End Select
 End Function
-Public Function CATquick(ByVal Quick As Boolean, Optional ByVal updateCap As Boolean = False)
-    Dim setcls:  Set setcls = CATIA.SettingControllers
-    Dim Asmg:   Set Asmg = setcls.item("CATAsmGeneralSettingCtrl")
-    Dim Vismg:   Set Vismg = setcls.item("CATVizVisualizationSettingCtrl")
-    Dim btnCaption As String
-    With CATIA
-    If Quick Then
-        '.DisableNewUndoRedoTransaction
-        '.EnableNewUndoRedoTransaction
-         .RefreshDisplay = False
-            Asmg.AutoUpdateMode = 0 '0: catManualUpdate
-            Vismg.Viz3DFixedAccuracy = 5
-            .HSOSynchronized = False
-            btnCaption = "屏幕更新(关)"
-    Else
-        '.DisableNewUndoRedoTransaction
-        '.EnableNewUndoRedoTransaction
-        .RefreshDisplay = True
-        .HSOSynchronized = True
-        Asmg.AutoUpdateMode = 1 '1: catAutomaticUpdate
-        Vismg.Viz3DFixedAccuracy = 0.2
-        btnCaption = "屏幕更新(开)"
-    End If
-    End With
-    On Error Resume Next
-        If Not g_Btn Is Nothing Then
-          If updateCap = True Then g_Btn.Caption = btnCaption
-        End If
-     Set g_Btn = Nothing
-    CATquick = Quick
-    CATIA.ActiveWindow.ActiveViewer.Update
-    On Error GoTo 0
-End Function
+
 
 ' 获取测量工具
 Public Function GetMeas(ByVal itm As Object) As Object
@@ -1315,12 +1360,54 @@ Public Function getlength(ByVal itm As Object) As Double
     If Not meas Is Nothing Then getlength = meas.Length
 End Function
 
-Public Sub CatiaFreeze(Optional ByVal ison As Boolean = True)
-     If ison = True Then
-        CATIA.DisplayFileAlerts = False
+' =========================================================================
+' 加固后的 CatiaFreeze 与 CATquick（可直接替换 KCL 末尾对应函数）
+' =========================================================================
+Public Function CATquick(ByVal Quick As Boolean, Optional ByVal updateCap As Boolean = False) As Boolean
+    On Error Resume Next
+    Dim setcls As Object: Set setcls = CATIA.SettingControllers
+    Dim Asmg As Object: Set Asmg = setcls.item("CATAsmGeneralSettingCtrl")
+    Dim Vismg As Object: Set Vismg = setcls.item("CATVizVisualizationSettingCtrl")
+    Dim btnCaption As String
+    
+    If Quick Then
         CATIA.RefreshDisplay = False
         CATIA.HSOSynchronized = False
-     Else
+        If Not Asmg Is Nothing Then Asmg.AutoUpdateMode = 0 ' 0: catManualUpdate
+        If Not Vismg Is Nothing Then Vismg.Viz3DFixedAccuracy = 5
+        btnCaption = "屏幕更新(关)"
+    Else
+        CATIA.RefreshDisplay = True
+        CATIA.HSOSynchronized = True
+        If Not Asmg Is Nothing Then Asmg.AutoUpdateMode = 1 ' 1: catAutomaticUpdate
+        If Not Vismg Is Nothing Then Vismg.Viz3DFixedAccuracy = 0.2
+        btnCaption = "屏幕更新(开)"
+    End If
+    
+    If Not g_Btn Is Nothing Then
+        If updateCap = True Then g_Btn.Caption = btnCaption
+    End If
+    Set g_Btn = Nothing
+    
+    If Not CATIA.ActiveWindow Is Nothing Then
+        If Not CATIA.ActiveWindow.ActiveViewer Is Nothing Then
+            CATIA.ActiveWindow.ActiveViewer.Update
+        End If
+    End If
+    Err.Clear
+    On Error GoTo 0
+    CATquick = Quick
+End Function
+
+Public Sub CatiaFreeze(Optional ByVal ison As Boolean = True)
+    On Error Resume Next
+    If ison = True Then
+        If CATIA.RefreshDisplay = True Then
+            CATIA.DisplayFileAlerts = False
+            CATIA.RefreshDisplay = False
+            CATIA.HSOSynchronized = False
+        End If
+    Else
         CATIA.DisplayFileAlerts = True
         CATIA.RefreshDisplay = True
         CATIA.HSOSynchronized = True
@@ -1330,4 +1417,6 @@ Public Sub CatiaFreeze(Optional ByVal ison As Boolean = True)
             End If
         End If
     End If
+    Err.Clear
+    On Error GoTo 0
 End Sub

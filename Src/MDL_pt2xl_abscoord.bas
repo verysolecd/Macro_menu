@@ -1,5 +1,5 @@
-'Attribute VB_Name = "MDL_pt2xl_abscoord"
-' 点坐标的导出（支持单点及阵列点，支持绝对/相对坐标）
+
+' 点坐标的导出（支持单点、阵列点及变换点，支持绝对/相对坐标）
 '{GP:4}
 '{EP:Mpt2xl}
 '{Caption:批量点坐标}
@@ -9,6 +9,7 @@
 ' %UI Button btnOK  直接导出
 ' %UI Button btnWcoord 带相对坐标导出
 ' %UI Button btncancel  取消
+Option Explicit
 
 Private mdoc As Object, workPrtDoc As Object, oprt As Object
 Private hsf As Object, mHBS As Object, msel As Object
@@ -16,7 +17,7 @@ Private needtrans As Boolean
 
 Private Const mdlname As String = "MDL_pt2xl_abscoord"
 
-Sub Mpt2xl()
+Public Sub Mpt2xl()
     If Not CanExecute("Productdocument,PartDocument") Then Exit Sub
     
     On Error Resume Next
@@ -48,7 +49,7 @@ Sub Mpt2xl()
     End Select
 End Sub
 
-Function getHB() As Object
+Private Function getHB() As Object
     Dim imsg As String: imsg = "请选择点所在的几何图形集"
     Dim filter(0): filter(0) = "HybridBody"
     Dim OHB As Object
@@ -58,7 +59,7 @@ Function getHB() As Object
     Set getHB = OHB
 End Function
 
-Sub pt2xl(OHB As Object)
+Public Sub pt2xl(OHB As Object)
     If OHB Is Nothing Then
         MsgBox "操作取消或缺少待操作几何图形集！", vbExclamation
         Exit Sub
@@ -69,7 +70,7 @@ Sub pt2xl(OHB As Object)
         Exit Sub
     End If
     
-    '======= 若需要相对坐标转换，在循环前统一选择一次参考坐标系
+    '======= 若需要相对坐标转换，在冻结前统一选择一次参考坐标系
     Dim oAxi As Object
     Set oAxi = Nothing
     If needtrans Then
@@ -83,9 +84,8 @@ Sub pt2xl(OHB As Object)
         End If
     End If
     
-    '======= 开启性能优化：关闭屏幕刷新与弹窗警告
-    CATIA.RefreshDisplay = False
-    CATIA.DisplayFileAlerts = False
+    '======= 开启性能优化冻结
+    KCL.CatiaFreeze True
     On Error GoTo Cleanup
     
     Dim theSPAWorkbench As Object
@@ -94,9 +94,8 @@ Sub pt2xl(OHB As Object)
     ' 预分配动态数组：列 0=序号, 1=名称, 2=X, 3=Y, 4=Z
     Dim capacity As Long: capacity = 256
     Dim arr() As Variant
-    ReDim arr(0 To 4, 0 To capacity) ' 先按 (列, 行) 便于 ReDim Preserve 扩容，最后转置
+    ReDim arr(0 To 4, 0 To capacity)
     
-    ' 写入表头（第 0 行）
     arr(0, 0) = "序号"
     arr(1, 0) = "名称"
     arr(2, 0) = "X"
@@ -105,23 +104,78 @@ Sub pt2xl(OHB As Object)
     
     Dim validCount As Long: validCount = 0
     Dim k As Long, j As Long
-    Dim oShape As Object
+    Dim oShape As Object, oRef As Object
     Dim vCount As Long
     Dim oVertex As Object
     Dim oMeasurable As Object
     Dim rawCoord(2) As Variant
     Dim finCoord As Variant
     Dim ptName As String
+    Dim fType As Long, tName As String
+    Dim needSearch As Boolean
     
-    '======= 逐个特征遍历，兼容单点与阵列点并保留所属特征名称
+    '======= 双通道遍历：普通单点免 Search 直读，阵列/变换特征按需 Search 并保留特征名
     For k = 1 To OHB.HybridShapes.count
         Set oShape = OHB.HybridShapes.item(k)
+        fType = 0
+        needSearch = False
         
-        ' 仅筛选 0D 点特征（含单点和点阵列）
-        If hsf.GetGeometricalFeatureType(oShape) = 1 Then
+        On Error Resume Next
+        fType = hsf.GetGeometricalFeatureType(oShape)
+        tName = TypeName(oShape)
+        Err.Clear
+        On Error GoTo Cleanup
+        
+        If fType = 1 And InStr(1, tName, "Pattern", vbTextCompare) = 0 Then
+            ' 通道A：普通单点 -> 免 Search 直接测量，保留原名
+            On Error Resume Next
+            Set oRef = oprt.CreateReferenceFromObject(oShape)
+            Set oMeasurable = theSPAWorkbench.GetMeasurable(oRef)
+            If Err.Number = 0 And Not oMeasurable Is Nothing Then
+                oMeasurable.GetPoint rawCoord
+                If Err.Number = 0 Then
+                    validCount = validCount + 1
+                    If validCount > capacity Then
+                        capacity = capacity * 2
+                        ReDim Preserve arr(0 To 4, 0 To capacity)
+                    End If
+                    
+                    If needtrans And Not oAxi Is Nothing Then
+                        finCoord = TransAxi(rawCoord, oAxi)
+                    Else
+                        finCoord = rawCoord
+                    End If
+                    
+                    arr(0, validCount) = validCount
+                    arr(1, validCount) = oShape.Name
+                    arr(2, validCount) = Round(finCoord(0), 6)
+                    arr(3, validCount) = Round(finCoord(1), 6)
+                    arr(4, validCount) = Round(finCoord(2), 6)
+                Else
+                    Err.Clear
+                    needSearch = True
+                End If
+            End If
+            Err.Clear
+            Set oMeasurable = Nothing
+            Set oRef = Nothing
+            On Error GoTo Cleanup
+            
+            If validCount Mod 100 = 0 Then DoEvents
+        ElseIf InStr(1, tName, "Pattern", vbTextCompare) > 0 _
+            Or InStr(1, tName, "Symmetry", vbTextCompare) > 0 _
+            Or InStr(1, tName, "Translate", vbTextCompare) > 0 _
+            Or InStr(1, tName, "Rotate", vbTextCompare) > 0 Then
+            needSearch = True
+        End If
+        
+        ' 通道B：阵列或变换特征 -> 逐特征拓扑搜索，保留 "特征名_序号"
+        If needSearch Then
             msel.Clear
             msel.Add oShape
+            CATIA.HSOSynchronized = True
             msel.Search "Topology.Vertex,sel"
+            CATIA.HSOSynchronized = False
             
             vCount = msel.count
             For j = 1 To vCount
@@ -133,21 +187,17 @@ Sub pt2xl(OHB As Object)
                         oMeasurable.GetPoint rawCoord
                         If Err.Number = 0 Then
                             validCount = validCount + 1
-                            
-                            ' 动态扩容
                             If validCount > capacity Then
                                 capacity = capacity * 2
                                 ReDim Preserve arr(0 To 4, 0 To capacity)
                             End If
                             
-                            ' 坐标转换判断
                             If needtrans And Not oAxi Is Nothing Then
                                 finCoord = TransAxi(rawCoord, oAxi)
                             Else
                                 finCoord = rawCoord
                             End If
                             
-                            ' 命名规则：单点保留原名，阵列点追加 "_序号"
                             If vCount = 1 Then
                                 ptName = oShape.Name
                             Else
@@ -175,8 +225,9 @@ Sub pt2xl(OHB As Object)
     msel.Clear
     
     If validCount = 0 Then
+        KCL.CatiaFreeze False
         MsgBox "所选图形集中未找到任何有效点或阵列点！", vbExclamation
-        GoTo Cleanup
+        Exit Sub
     End If
     
     '======= 转置为标准的 (行, 列) 二维数组以便写入 Excel
@@ -189,24 +240,23 @@ Sub pt2xl(OHB As Object)
         Next c
     Next r
     
-    ' 恢复屏幕刷新后输出到 Excel
-    CATIA.RefreshDisplay = True
-    CATIA.DisplayFileAlerts = True
-    
+    ' 解冻恢复界面后再输出到 Excel
+    KCL.CatiaFreeze False
     ArrayToxl outArr
     Exit Sub
 
 Cleanup:
+    Dim errNum As Long: errNum = Err.Number
+    Dim errDesc As String: errDesc = Err.Description
     On Error Resume Next
     If Not msel Is Nothing Then msel.Clear
-    CATIA.RefreshDisplay = True
-    CATIA.DisplayFileAlerts = True
-    If Err.Number <> 0 Then
-        MsgBox "导出中断 (" & Err.Number & "): " & Err.Description, vbCritical
+    KCL.CatiaFreeze False
+    If errNum <> 0 Then
+        MsgBox "导出中断 (" & errNum & "): " & errDesc, vbCritical
     End If
 End Sub
 
-Sub ArrayToxl(arr2D() As Variant)
+Private Sub ArrayToxl(arr2D() As Variant)
     Dim xlApp As Object
     Set xlApp = CreateObject("Excel.Application")
     Dim wbook As Object
@@ -222,7 +272,7 @@ Sub ArrayToxl(arr2D() As Variant)
     xlApp.Visible = True
 End Sub
 
-Function TransAxi(acoor As Variant, axi1 As Object) As Variant
+Private Function TransAxi(acoor As Variant, axi1 As Object) As Variant
     Dim origin(2), xDir(2), yDir(2), zDir(2)
     Dim i As Integer
     axi1.GetOrigin origin

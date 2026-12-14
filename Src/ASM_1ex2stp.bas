@@ -7,9 +7,9 @@
 '{BackColor:}
 '%Title 导出 STP 配置
 ' %UI @H CheckBox chk_path   导出到当前目录 [True]
-' %UI @H CheckBox chk_tm     更新零件号时间戳 (._时间戳) [False]
-' %UI @V CheckBox chk_log    记录日志 [False]
-' %UI @H TextBox  txt_log
+' %UI @V CheckBox chk_tm     更新零件号(._时间戳) [False]
+' %UI @V CheckBox chk_log    记录日志: [False]
+' %UI @V TextBox  txt_log
 ' %UI @V Button   btncancel  取消
 ' %UI @H Button   btnOK      执行导出
 

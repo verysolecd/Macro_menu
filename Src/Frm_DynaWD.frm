@@ -9,13 +9,13 @@ Private Const ColGap As Single = 4           ' 同行水平控件间距
 ' --- 控件基准尺寸 ---
 Private Const cls_H As Single = 16           ' 单行文本/标签高度
 Private Const cls_W As Single = 70           ' 空文本框默认基准宽度
-Private Const Max_Txt_W As Single = 150      ' 文本框初始测算最大宽度上限（防超长路径撑出屏幕）
+Private Const Max_Txt_W As Single = 160      ' 文本框初始测算最大宽度上限（防超长路径撑出屏幕）
 Private Const Btn_H As Single = 20           ' 按钮标准高度
 Private Const Btn_Min_W As Single = 68       ' 按钮最小宽度
 
 ' --- 底部品牌署名 ---
 Private Const lb_H As Single = 15
-Private Const itl As String = "公众号:键盘造车手"
+Private Const itl As String = "键盘造车手出品"
 
 ' --- 字体与配色 ---
 Private Const cls_frontsize As Single = 9.5
@@ -30,7 +30,7 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
     Dim curRowCtrls As Object: Set curRowCtrls = KCL.Initlst()
     Dim curRowW As Single: curRowW = 0
     Dim curRowMaxH As Single: curRowMaxH = 0
-    Dim contentMaxW As Single: contentMaxW = 115 ' 保证至少完整容纳底部公众号署名
+    Dim contentMaxW As Single: contentMaxW = 90 ' 保证至少完整容纳底部公众号署名
 
     Dim cfg As Object, ctr As Control
     Dim CtrlType As String, ctrlName As String, ctrlCap As String, layoutDir As String
@@ -304,7 +304,7 @@ With lblAuthor
 .Height = lb_H
 .Left = Frm_LH_gap
 .Width = contentMaxW
-.Font.Size = cls_frontsize
+.Font.Size = cls_frontsize - 1.2
 .Font.Underline = True
 .ForeColor = vbBlue
 .BackStyle = fmBackStyleTransparent

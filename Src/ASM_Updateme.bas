@@ -20,7 +20,7 @@ On Error Resume Next
         If isupdated = False Then
             doc.part.Update
             doc.Product.Update
-            doc.Product.referenceprodcut.Parent.Update
+            doc.Product.ReferenceProduct.Parent.Update
         End If
     Next
 On Error GoTo 0

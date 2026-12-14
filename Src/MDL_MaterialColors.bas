@@ -6,7 +6,7 @@
 '控件格式为 %UI <Type> <Name> <Caption/Text><Color:HEX16>
 '------Buttons------------------------------
 ' %UI Button btn_weld  焊缝变黄色     #FFFF00
-' %UI Button btn_thread 螺纹孔分颜色  #008040
+' %UI Button btn_thread 螺纹孔颜色  #008040
 ' %UI Button  ResetToDefaultColor 重置颜色
 ' %UI Label  lb_steel  ------------------
 ' %UI Button btn_mild  软钢(<210Mpa)       #008080

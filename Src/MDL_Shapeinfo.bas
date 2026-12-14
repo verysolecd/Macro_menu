@@ -137,7 +137,7 @@ CATIA.RefreshDisplay = False
     On Error GoTo 0
     CATIA.RefreshDisplay = True
 End Sub
-Function GetParentSweep(TargetPart, thickSurf) As Object
+Function GetParentSweep(targetPart, thickSurf) As Object
     On Error Resume Next
     Set GetParentSweep = Nothing
     Set inputRef = thickSurf.Surface
@@ -152,7 +152,7 @@ Function GetParentSweep(TargetPart, thickSurf) As Object
         potentialName = nameParts(i)
         If InStr(potentialName, "Face") = 0 And InStr(potentialName, "Edge") = 0 And InStr(potentialName, "Vertex") = 0 Then
             Err.Clear
-            Set foundObj = TargetPart.FindObjectByName(potentialName)
+            Set foundObj = targetPart.FindObjectByName(potentialName)
             If Err.Number = 0 And Not foundObj Is Nothing Then
 '                If InStr(TypeName(foundObj), "HybridShapeSweep") > 0 Or TypeName(foundObj) = "HybridShapeSweep" Then
                     Set GetParentSweep = foundObj
@@ -163,7 +163,7 @@ Function GetParentSweep(TargetPart, thickSurf) As Object
     Next i
     On Error GoTo 0
 End Function
-Function GetParentcurve(TargetPart, thickSurf) As Object
+Function GetParentcurve(targetPart, thickSurf) As Object
     On Error Resume Next
     Set GetParentcurve = Nothing
     Set inputRef = thickSurf.FirstGuideCrv
@@ -178,7 +178,7 @@ Function GetParentcurve(TargetPart, thickSurf) As Object
         potentialName = nameParts(i)
         If InStr(potentialName, "Face") = 0 And InStr(potentialName, "Edge") = 0 And InStr(potentialName, "Vertex") = 0 Then
             Err.Clear
-            Set foundObj = TargetPart.FindObjectByName(potentialName)
+            Set foundObj = targetPart.FindObjectByName(potentialName)
             If Err.Number = 0 And Not foundObj Is Nothing Then
 '                If InStr(TypeName(foundObj), "HybridShapeSweep") > 0 Or TypeName(foundObj) = "HybridShapeSweep" Then
                     Set GetParentcurve = foundObj

@@ -1,5 +1,13 @@
 Option Explicit
 
+
+Sub ETST()
+
+Dim oprt
+Set oprt = KCL.selPrd("请选择产品", "Part")
+Dim msg
+Set msg = oprt.partNumber
+End Sub
 Public Sub BuildIcosahedronUDFTemplate()
     If CATIA.Documents.count = 0 Then
         MsgBox "请先新建或打开一个空白的 CATPart 零件文档！", vbExclamation, "提示"

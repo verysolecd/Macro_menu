@@ -39,15 +39,15 @@ Sub L2Mass()
     End If
 End Sub
 
-Private Function LV2_Mass(ByVal oprd As Object, ByVal Lv As Long) As Double
+Private Function LV2_Mass(ByVal oprd As Object, ByVal LV As Long) As Double
     Dim total As Double: total = 0
     On Error Resume Next
-    If Lv <= 3 Then
+    If LV <= 3 Then
         Dim children As Products: Set children = oprd.Products
         If children.count > 0 Then
             Dim i As Long
             For i = 1 To children.count
-                total = total + LV2_Mass(children.item(i), Lv + 1)
+                total = total + LV2_Mass(children.item(i), LV + 1)
             Next i
             oprd.ReferenceProduct.UserRefProperties.item("Mass").Value = total
         Else

@@ -1,3 +1,4 @@
+Option Explicit
 Private Const mdlname As String = "DRW_viewBOM_drawing_template"
 Sub Main()
     CATIA.RefreshDisplay = False
