@@ -615,8 +615,8 @@ Private Sub EnsurePublication(ByVal refPrd As Object, ByVal pubName As String, B
         If valObj Is Nothing Then isupdated = False
     End If
     If isupdated = False Then
-        Dim oref As Object: Set oref = refPrd.CreateReferenceFromName("." & "\" & refPath)
-        pubs.SetDirect pubName, oref
+        Dim oRef As Object: Set oRef = refPrd.CreateReferenceFromName("." & "\" & refPath)
+        pubs.SetDirect pubName, oRef
         If Err.Number <> 0 Then Exit Sub
     End If
     refPrd.Update

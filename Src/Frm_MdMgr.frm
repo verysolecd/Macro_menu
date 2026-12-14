@@ -6,10 +6,6 @@ Private mModuleMgr As Cls_VbaMdlMgr
 
 Private Const mdlname As String = "Frm_MdMgr"
 
-Private Sub TextBox1_Change()
-
-End Sub
-
 Private Sub UserForm_Initialize()
     Set mUtil = New Cls_VbaUltiliseLib
     Set mModuleMgr = New Cls_VbaMdlMgr

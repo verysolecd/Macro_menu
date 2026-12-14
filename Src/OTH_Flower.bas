@@ -284,8 +284,8 @@ Sub Flower(Optional ByVal pp As Double)
     Set myHB3 = HB1s.Add
     myHB3.Name = "GS_Flower_Surface"
     
-    Dim HSF As HybridShapeFactory
-    Set HSF = myPart.HybridShapeFactory
+    Dim hsf As HybridShapeFactory
+    Set hsf = myPart.HybridShapeFactory
     ''''''''''''''''''''''''''''''''''''''''''''''''''
 'Step 2: Create Sketch
     
@@ -301,7 +301,7 @@ Sub Flower(Optional ByVal pp As Double)
     Set myPlane = OriginElement.PlaneYZ
     
     Dim myPlaneX As HybridShapePlaneOffset
-    Set myPlaneX = HSF.AddNewPlaneOffset(myPlane, X0, False)
+    Set myPlaneX = hsf.AddNewPlaneOffset(myPlane, X0, False)
     myHB.AppendHybridShape myPlaneX
     
     Dim RefmyPlaneX As Reference
@@ -423,7 +423,7 @@ Sub Flower(Optional ByVal pp As Double)
     
     
     Set Refskt = myPart.CreateReferenceFromObject(mySketch)
-           HSF.GSMVisibility Refskt, 0
+           hsf.GSMVisibility Refskt, 0
     
     myPart.Update
     
@@ -435,7 +435,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim Ref1 As Reference
         Set Ref1 = myPart.CreateReferenceFromObject(mySketch)
         Dim myJoin As HybridShapeAssemble
-        Set myJoin = HSF.AddNewJoin(Ref1, Ref1)
+        Set myJoin = hsf.AddNewJoin(Ref1, Ref1)
         myHB.AppendHybridShape myJoin
     
     
@@ -446,7 +446,7 @@ Sub Flower(Optional ByVal pp As Double)
         
         
         Dim mySweepCircle As HybridShapeSweepCircle
-        Set mySweepCircle = HSF.AddNewSweepCircle(RefCurve)
+        Set mySweepCircle = hsf.AddNewSweepCircle(RefCurve)
         mySweepCircle.SetRadius 1, SweepR    'SweepR: Radius
         mySweepCircle.Mode = 6          '6: Center and Radius
         ' Assign Arc to Geometrical Set --------------------------------
@@ -468,10 +468,10 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefExt As Reference
         Set RefExt = myPart.CreateReferenceFromObject(myJoin)
         Dim mydir1 As HybridShapeDirection
-        Set mydir1 = HSF.AddNewDirectionByCoord(0#, 0#, 1#)  'Z direction
+        Set mydir1 = hsf.AddNewDirectionByCoord(0#, 0#, 1#)  'Z direction
         
         Dim myExtremumPoint As HybridShapeExtremum
-        Set myExtremumPoint = HSF.AddNewExtremum(RefExt, mydir1, 1)  '1:Max
+        Set myExtremumPoint = hsf.AddNewExtremum(RefExt, mydir1, 1)  '1:Max
         myHB.AppendHybridShape myExtremumPoint
         
     'Step 4-2: Create Plane perp to Sketch
@@ -482,7 +482,7 @@ Sub Flower(Optional ByVal pp As Double)
         Set RefPtNormal1 = myPart.CreateReferenceFromObject(myExtremumPoint)
         
         Dim myNormalPlane As HybridShapePlaneNormal
-        Set myNormalPlane = HSF.AddNewPlaneNormal(RefCurveNormal1, RefPtNormal1)
+        Set myNormalPlane = hsf.AddNewPlaneNormal(RefCurveNormal1, RefPtNormal1)
         myHB.AppendHybridShape myNormalPlane
     
     
@@ -490,7 +490,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefPlane1 As Reference
         Set RefPlane1 = myPart.CreateReferenceFromObject(myNormalPlane)
         Dim myOffsetPlane As HybridShapePlaneOffset
-        Set myOffsetPlane = HSF.AddNewPlaneOffset(RefPlane1, OffsetPlane, False)
+        Set myOffsetPlane = hsf.AddNewPlaneOffset(RefPlane1, OffsetPlane, False)
         myHB.AppendHybridShape myOffsetPlane
     
         
@@ -499,7 +499,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefSweep1 As Reference
         Set RefSweep1 = myPart.CreateReferenceFromObject(mySweepCircle)
         Dim myHybridShapeIntersection As HybridShapeIntersection
-        Set myHybridShapeIntersection = HSF.AddNewIntersection(RefPlane1, RefSweep1)
+        Set myHybridShapeIntersection = hsf.AddNewIntersection(RefPlane1, RefSweep1)
         myHB.AppendHybridShape myHybridShapeIntersection
         
     myPart.Update
@@ -516,7 +516,7 @@ Sub Flower(Optional ByVal pp As Double)
         
          mySketch2.CloseEdition
           Set Refskt = myPart.CreateReferenceFromObject(mySketch2)
-           HSF.GSMVisibility Refskt, 0
+           hsf.GSMVisibility Refskt, 0
          
          
          myPart.Update
@@ -525,19 +525,19 @@ Sub Flower(Optional ByVal pp As Double)
         'Step 4-6-1: Create Extremum Point of Intersection
         
         Dim mydirX As HybridShapeDirection
-        Set mydirX = HSF.AddNewDirectionByCoord(1#, 0#, 0#)  'X direction
+        Set mydirX = hsf.AddNewDirectionByCoord(1#, 0#, 0#)  'X direction
         
         Dim RefExtIntersection As Reference
         Set RefExtIntersection = myPart.CreateReferenceFromObject(myHybridShapeIntersection)
         Dim myExtremumPointIntersection As HybridShapeExtremum
-        Set myExtremumPointIntersection = HSF.AddNewExtremum(RefExtIntersection, mydirX, 1)  '1:Max
+        Set myExtremumPointIntersection = hsf.AddNewExtremum(RefExtIntersection, mydirX, 1)  '1:Max
         myHB.AppendHybridShape myExtremumPointIntersection
         myPart.Update
         
         Dim RefExtSketch2 As Reference
         Set RefExtSketch2 = myPart.CreateReferenceFromObject(mySketch2)
         Dim myExtremumPointSketch2 As HybridShapeExtremum
-        Set myExtremumPointSketch2 = HSF.AddNewExtremum(RefExtSketch2, mydirX, 1)  '1:Max
+        Set myExtremumPointSketch2 = hsf.AddNewExtremum(RefExtSketch2, mydirX, 1)  '1:Max
         myHB.AppendHybridShape myExtremumPointSketch2
         
         
@@ -557,7 +557,7 @@ Sub Flower(Optional ByVal pp As Double)
          
         
         Dim myBlend As HybridShapeBlend
-        Set myBlend = HSF.AddNewBlend
+        Set myBlend = hsf.AddNewBlend
         myBlend.SetCurve 1, RefCurveBlend1
         myBlend.SetCurve 2, RefCurveBlend2
         myBlend.SetSupport 1, RefSupport1
@@ -577,7 +577,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefmySketch2Project As Reference
         Set RefmySketch2Project = myPart.CreateReferenceFromObject(mySketch2)
         Dim myProjectSketch2 As HybridShapeProject
-        Set myProjectSketch2 = HSF.AddNewProject(RefmySketch2Project, RefPlaneProject)
+        Set myProjectSketch2 = hsf.AddNewProject(RefmySketch2Project, RefPlaneProject)
         myProjectSketch2.Normal = True 'False: Type=Along a direction; 'True: Type=Normal
         'myProjectSketch2.Direction = HSF.AddNewDirectionByCoord(0, 0, 1)  'if .Normal = False
         myHB.AppendHybridShape myProjectSketch2
@@ -587,7 +587,7 @@ Sub Flower(Optional ByVal pp As Double)
          Dim FillBoundary1 As Reference
          Set FillBoundary1 = myPart.CreateReferenceFromObject(myProjectSketch2)
          Dim myFill As HybridShapeFill
-         Set myFill = HSF.AddNewFill
+         Set myFill = hsf.AddNewFill
          myFill.AddBound FillBoundary1
          'myFill.RemoveSupportAtPosition 1
          myHB2.AppendHybridShape myFill
@@ -602,7 +602,7 @@ Sub Flower(Optional ByVal pp As Double)
         Set RefBoundaryBump = myPart.CreateReferenceFromObject(myProjectSketch2)
                 'Step 4-9-1: Create Center Point Bump
                 Dim myCenterBumpPoint As HybridShapePointCenter
-                Set myCenterBumpPoint = HSF.AddNewPointCenter(RefBoundaryBump)
+                Set myCenterBumpPoint = hsf.AddNewPointCenter(RefBoundaryBump)
                 myHB.AppendHybridShape myCenterBumpPoint
                 myPart.Update
          
@@ -611,12 +611,12 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefCenterBump As Reference
         Set RefCenterBump = myPart.CreateReferenceFromObject(myCenterBumpPoint)
         Dim myBump As HybridShapeBump
-        Set myBump = HSF.AddNewBump(RefBumpSurface)
+        Set myBump = hsf.AddNewBump(RefBumpSurface)
         myBump.LimitCurve = RefBoundaryBump
         myBump.DeformationDistValue = 0.007
         myBump.ContinuityType = 0
         myBump.DeformationCenter = myCenterBumpPoint
-        HSF.GSMVisibility RefBumpSurface, 0
+        hsf.GSMVisibility RefBumpSurface, 0
         myHB2.AppendHybridShape myBump
         
         
@@ -645,7 +645,7 @@ Sub Flower(Optional ByVal pp As Double)
             
             
             
-            Set myCenterHolePoint = HSF.AddNewPointOnPlane(RefPlaneHole, DistHole, 0)
+            Set myCenterHolePoint = hsf.AddNewPointOnPlane(RefPlaneHole, DistHole, 0)
             myCenterHolePoint.Point = RefCenterBump
             myHB.AppendHybridShape myCenterHolePoint
             
@@ -655,7 +655,7 @@ Sub Flower(Optional ByVal pp As Double)
             
             Set RefPtCenterHole = myPart.CreateReferenceFromObject(myCenterHolePoint)
             
-            Set myCircleHole = HSF.AddNewCircleCtrRad(RefPtCenterHole, RefPlaneHole, True, RHole)   'True: Geometry on Support
+            Set myCircleHole = hsf.AddNewCircleCtrRad(RefPtCenterHole, RefPlaneHole, True, RHole)   'True: Geometry on Support
             myHB.AppendHybridShape myCircleHole
         myPart.Update
         myPart.Update
@@ -666,7 +666,7 @@ Sub Flower(Optional ByVal pp As Double)
             
             Set RefmyHoleProject = myPart.CreateReferenceFromObject(myCircleHole)
             
-            Set myProjectHole = HSF.AddNewProject(RefmyHoleProject, RefSurfaceProject)
+            Set myProjectHole = hsf.AddNewProject(RefmyHoleProject, RefSurfaceProject)
             myProjectHole.Normal = True 'False: Type=Along a direction; 'True: Type=Normal
             'myProjectSketch2.Direction = HSF.AddNewDirectionByCoord(0, 0, 1)  'if .Normal = False
             myHB.AppendHybridShape myProjectHole
@@ -678,21 +678,21 @@ Sub Flower(Optional ByVal pp As Double)
         
         Set RefCutter = myPart.CreateReferenceFromObject(myProjectHole)
         
-        Set mySplit = HSF.AddNewHybridSplit(RefSurfaceCut, RefCutter, -1) '1,-1: Orientation
+        Set mySplit = hsf.AddNewHybridSplit(RefSurfaceCut, RefCutter, -1) '1,-1: Orientation
     
-        HSF.GSMVisibility RefSurfaceCut, 0   'makhfi kardan
+        hsf.GSMVisibility RefSurfaceCut, 0   'makhfi kardan
         myHB2.AppendHybridShape mySplit
         myPart.Update
         
-        HSF.GSMVisibility RefmyHoleProject, 0
-        HSF.GSMVisibility RefCutter, 0
+        hsf.GSMVisibility RefmyHoleProject, 0
+        hsf.GSMVisibility RefCutter, 0
         '''''''''''''''''''''''''''''''''''''''''''''''''''''''''Create 7 Holes
         Dim Alfa As Double
             Alfa = 0
             
             For i = 1 To QtyHole - 1
                 Alfa = Alfa + 360 / QtyHole
-                Set myCenterHolePoint = HSF.AddNewPointOnPlane(RefPlaneHole, DistHole * Cos(Alfa * pi / 180), DistHole * Sin(Alfa * pi / 180))
+                Set myCenterHolePoint = hsf.AddNewPointOnPlane(RefPlaneHole, DistHole * Cos(Alfa * pi / 180), DistHole * Sin(Alfa * pi / 180))
                 myCenterHolePoint.Point = RefCenterBump
                 myHB.AppendHybridShape myCenterHolePoint
                         
@@ -702,7 +702,7 @@ Sub Flower(Optional ByVal pp As Double)
                         
                     Set RefPtCenterHole = myPart.CreateReferenceFromObject(myCenterHolePoint)
                         
-                    Set myCircleHole = HSF.AddNewCircleCtrRad(RefPtCenterHole, RefPlaneHole, True, RHole)   'True: Geometry on Support
+                    Set myCircleHole = hsf.AddNewCircleCtrRad(RefPtCenterHole, RefPlaneHole, True, RHole)   'True: Geometry on Support
                     myHB.AppendHybridShape myCircleHole
                     myPart.Update
                     myPart.Update
@@ -713,7 +713,7 @@ Sub Flower(Optional ByVal pp As Double)
                         
                     Set RefmyHoleProject = myPart.CreateReferenceFromObject(myCircleHole)
                         
-                    Set myProjectHole = HSF.AddNewProject(RefmyHoleProject, RefSurfaceProject)
+                    Set myProjectHole = hsf.AddNewProject(RefmyHoleProject, RefSurfaceProject)
                     myProjectHole.Normal = True 'False: Type=Along a direction; 'True: Type=Normal
                     'myProjectSketch2.Direction = HSF.AddNewDirectionByCoord(0, 0, 1)  'if .Normal = False
                     myHB.AppendHybridShape myProjectHole
@@ -727,14 +727,14 @@ Sub Flower(Optional ByVal pp As Double)
                     
                     Set RefCutter = myPart.CreateReferenceFromObject(myProjectHole)
                     
-                    Set mySplit = HSF.AddNewHybridSplit(RefSurfaceCut, RefCutter, -1) '1,-1: Orientation
+                    Set mySplit = hsf.AddNewHybridSplit(RefSurfaceCut, RefCutter, -1) '1,-1: Orientation
                 
-                    HSF.GSMVisibility RefSurfaceCut, 0   'makhfi kardan
+                    hsf.GSMVisibility RefSurfaceCut, 0   'makhfi kardan
                     myHB2.AppendHybridShape mySplit
                     myPart.Update
                     'MsgBox Alfa
-                HSF.GSMVisibility RefmyHoleProject, 0
-                HSF.GSMVisibility RefCutter, 0
+                hsf.GSMVisibility RefmyHoleProject, 0
+                hsf.GSMVisibility RefCutter, 0
             Next i
             
             'Step 4-11: Create Fillet
@@ -743,9 +743,9 @@ Sub Flower(Optional ByVal pp As Double)
                 Dim RefFilletDown As Reference
                 Set RefFilletDown = myPart.CreateReferenceFromObject(myBlend)
                 Dim myFillet 'kar nemikone
-                Set myFillet = HSF.AddNewFilletBiTangent(RefFilletUp, RefFilletDown, RFillet, -1, 1, 1, 0) ''''-1,1 BOODE 1,-1
-                HSF.GSMVisibility RefFilletUp, 0
-                HSF.GSMVisibility RefFilletDown, 0
+                Set myFillet = hsf.AddNewFilletBiTangent(RefFilletUp, RefFilletDown, RFillet, -1, 1, 1, 0) ''''-1,1 BOODE 1,-1
+                hsf.GSMVisibility RefFilletUp, 0
+                hsf.GSMVisibility RefFilletDown, 0
                 myHB3.AppendHybridShape myFillet
                 myPart.Update
             
@@ -764,12 +764,12 @@ Sub Flower(Optional ByVal pp As Double)
         'Step 5-1: Create Extremum Point of Intersection
         
         Dim mydirY As HybridShapeDirection
-        Set mydirY = HSF.AddNewDirectionByCoord(0#, 1#, 0#)  'Y direction
+        Set mydirY = hsf.AddNewDirectionByCoord(0#, 1#, 0#)  'Y direction
         
         Dim RefExtSketch2Y As Reference
         Set RefExtSketch2Y = myPart.CreateReferenceFromObject(mySketch2)
         Dim myExtremumPointSketch2Y As HybridShapeExtremum
-        Set myExtremumPointSketch2Y = HSF.AddNewExtremum(RefExtSketch2Y, mydirY, 1)  '1:Max
+        Set myExtremumPointSketch2Y = hsf.AddNewExtremum(RefExtSketch2Y, mydirY, 1)  '1:Max
         myHB.AppendHybridShape myExtremumPointSketch2Y
         
         myPart.Update
@@ -780,7 +780,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefPtExtYSketch2 As Reference
         Set RefPtExtYSketch2 = myPart.CreateReferenceFromObject(myExtremumPointSketch2Y)
         Dim myPlaneNormaltoSketch2 As HybridShapePlaneNormal
-        Set myPlaneNormaltoSketch2 = HSF.AddNewPlaneNormal(RefCurveSketch2, RefPtExtYSketch2)
+        Set myPlaneNormaltoSketch2 = hsf.AddNewPlaneNormal(RefCurveSketch2, RefPtExtYSketch2)
         myHB.AppendHybridShape myPlaneNormaltoSketch2
                
         myPart.Update
@@ -789,7 +789,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefPlaneFlowerLine As Reference
         Set RefPlaneFlowerLine = myPart.CreateReferenceFromObject(myPlaneNormaltoSketch2)
         Dim myEndFlowerPoint As HybridShapePointOnPlane
-        Set myEndFlowerPoint = HSF.AddNewPointOnPlane(RefPlaneFlowerLine, DeltaX, DeltaY)
+        Set myEndFlowerPoint = hsf.AddNewPointOnPlane(RefPlaneFlowerLine, DeltaX, DeltaY)
         myEndFlowerPoint.Point = RefPtExtYSketch2
         myHB.AppendHybridShape myEndFlowerPoint
                 
@@ -801,7 +801,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefPtStartFlower As Reference
         Set RefPtStartFlower = myPart.CreateReferenceFromObject(myExtremumPointSketch2Y)
         Dim myFlowerLine As HybridShapeLinePtPt
-        Set myFlowerLine = HSF.AddNewLinePtPt(RefPtStartFlower, RefPtEndFlower)
+        Set myFlowerLine = hsf.AddNewLinePtPt(RefPtStartFlower, RefPtEndFlower)
         myHB.AppendHybridShape myFlowerLine
                 
         myPart.Update
@@ -810,14 +810,14 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefmyFlowerLine As Reference
         Set RefmyFlowerLine = myPart.CreateReferenceFromObject(myFlowerLine)
         Dim myPlaneNormaltoFlowerLine As HybridShapePlaneNormal
-        Set myPlaneNormaltoFlowerLine = HSF.AddNewPlaneNormal(RefmyFlowerLine, RefPtExtYSketch2)
+        Set myPlaneNormaltoFlowerLine = hsf.AddNewPlaneNormal(RefmyFlowerLine, RefPtExtYSketch2)
         myHB.AppendHybridShape myPlaneNormaltoFlowerLine
         
         myPart.Update
         
         'Step 5-6: Create Plane Perp. to Flower Line through End Point
         Dim myPlaneNormaltoFlowerLineEnd As HybridShapePlaneNormal
-        Set myPlaneNormaltoFlowerLineEnd = HSF.AddNewPlaneNormal(RefmyFlowerLine, RefPtEndFlower)
+        Set myPlaneNormaltoFlowerLineEnd = hsf.AddNewPlaneNormal(RefmyFlowerLine, RefPtEndFlower)
         myHB.AppendHybridShape myPlaneNormaltoFlowerLineEnd
         
         myPart.Update
@@ -828,23 +828,23 @@ Sub Flower(Optional ByVal pp As Double)
         
         
         Dim myPlaneOffset1 As HybridShapePlaneOffset
-        Set myPlaneOffset1 = HSF.AddNewPlaneOffset(myPlaneNormaltoFlowerLine, LenFlowerLine / 5, False)
+        Set myPlaneOffset1 = hsf.AddNewPlaneOffset(myPlaneNormaltoFlowerLine, LenFlowerLine / 5, False)
         myHB.AppendHybridShape myPlaneOffset1
         
         Dim myPlaneOffset2 As HybridShapePlaneOffset
-        Set myPlaneOffset2 = HSF.AddNewPlaneOffset(myPlaneNormaltoFlowerLine, 2 * LenFlowerLine / 5, False)
+        Set myPlaneOffset2 = hsf.AddNewPlaneOffset(myPlaneNormaltoFlowerLine, 2 * LenFlowerLine / 5, False)
         myHB.AppendHybridShape myPlaneOffset2
         
         Dim myPlaneOffset3 As HybridShapePlaneOffset
-        Set myPlaneOffset3 = HSF.AddNewPlaneOffset(myPlaneNormaltoFlowerLine, 3 * LenFlowerLine / 5, False)
+        Set myPlaneOffset3 = hsf.AddNewPlaneOffset(myPlaneNormaltoFlowerLine, 3 * LenFlowerLine / 5, False)
         myHB.AppendHybridShape myPlaneOffset3
         
         Dim myPlaneOffset4 As HybridShapePlaneOffset
-        Set myPlaneOffset4 = HSF.AddNewPlaneOffset(myPlaneNormaltoFlowerLine, 4 * LenFlowerLine / 5, False)
+        Set myPlaneOffset4 = hsf.AddNewPlaneOffset(myPlaneNormaltoFlowerLine, 4 * LenFlowerLine / 5, False)
         myHB.AppendHybridShape myPlaneOffset4
         
         Dim myPlaneOffset5 As HybridShapePlaneOffset
-        Set myPlaneOffset5 = HSF.AddNewPlaneOffset(myPlaneNormaltoFlowerLine, 4.5 * LenFlowerLine / 5, False)
+        Set myPlaneOffset5 = hsf.AddNewPlaneOffset(myPlaneNormaltoFlowerLine, 4.5 * LenFlowerLine / 5, False)
         myHB.AppendHybridShape myPlaneOffset5
         
         myPart.Update
@@ -866,7 +866,7 @@ Sub Flower(Optional ByVal pp As Double)
         Set RefPlaneS7 = myPart.CreateReferenceFromObject(myPlaneOffset5)
        
         Dim mydirZ As HybridShapeDirection
-        Set mydirZ = HSF.AddNewDirectionByCoord(0#, 0#, 1#)  'Z direction
+        Set mydirZ = hsf.AddNewDirectionByCoord(0#, 0#, 1#)  'Z direction
         
         
         Dim RefPointofArcs As Reference
@@ -875,7 +875,7 @@ Sub Flower(Optional ByVal pp As Double)
         'Step 5-9: Create Arc1~7 and its Points
         
         Dim myCenterPointArc1 As HybridShapePointOnPlane
-        Set myCenterPointArc1 = HSF.AddNewPointOnPlane(RefPlaneS1, XS1, YS1)
+        Set myCenterPointArc1 = hsf.AddNewPointOnPlane(RefPlaneS1, XS1, YS1)
         myCenterPointArc1.Point = RefPtExtYSketch2
         myHB.AppendHybridShape myCenterPointArc1
         
@@ -884,7 +884,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefmyCenterPointArc1 As Reference
         Set RefmyCenterPointArc1 = myPart.CreateReferenceFromObject(myCenterPointArc1)
         Dim myArc1 As HybridShapeCircleCtrRad
-        Set myArc1 = HSF.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc1, RefPlaneS1, True, RS1, Alfa1Start, Alfa1End) 'True: Geometry on Support, StartAngle,EndAngle
+        Set myArc1 = hsf.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc1, RefPlaneS1, True, RS1, Alfa1Start, Alfa1End) 'True: Geometry on Support, StartAngle,EndAngle
         myHB.AppendHybridShape myArc1
         
         myPart.Update
@@ -893,25 +893,25 @@ Sub Flower(Optional ByVal pp As Double)
             Set RefExtArc1 = myPart.CreateReferenceFromObject(myArc1)
            
             Dim myExtremumPointArc1 As HybridShapeExtremum
-            Set myExtremumPointArc1 = HSF.AddNewExtremum(RefExtArc1, mydirZ, 0)  '1:Max
+            Set myExtremumPointArc1 = hsf.AddNewExtremum(RefExtArc1, mydirZ, 0)  '1:Max
             myHB.AppendHybridShape myExtremumPointArc1
         
             myPart.Update
             
             'Create Left and Right Point of Arc1
             Dim myLeftPtArc1 As HybridShapePointOnCurve
-            Set myLeftPtArc1 = HSF.AddNewPointOnCurveFromPercent(RefExtArc1, 0, 0)  '0,1 Direction reverse
+            Set myLeftPtArc1 = hsf.AddNewPointOnCurveFromPercent(RefExtArc1, 0, 0)  '0,1 Direction reverse
             myHB.AppendHybridShape myLeftPtArc1
             
             Dim myRightPtArc1 As HybridShapePointOnCurve
-            Set myRightPtArc1 = HSF.AddNewPointOnCurveFromPercent(RefExtArc1, 1, 0) '0,1 Direction reverse
+            Set myRightPtArc1 = hsf.AddNewPointOnCurveFromPercent(RefExtArc1, 1, 0) '0,1 Direction reverse
             myHB.AppendHybridShape myRightPtArc1
         
             myPart.Update
         
         'Arc2
         Dim myCenterPointArc2 As HybridShapePointOnPlane
-        Set myCenterPointArc2 = HSF.AddNewPointOnPlane(RefPlaneS2, XS2, YS2)
+        Set myCenterPointArc2 = hsf.AddNewPointOnPlane(RefPlaneS2, XS2, YS2)
         myCenterPointArc2.Point = RefPtExtYSketch2
         myHB.AppendHybridShape myCenterPointArc2
                 
@@ -920,7 +920,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefmyCenterPointArc2 As Reference
         Set RefmyCenterPointArc2 = myPart.CreateReferenceFromObject(myCenterPointArc2)
         Dim myArc2 As HybridShapeCircleCtrRad
-        Set myArc2 = HSF.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc2, RefPlaneS2, True, RS2, Alfa2Start, Alfa2End) 'True: Geometry on Support, StartAngle,EndAngle
+        Set myArc2 = hsf.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc2, RefPlaneS2, True, RS2, Alfa2Start, Alfa2End) 'True: Geometry on Support, StartAngle,EndAngle
         myHB.AppendHybridShape myArc2
         
         myPart.Update
@@ -930,25 +930,25 @@ Sub Flower(Optional ByVal pp As Double)
             Set RefExtArc2 = myPart.CreateReferenceFromObject(myArc2)
            
             Dim myExtremumPointArc2 As HybridShapeExtremum
-            Set myExtremumPointArc2 = HSF.AddNewExtremum(RefExtArc2, mydirZ, 0)  '1:Max
+            Set myExtremumPointArc2 = hsf.AddNewExtremum(RefExtArc2, mydirZ, 0)  '1:Max
             myHB.AppendHybridShape myExtremumPointArc2
         
             myPart.Update
             
             'Create Left and Right Point of Arc2
             Dim myLeftPtArc2 As HybridShapePointOnCurve
-            Set myLeftPtArc2 = HSF.AddNewPointOnCurveFromPercent(RefExtArc2, 0, 0)  '0,1 Direction reverse
+            Set myLeftPtArc2 = hsf.AddNewPointOnCurveFromPercent(RefExtArc2, 0, 0)  '0,1 Direction reverse
             myHB.AppendHybridShape myLeftPtArc2
             
             Dim myRightPtArc2 As HybridShapePointOnCurve
-            Set myRightPtArc2 = HSF.AddNewPointOnCurveFromPercent(RefExtArc2, 1, 0) '0,1 Direction reverse
+            Set myRightPtArc2 = hsf.AddNewPointOnCurveFromPercent(RefExtArc2, 1, 0) '0,1 Direction reverse
             myHB.AppendHybridShape myRightPtArc2
         
             myPart.Update
         
         'Arc3
         Dim myCenterPointArc3 As HybridShapePointOnPlane
-        Set myCenterPointArc3 = HSF.AddNewPointOnPlane(RefPlaneS3, XS3, YS3)
+        Set myCenterPointArc3 = hsf.AddNewPointOnPlane(RefPlaneS3, XS3, YS3)
         myCenterPointArc3.Point = RefPtExtYSketch2
         myHB.AppendHybridShape myCenterPointArc3
                 
@@ -957,7 +957,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefmyCenterPointArc3 As Reference
         Set RefmyCenterPointArc3 = myPart.CreateReferenceFromObject(myCenterPointArc3)
         Dim myArc3 As HybridShapeCircleCtrRad
-        Set myArc3 = HSF.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc3, RefPlaneS3, True, RS3, Alfa3Start, Alfa3End) 'True: Geometry on Support, StartAngle,EndAngle
+        Set myArc3 = hsf.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc3, RefPlaneS3, True, RS3, Alfa3Start, Alfa3End) 'True: Geometry on Support, StartAngle,EndAngle
         myHB.AppendHybridShape myArc3
         
         myPart.Update
@@ -967,18 +967,18 @@ Sub Flower(Optional ByVal pp As Double)
             Set RefExtArc3 = myPart.CreateReferenceFromObject(myArc3)
            
             Dim myExtremumPointArc3 As HybridShapeExtremum
-            Set myExtremumPointArc3 = HSF.AddNewExtremum(RefExtArc3, mydirZ, 0)  '1:Max
+            Set myExtremumPointArc3 = hsf.AddNewExtremum(RefExtArc3, mydirZ, 0)  '1:Max
             myHB.AppendHybridShape myExtremumPointArc3
         
             myPart.Update
             
             'Create Left and Right Point of Arc3
             Dim myLeftPtArc3 As HybridShapePointOnCurve
-            Set myLeftPtArc3 = HSF.AddNewPointOnCurveFromPercent(RefExtArc3, 0, 0)  '0,1 Direction reverse
+            Set myLeftPtArc3 = hsf.AddNewPointOnCurveFromPercent(RefExtArc3, 0, 0)  '0,1 Direction reverse
             myHB.AppendHybridShape myLeftPtArc3
             
             Dim myRightPtArc3 As HybridShapePointOnCurve
-            Set myRightPtArc3 = HSF.AddNewPointOnCurveFromPercent(RefExtArc3, 1, 0) '0,1 Direction reverse
+            Set myRightPtArc3 = hsf.AddNewPointOnCurveFromPercent(RefExtArc3, 1, 0) '0,1 Direction reverse
             myHB.AppendHybridShape myRightPtArc3
         
             myPart.Update
@@ -986,7 +986,7 @@ Sub Flower(Optional ByVal pp As Double)
         
         'Arc4
         Dim myCenterPointArc4 As HybridShapePointOnPlane
-        Set myCenterPointArc4 = HSF.AddNewPointOnPlane(RefPlaneS4, XS4, YS4)
+        Set myCenterPointArc4 = hsf.AddNewPointOnPlane(RefPlaneS4, XS4, YS4)
         myCenterPointArc4.Point = RefPtExtYSketch2
         myHB.AppendHybridShape myCenterPointArc4
                 
@@ -995,7 +995,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefmyCenterPointArc4 As Reference
         Set RefmyCenterPointArc4 = myPart.CreateReferenceFromObject(myCenterPointArc4)
         Dim myArc4 As HybridShapeCircleCtrRad
-        Set myArc4 = HSF.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc4, RefPlaneS4, True, RS4, Alfa4Start, Alfa4End) 'True: Geometry on Support, StartAngle,EndAngle
+        Set myArc4 = hsf.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc4, RefPlaneS4, True, RS4, Alfa4Start, Alfa4End) 'True: Geometry on Support, StartAngle,EndAngle
         myHB.AppendHybridShape myArc4
         
         myPart.Update
@@ -1005,25 +1005,25 @@ Sub Flower(Optional ByVal pp As Double)
             Set RefExtArc4 = myPart.CreateReferenceFromObject(myArc4)
            
             Dim myExtremumPointArc4 As HybridShapeExtremum
-            Set myExtremumPointArc4 = HSF.AddNewExtremum(RefExtArc4, mydirZ, 0)  '1:Max
+            Set myExtremumPointArc4 = hsf.AddNewExtremum(RefExtArc4, mydirZ, 0)  '1:Max
             myHB.AppendHybridShape myExtremumPointArc4
         
             myPart.Update
             
         'Create Left and Right Point of Arc4
             Dim myLeftPtArc4 As HybridShapePointOnCurve
-            Set myLeftPtArc4 = HSF.AddNewPointOnCurveFromPercent(RefExtArc4, 0, 0)  '0,1 Direction reverse
+            Set myLeftPtArc4 = hsf.AddNewPointOnCurveFromPercent(RefExtArc4, 0, 0)  '0,1 Direction reverse
             myHB.AppendHybridShape myLeftPtArc4
             
             Dim myRightPtArc4 As HybridShapePointOnCurve
-            Set myRightPtArc4 = HSF.AddNewPointOnCurveFromPercent(RefExtArc4, 1, 0) '0,1 Direction reverse
+            Set myRightPtArc4 = hsf.AddNewPointOnCurveFromPercent(RefExtArc4, 1, 0) '0,1 Direction reverse
             myHB.AppendHybridShape myRightPtArc4
         
             myPart.Update
         
         'Arc5
         Dim myCenterPointArc5 As HybridShapePointOnPlane
-        Set myCenterPointArc5 = HSF.AddNewPointOnPlane(RefPlaneS5, XS5, YS5)
+        Set myCenterPointArc5 = hsf.AddNewPointOnPlane(RefPlaneS5, XS5, YS5)
         myCenterPointArc5.Point = RefPtExtYSketch2
         myHB.AppendHybridShape myCenterPointArc5
                 
@@ -1032,7 +1032,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefmyCenterPointArc5 As Reference
         Set RefmyCenterPointArc5 = myPart.CreateReferenceFromObject(myCenterPointArc5)
         Dim myArc5 As HybridShapeCircleCtrRad
-        Set myArc5 = HSF.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc5, RefPlaneS5, True, RS5, Alfa5Start, Alfa5End) 'True: Geometry on Support, StartAngle,EndAngle
+        Set myArc5 = hsf.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc5, RefPlaneS5, True, RS5, Alfa5Start, Alfa5End) 'True: Geometry on Support, StartAngle,EndAngle
         myHB.AppendHybridShape myArc5
         
         myPart.Update
@@ -1042,18 +1042,18 @@ Sub Flower(Optional ByVal pp As Double)
             Set RefExtArc5 = myPart.CreateReferenceFromObject(myArc5)
            
             Dim myExtremumPointArc5 As HybridShapeExtremum
-            Set myExtremumPointArc5 = HSF.AddNewExtremum(RefExtArc5, mydirZ, 0)  '1:Max
+            Set myExtremumPointArc5 = hsf.AddNewExtremum(RefExtArc5, mydirZ, 0)  '1:Max
             myHB.AppendHybridShape myExtremumPointArc5
         
             myPart.Update
             
             'Create Left and Right Point of Arc5
             Dim myLeftPtArc5 As HybridShapePointOnCurve
-            Set myLeftPtArc5 = HSF.AddNewPointOnCurveFromPercent(RefExtArc5, 0, 0)  '0,1 Direction reverse
+            Set myLeftPtArc5 = hsf.AddNewPointOnCurveFromPercent(RefExtArc5, 0, 0)  '0,1 Direction reverse
             myHB.AppendHybridShape myLeftPtArc5
             
             Dim myRightPtArc5 As HybridShapePointOnCurve
-            Set myRightPtArc5 = HSF.AddNewPointOnCurveFromPercent(RefExtArc5, 1, 0)  '0,1 Direction reverse
+            Set myRightPtArc5 = hsf.AddNewPointOnCurveFromPercent(RefExtArc5, 1, 0)  '0,1 Direction reverse
             myHB.AppendHybridShape myRightPtArc5
             
             myPart.Update
@@ -1061,7 +1061,7 @@ Sub Flower(Optional ByVal pp As Double)
         
         'Arc6
         Dim myCenterPointArc6 As HybridShapePointOnPlane
-        Set myCenterPointArc6 = HSF.AddNewPointOnPlane(RefPlaneS6, XS6, YS6)
+        Set myCenterPointArc6 = hsf.AddNewPointOnPlane(RefPlaneS6, XS6, YS6)
         myCenterPointArc6.Point = RefPtExtYSketch2
         myHB.AppendHybridShape myCenterPointArc6
                 
@@ -1070,7 +1070,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefmyCenterPointArc6 As Reference
         Set RefmyCenterPointArc6 = myPart.CreateReferenceFromObject(myCenterPointArc6)
         Dim myArc6 As HybridShapeCircleCtrRad
-        Set myArc6 = HSF.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc6, RefPlaneS6, True, RS6, Alfa6Start, Alfa6End) 'True: Geometry on Support, StartAngle,EndAngle
+        Set myArc6 = hsf.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc6, RefPlaneS6, True, RS6, Alfa6Start, Alfa6End) 'True: Geometry on Support, StartAngle,EndAngle
         myHB.AppendHybridShape myArc6
         
         myPart.Update
@@ -1082,25 +1082,25 @@ Sub Flower(Optional ByVal pp As Double)
             Set RefExtArc6 = myPart.CreateReferenceFromObject(myArc6)
            
             Dim myExtremumPointArc6 As HybridShapeExtremum
-            Set myExtremumPointArc6 = HSF.AddNewExtremum(RefExtArc6, mydirZ, 0)  '1:Max
+            Set myExtremumPointArc6 = hsf.AddNewExtremum(RefExtArc6, mydirZ, 0)  '1:Max
             myHB.AppendHybridShape myExtremumPointArc6
         
             myPart.Update
             
         'Create Left and Right Point of Arc6
             Dim myLeftPtArc6 As HybridShapePointOnCurve
-            Set myLeftPtArc6 = HSF.AddNewPointOnCurveFromPercent(RefExtArc6, 0, 0)  '0,1 Direction reverse
+            Set myLeftPtArc6 = hsf.AddNewPointOnCurveFromPercent(RefExtArc6, 0, 0)  '0,1 Direction reverse
             myHB.AppendHybridShape myLeftPtArc6
             
             Dim myRightPtArc6 As HybridShapePointOnCurve
-            Set myRightPtArc6 = HSF.AddNewPointOnCurveFromPercent(RefExtArc6, 1, 0)  '0,1 Direction reverse
+            Set myRightPtArc6 = hsf.AddNewPointOnCurveFromPercent(RefExtArc6, 1, 0)  '0,1 Direction reverse
             myHB.AppendHybridShape myRightPtArc6
             
             myPart.Update
         
         'Arc7
         Dim myCenterPointArc7 As HybridShapePointOnPlane
-        Set myCenterPointArc7 = HSF.AddNewPointOnPlane(RefPlaneS7, XS7, YS7)
+        Set myCenterPointArc7 = hsf.AddNewPointOnPlane(RefPlaneS7, XS7, YS7)
         myCenterPointArc7.Point = RefPtExtYSketch2
         myHB.AppendHybridShape myCenterPointArc7
                 
@@ -1109,7 +1109,7 @@ Sub Flower(Optional ByVal pp As Double)
         Dim RefmyCenterPointArc7 As Reference
         Set RefmyCenterPointArc7 = myPart.CreateReferenceFromObject(myCenterPointArc7)
         Dim myArc7 As HybridShapeCircleCtrRad
-        Set myArc7 = HSF.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc7, RefPlaneS7, True, RS7, Alfa7Start, Alfa7End) 'True: Geometry on Support, StartAngle,EndAngle
+        Set myArc7 = hsf.AddNewCircleCtrRadWithAngles(RefmyCenterPointArc7, RefPlaneS7, True, RS7, Alfa7Start, Alfa7End) 'True: Geometry on Support, StartAngle,EndAngle
         myHB.AppendHybridShape myArc7
         
         myPart.Update
@@ -1119,18 +1119,18 @@ Sub Flower(Optional ByVal pp As Double)
             Set RefExtArc7 = myPart.CreateReferenceFromObject(myArc7)
            
             Dim myExtremumPointArc7 As HybridShapeExtremum
-            Set myExtremumPointArc7 = HSF.AddNewExtremum(RefExtArc7, mydirZ, 0)  '1:Max
+            Set myExtremumPointArc7 = hsf.AddNewExtremum(RefExtArc7, mydirZ, 0)  '1:Max
             myHB.AppendHybridShape myExtremumPointArc7
         
             myPart.Update
             
             'Create Left and Right Point of Arc7
             Dim myLeftPtArc7 As HybridShapePointOnCurve
-            Set myLeftPtArc7 = HSF.AddNewPointOnCurveFromPercent(RefExtArc7, 0, 0)  '0,1 Direction reverse
+            Set myLeftPtArc7 = hsf.AddNewPointOnCurveFromPercent(RefExtArc7, 0, 0)  '0,1 Direction reverse
             myHB.AppendHybridShape myLeftPtArc7
             
             Dim myRightPtArc7 As HybridShapePointOnCurve
-            Set myRightPtArc7 = HSF.AddNewPointOnCurveFromPercent(RefExtArc7, 1, 0)  '0,1 Direction reverse
+            Set myRightPtArc7 = hsf.AddNewPointOnCurveFromPercent(RefExtArc7, 1, 0)  '0,1 Direction reverse
             myHB.AppendHybridShape myRightPtArc7
             
             myPart.Update
@@ -1138,7 +1138,7 @@ Sub Flower(Optional ByVal pp As Double)
         'Step 5-10: Create Guide Splines for Loft (Multi-Section)
         
                Dim myDownSpline As HybridShapeSpline
-               Set myDownSpline = HSF.AddNewSpline
+               Set myDownSpline = hsf.AddNewSpline
             
                myDownSpline.AddPoint myExtremumPointArc1
                myDownSpline.AddPoint myExtremumPointArc3
@@ -1154,7 +1154,7 @@ Sub Flower(Optional ByVal pp As Double)
                 
                 
                Dim myLeftSpline As HybridShapeSpline
-               Set myLeftSpline = HSF.AddNewSpline
+               Set myLeftSpline = hsf.AddNewSpline
             
                myLeftSpline.AddPoint myLeftPtArc1
                myLeftSpline.AddPoint myLeftPtArc3
@@ -1170,7 +1170,7 @@ Sub Flower(Optional ByVal pp As Double)
                 
               
                Dim myRightSpline As HybridShapeSpline
-               Set myRightSpline = HSF.AddNewSpline
+               Set myRightSpline = hsf.AddNewSpline
             
                myRightSpline.AddPoint myRightPtArc1
                myRightSpline.AddPoint myRightPtArc3
@@ -1195,7 +1195,7 @@ Sub Flower(Optional ByVal pp As Double)
 
             
                 Dim myFlowerLoft As HybridShapeLoft
-                Set myFlowerLoft = HSF.AddNewLoft
+                Set myFlowerLoft = hsf.AddNewLoft
                 
                 myFlowerLoft.AddSectionToLoft RefExtArc1, 1, Nothing   '1:orientation, Nothing: End Ref Point
                 myFlowerLoft.AddSectionToLoft RefExtArc3, 1, Nothing
@@ -1276,9 +1276,9 @@ Sub Flower(Optional ByVal pp As Double)
              Dim RefSurfScaling As Reference
              Set RefSurfScaling = myPart.CreateReferenceFromObject(myCircPattern11)
              Dim myScaling As HybridShapeScaling
-             Set myScaling = HSF.AddNewHybridScaling(RefSurfScaling, RefPtExtYSketch2, ScaleFactor)
+             Set myScaling = hsf.AddNewHybridScaling(RefSurfScaling, RefPtExtYSketch2, ScaleFactor)
              myHB2.AppendHybridShape myScaling
-             HSF.GSMVisibility RefSurfScaling, 0
+             hsf.GSMVisibility RefSurfScaling, 0
                    
                 myPart.Update
                 
@@ -1289,14 +1289,14 @@ Sub Flower(Optional ByVal pp As Double)
             Dim RefPtDir2 As Reference
             Set RefPtDir2 = myPart.CreateReferenceFromObject(myCenterBumpPoint)
             Dim myAXISLine As HybridShapeLinePtPt
-            Set myAXISLine = HSF.AddNewLinePtPt(RefPtDir1, RefPtDir2)
+            Set myAXISLine = hsf.AddNewLinePtPt(RefPtDir1, RefPtDir2)
             myHB.AppendHybridShape myAXISLine
             
             Dim RefmyAXISLine As Reference
             Set RefmyAXISLine = myPart.CreateReferenceFromObject(myAXISLine)
             
             Dim myDirROTATE As HybridShapeDirection
-            Set myDirROTATE = HSF.AddNewDirection(RefmyAXISLine)
+            Set myDirROTATE = hsf.AddNewDirection(RefmyAXISLine)
 
             
             Dim ReftoRotate As Reference
@@ -1308,11 +1308,11 @@ Sub Flower(Optional ByVal pp As Double)
             'Set RefDirRotate = myPart.CreateReferenceFromObject(mydirZ)
             Set RefDirRotate = myPart.CreateReferenceFromObject(myDirROTATE)
             Dim HybridShapePetalRotate As HybridShapeRotate
-            Set HybridShapePetalRotate = HSF.AddNewRotate(ReftoRotate, RefmyAXISLine, 180 / QtyPetal)
+            Set HybridShapePetalRotate = hsf.AddNewRotate(ReftoRotate, RefmyAXISLine, 180 / QtyPetal)
             myHB3.AppendHybridShape HybridShapePetalRotate
             myPart.InWorkObject = HybridShapePetalRotate
             
-            HSF.GSMVisibility ReftoRotate, 0
+            hsf.GSMVisibility ReftoRotate, 0
             myPart.Update
             
          'Step 5 - 16: Petal2 Color

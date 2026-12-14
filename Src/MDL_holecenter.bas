@@ -14,9 +14,9 @@ Private m_sel         As Selection      ' 选择集对象
 Private Const mdlname As String = "MDL_holecenter"
 Sub Faceholecenter()
  If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_sel) Then Exit Sub
-   Dim HSF: Set HSF = m_prt.HybridShapeFactory
+   Dim hsf: Set hsf = m_prt.HybridShapeFactory
 '======= 选择要识别的面
-    Dim Sel_surf, OHB, oref, oExtract, oFace, i, hole, oCtr
+    Dim Sel_surf, OHB, oRef, oExtract, oFace, i, hole, oCtr
     Set Sel_surf = Nothing
     If m_sel.count = 0 Then
         Dim imsg: imsg = "选择要识别的面"
@@ -30,13 +30,13 @@ Sub Faceholecenter()
     End If
     If Not Sel_surf Is Nothing Then
         Set OHB = m_prt.HybridBodies.Add(): OHB.Name = "extracted points"
-        Set oExtract = HSF.AddNewExtract(Sel_surf.Reference) ' ← 取 sel.Reference（BRep 自动带 GenericNaming）
+        Set oExtract = hsf.AddNewExtract(Sel_surf.Reference) ' ← 取 sel.Reference（BRep 自动带 GenericNaming）
         OHB.AppendHybridShape oExtract
         m_prt.Update
-        Set oref = m_prt.CreateReferenceFromObject(oExtract)
-        Set oFace = HSF.AddNewSurfaceDatum(oref)
-            HSF.DeleteObjectForDatum oref
-        Dim oBdry: Set oBdry = HSF.AddNewBoundaryOfSurface(oFace)
+        Set oRef = m_prt.CreateReferenceFromObject(oExtract)
+        Set oFace = hsf.AddNewSurfaceDatum(oRef)
+            hsf.DeleteObjectForDatum oRef
+        Dim oBdry: Set oBdry = hsf.AddNewBoundaryOfSurface(oFace)
           OHB.AppendHybridShape oBdry
         m_prt.Update
         m_sel.Clear: m_sel.Add oBdry
@@ -50,12 +50,12 @@ Sub Faceholecenter()
         For Each hole In OHB.HybridShapes
             m_sel.Add hole
             If TypeOf hole Is HybridShapeCircleTritangent Then
-                Set oref = m_prt.CreateReferenceFromObject(hole)
-                Set oCtr = HSF.AddNewPointCenter(oref)
+                Set oRef = m_prt.CreateReferenceFromObject(hole)
+                Set oCtr = hsf.AddNewPointCenter(oRef)
                 OHB.AppendHybridShape oCtr
-                Set oref = m_prt.CreateReferenceFromObject(oCtr)
+                Set oRef = m_prt.CreateReferenceFromObject(oCtr)
                 m_prt.Update
-                Set pt = HSF.AddNewPointDatum(oref): pt.Name = "pt_" & i
+                Set pt = hsf.AddNewPointDatum(oRef): pt.Name = "pt_" & i
                 OHB.AppendHybridShape pt
                 m_sel.Add oCtr
                 i = i + 1

@@ -4,18 +4,21 @@
 '{ControlTipText:批量修改结构树零件号、实例名及实例序号重排}
 '{BackColor:}
 '  %Title 件号与实例名批量管理
-'  %UI Label    lbl_new      前后缀/新字符/实例名: #FFFF00
-'  %UI TextBox  txt_new
-'  %UI Option   opt_prefix   更新 _. 前缀 [False]
-'  %UI Option   opt_suffix   更新 ._ 后缀 [True]
-'  %UI Option   opt_replace  替换指定字符 [False]
-'  %UI Option   opt_delete   删除指定字符 [False]
-'  %UI Label    lbl_old      替换/删除的旧字符: #FFFF00
-'  %UI TextBox  txt_old
-'  %UI Button   btn_pn       批处理零件号
-'  %UI Button   btn_inst     批处理实例名
-'  %UI Button   btn_sortLV   实例排序: 当前层
-'  %UI Button   btn_sortFull 实例排序: 全局
+
+'  %UI @V Option   opt_prefix   更新 _. 前缀 [False]
+'  %UI @H Option   opt_suffix   更新 ._ 后缀 [True]
+'  %UI @V Label    lbl_new      前后缀/新字符/实例名: #FFFF00
+'  %UI @H TextBox  txt_new
+'  %UI @V Option   opt_replace  替换指定字符 [False]
+'  %UI @H Option   opt_delete   删除指定字符 [False]
+'  %UI @V Label    lbl_old      替换/删除的旧字符: #FFFF00
+'  %UI @H TextBox  txt_old
+'  %UI @V label lbl_batchpn   批处理:
+'  %UI @H Button   btn_pn      零件号
+'  %UI @H Button   btn_inst    实例名
+'  %UI @V label lbl_sortinst   实例排序:
+'  %UI @H Button   btn_sortLV    当前层
+'  %UI @H Button   btn_sortFull  全局
 
 Option Explicit
 

@@ -54,8 +54,8 @@ If Not CanExecute("DrawingDocument") Then Exit Sub
     iformat(5) = "Mass"
     iformat(6) = "Density"
     iformat(7) = "Material"
- opath = KCL.GetPath(KCL.getVbaDir & "\" & "oTemp")
- bfile = opath & "\bom_recap.txt"
+ oPath = KCL.GetPath(KCL.getVbaDir & "\" & "oTemp")
+ bfile = oPath & "\bom_recap.txt"
  
   On Error Resume Next
     Set osht = Nothing
@@ -84,8 +84,8 @@ getPrd_BomAry = bomary
 End Function
 
 Sub AsmConv2xl()
-     Dim opath: opath = KCL.GetPath(KCL.getVbaDir & "\" & "oTemp")
-    Dim bfile:    bfile = opath & "\bom_recap.txt"
+     Dim oPath: oPath = KCL.GetPath(KCL.getVbaDir & "\" & "oTemp")
+    Dim bfile:    bfile = oPath & "\bom_recap.txt"
     Dim rprd: Set rprd = CATIA.ActiveDocument.Product
     Dim ASMConv: Set ASMConv = rprd.GetItem("BillOfMaterial")
     Dim ary(7) 'change number if you have more custom columns/array...

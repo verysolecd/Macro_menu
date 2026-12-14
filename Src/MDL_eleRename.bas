@@ -13,7 +13,6 @@
 '= 6 , Plane
 '= 7 , Solid, Volume
 '----------弹窗信息=----------------------------------
-' %UI Label lbL_jpzcs  键盘造车手出品
 ' %UI txtbox txtname  Vbnull
 ' %UI Button bodyReName  实体重命名
 ' %UI Button hybodyReName shape重命名
@@ -76,13 +75,13 @@ Sub HBReName_Click()
     Dim OHB As Object: Set OHB = KCL.SelectItem("请选择需要重命名元素的几何图形集", filter)
     If OHB Is Nothing Then Exit Sub
     ' 2. 按类型分类重命名
-    Dim HSF As HybridShapeFactory: Set HSF = m_prt.HybridShapeFactory
+    Dim hsf As HybridShapeFactory: Set hsf = m_prt.HybridShapeFactory
     Dim oshapes As HybridShapes: Set oshapes = OHB.HybridShapes
     Dim ct As Variant: ct = Array(0, 0, 0, 0, 0, 0, 0, 0)
     Dim oWF As Object, i As Integer
     For i = 1 To oshapes.count
         Set oWF = oshapes.item(i)
-        Select Case HSF.GetGeometricalFeatureType(oWF)
+        Select Case hsf.GetGeometricalFeatureType(oWF)
             Case 0: oWF.Name = "aShape_" & ct(0): ct(0) = ct(0) + 1
             Case 1: oWF.Name = "point_" & ct(1): ct(1) = ct(1) + 1
             Case 2: oWF.Name = "curve_" & ct(2): ct(2) = ct(2) + 1

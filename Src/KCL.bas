@@ -680,13 +680,13 @@ Public Function selFdl()
 End Function
 '@@param: oPath-路径
 '获取输入路径父级
-Public Function ofParentPath(ByVal opath$)
+Public Function ofParentPath(ByVal oPath$)
     Dim idx
-    idx = InStrRev(opath, "\")
+    idx = InStrRev(oPath, "\")
 If idx > 0 Then
-        ofParentPath = Left(opath, idx)
+        ofParentPath = Left(oPath, idx)
     Else
-        ofParentPath = opath
+        ofParentPath = oPath
     End If
 End Function
 
@@ -867,7 +867,7 @@ Function isPathchn(pathToCheck) As Boolean
     regEx.Pattern = "[\u4e00-\u9fa5]"   ' 设置正则表达式模式，匹配中文字符
     regEx.IgnoreCase = True
     regEx.Global = True
-    isPathchn = regEx.test(pathToCheck)   ' 执行匹配并返回结果
+    isPathchn = regEx.Test(pathToCheck)   ' 执行匹配并返回结果
     Set regEx = Nothing
 End Function
 
@@ -1219,7 +1219,7 @@ Function ParseUIConfig(ByVal code As String) As Object
         .Pattern = "^\s*'\s*%UI\s+(\w+)\s+(\w+)\s+(.+?)(?:\s+(#[0-9a-fA-F]{6}))?\s*$"
         '      "^\s*'\s*%UI\s+(\w+)\s+(\w+)\s+(.*)$"
     End With
-    If regEx.test(code) Then
+    If regEx.Test(code) Then
         Set matches = regEx.Execute(code)
         For Each match In matches
             Set CtrCfg = KCL.InitDic
@@ -1243,7 +1243,7 @@ Function ParseUITitle(ByVal code As String) As String
         .Pattern = "^\s*'\s*%Title\s+(.*)$"
     End With
     itl = "请问如何执行"
-    If regEx.test(code) Then
+    If regEx.Test(code) Then
         Set matches = regEx.Execute(code)
         For Each match In matches
             itl = match.SubMatches(0)
@@ -1324,6 +1324,10 @@ Public Sub CatiaFreeze(Optional ByVal ison As Boolean = True)
         CATIA.DisplayFileAlerts = True
         CATIA.RefreshDisplay = True
         CATIA.HSOSynchronized = True
-        CATIA.ActiveWindow.ActiveViewer.Update
+        If Not CATIA.ActiveWindow Is Nothing Then
+            If Not CATIA.ActiveWindow.ActiveViewer Is Nothing Then
+                CATIA.ActiveWindow.ActiveViewer.Update
+            End If
+        End If
     End If
 End Sub

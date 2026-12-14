@@ -1,4 +1,4 @@
-Private mdict, HSF, osel, oParas, spa
+Private mdict, hsf, osel, oParas, spa
 Private Const mdlname As String = "MDL_Shapeinfo"
 Sub tube()
 '--判断是否是part，当前代码只能运行在part中，修改后才能在总成中运行，例如增加遍历
@@ -12,7 +12,7 @@ End If
         Set oprt = oDoc.part
         Set osel = oDoc.Selection
         Set oParas = oprt.Parameters
-        Set HSF = oDoc.part.HybridShapeFactory
+        Set hsf = oDoc.part.HybridShapeFactory
         Set HBS = oDoc.part.HybridBodies
 '获取所有的shapes
 Set OHB = oprt ' HBS.item(1)
@@ -64,7 +64,7 @@ Sub GetShapesByParameters(oprt)
         Set parentObj = p.Parent
         If Not parentObj Is Nothing Then
             If TypeName(parentObj) <> "Parameters" Then
-                If HSF.GetGeometricalFeatureType(parentObj) = 7 Then
+                If hsf.GetGeometricalFeatureType(parentObj) = 7 Then
                     Dim oname As String
                     oname = GetInternalName(parentObj)
                     If Not mdict.Exists(oname) Then
@@ -78,10 +78,10 @@ Sub GetShapesByParameters(oprt)
     Next
     On Error GoTo 0
 End Sub
-Sub recurallBody(iHB, HSF)
+Sub recurallBody(iHB, hsf)
     Dim shps: Set shps = iHB.HybridShapes
     For Each shp In shps
-        If HSF.GetGeometricalFeatureType(shp) = 7 Then
+        If hsf.GetGeometricalFeatureType(shp) = 7 Then
             oname = GetInternalName(shp)
              If mdict.Exists(oname) = False Then
                 Set mdict(oname) = shp
@@ -92,7 +92,7 @@ Sub recurallBody(iHB, HSF)
     ' Recursively process child HybridBodies
     If iHB.HybridBodies.count > 0 Then
             For Each chb In iHB.HybridBodies
-                Call recurallBody(chb, HSF)
+                Call recurallBody(chb, hsf)
              Next
     End If
 End Sub
@@ -116,7 +116,7 @@ CATIA.RefreshDisplay = False
       Set shps = iHB.HybridShapes
         If Not shps Is Nothing Then
             For Each shp In shps
-               iType = HSF.GetGeometricalFeatureType(shp)
+               iType = hsf.GetGeometricalFeatureType(shp)
                 If iType = 7 Then
                     internalName = GetInternalName(shp)
                     If Not mdict.Exists(internalName) Then

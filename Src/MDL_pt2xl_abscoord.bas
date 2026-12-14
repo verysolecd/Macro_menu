@@ -6,13 +6,12 @@
 '{ControlTipText: 提示选择几何图形集后导出下面的点集（含阵列点）}
 '{BackColor:}
 '----------弹窗信息=----------------------------------
-' %UI Label lbL_jpzcs  键盘造车手出品
 ' %UI Button btnOK  直接导出
 ' %UI Button btnWcoord 带相对坐标导出
 ' %UI Button btncancel  取消
 
 Private mdoc As Object, workPrtDoc As Object, oprt As Object
-Private HSF As Object, mHBS As Object, msel As Object
+Private hsf As Object, mHBS As Object, msel As Object
 Private needtrans As Boolean
 
 Private Const mdlname As String = "MDL_pt2xl_abscoord"
@@ -29,7 +28,7 @@ Sub Mpt2xl()
     On Error GoTo 0
     If IsNothing(oprt) Then MsgBox "No Activated Part", vbExclamation: Exit Sub
     
-    Set HSF = oprt.HybridShapeFactory
+    Set hsf = oprt.HybridShapeFactory
     Set mHBS = oprt.HybridBodies
     Set msel = mdoc.Selection
     needtrans = False
@@ -119,7 +118,7 @@ Sub pt2xl(OHB As Object)
         Set oShape = OHB.HybridShapes.item(k)
         
         ' 仅筛选 0D 点特征（含单点和点阵列）
-        If HSF.GetGeometricalFeatureType(oShape) = 1 Then
+        If hsf.GetGeometricalFeatureType(oShape) = 1 Then
             msel.Clear
             msel.Add oShape
             msel.Search "Topology.Vertex,sel"

@@ -16,18 +16,18 @@ Sub addPlnSKT()
     oz = 30
     ' ==============================================
     Set oprt = m_prt
-    Set HSF = oprt.HybridShapeFactory
+    Set hsf = oprt.HybridShapeFactory
     Set hb = oprt.InWorkObject
     Set hb = hb.HybridBodies.Add
     hb.Name = "Skts"
      Set skts = hb.HybridSketches
-    Set ptCoord = HSF.AddNewPointCoord(ox, oy, oz)
+    Set ptCoord = hsf.AddNewPointCoord(ox, oy, oz)
     Set refPoint = oprt.CreateReferenceFromObject(ptCoord)
     hb.AppendHybridShape ptCoord
     Dim pln(2)
-    Set pln(0) = HSF.AddNewPlaneEquation(1#, 0#, 0#, 0)  ' YZ平面
-    Set pln(1) = HSF.AddNewPlaneEquation(0#, 1#, 0#, 0)  ' XZ平面
-    Set pln(2) = HSF.AddNewPlaneEquation(0#, 0#, 1#, 0)  ' XY平面
+    Set pln(0) = hsf.AddNewPlaneEquation(1#, 0#, 0#, 0)  ' YZ平面
+    Set pln(1) = hsf.AddNewPlaneEquation(0#, 1#, 0#, 0)  ' XZ平面
+    Set pln(2) = hsf.AddNewPlaneEquation(0#, 0#, 1#, 0)  ' XY平面
     Dim skt(2)
     Dim plnm
     plnm = Array("pln_x", "pln_y", "pln_z")

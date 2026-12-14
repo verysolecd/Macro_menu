@@ -16,8 +16,8 @@ Sub Copypointsfromset()
     On Error GoTo 0
     If IsNothing(oprt) Then MsgBox "No activated Part": Exit Sub
     
-    Dim HSF As Object
-    Set HSF = oprt.HybridShapeFactory
+    Dim hsf As Object
+    Set hsf = oprt.HybridShapeFactory
     
     '======= Step 1: 选择源几何图形集
     Dim isel As Object
@@ -50,7 +50,7 @@ Sub Copypointsfromset()
     
     For k = 1 To isel.HybridShapes.count
         Set oShape = isel.HybridShapes.item(k)
-        If HSF.GetGeometricalFeatureType(oShape) = 1 Then
+        If hsf.GetGeometricalFeatureType(oShape) = 1 Then
             osel.Add oShape
             ptFeatCount = ptFeatCount + 1
         End If
@@ -135,7 +135,7 @@ Sub Copypointsfromset()
     Dim i As Long
     Dim oPt As Object
     For i = 1 To validCount
-        Set oPt = HSF.AddNewPointCoord(ptCoords(i, 1), ptCoords(i, 2), ptCoords(i, 3))
+        Set oPt = hsf.AddNewPointCoord(ptCoords(i, 1), ptCoords(i, 2), ptCoords(i, 3))
         oPt.Name = "pt_" & i
         oTargetHb.AppendHybridShape oPt
         osel.Add oPt    ' 直接选中刚创建的点，无需后续再 Search

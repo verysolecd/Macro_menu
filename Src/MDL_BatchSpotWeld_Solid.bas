@@ -179,11 +179,11 @@ Private Sub RunOriginalPt2HbOnSet(ByVal sourceHB As HybridBody, _
     Dim j As Long, coord(2) As Double, cKey As String
     For j = 1 To osel.count
         On Error Resume Next
-        Dim oref As Reference
-        Set oref = m_prt.CreateReferenceFromObject(osel.item(j).Value)
-        If Not oref Is Nothing Then
+        Dim oRef As Reference
+        Set oRef = m_prt.CreateReferenceFromObject(osel.item(j).Value)
+        If Not oRef Is Nothing Then
             Dim oPt As Object
-            Set oPt = m_HSF.AddNewPointDatum(oref)
+            Set oPt = m_HSF.AddNewPointDatum(oRef)
             oTargetHb.AppendHybridShape oPt
             oPt.Compute
             If TryGetPointCoord(oPt, coord) Then
@@ -201,7 +201,7 @@ Private Sub RunOriginalPt2HbOnSet(ByVal sourceHB As HybridBody, _
                 End If
             End If
         End If
-        Set oref = Nothing
+        Set oRef = Nothing
         Err.Clear
         On Error GoTo 0
     Next j

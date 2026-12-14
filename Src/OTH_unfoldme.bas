@@ -12,8 +12,8 @@ If Not CanExecute("PartDocument") Then Exit Sub
 Dim osel: Set osel = CATIA.ActiveDocument.Selection
 osel.Clear
 Set oprt = CATIA.ActiveDocument.part
-Set HSF = oprt.HybridShapeFactory: Set HBS = oprt.HybridBodies
-Dim uFold As HybridShapeUnfold: Set uFold = HSF.AddNewUnfold()
+Set hsf = oprt.HybridShapeFactory: Set HBS = oprt.HybridBodies
+Dim uFold As HybridShapeUnfold: Set uFold = hsf.AddNewUnfold()
 Dim imsg, filter(0)
 imsg = "请先选择body，再选择平面"
 filter(0) = "HybridBody"
@@ -38,18 +38,18 @@ For i = 1 To oshapes.count
     Set targetshape = oshapes.item(i)
     oprt.Update
 
-FT = HSF.GetGeometricalFeatureType(targetshape)
+FT = hsf.GetGeometricalFeatureType(targetshape)
 If FT <> 5 Then
 
     oprt.Update
 Else
     Set ref = oprt.CreateReferenceFromObject(targetshape)
     uFold.SurfaceToUnfold = ref
-    Set dir1 = HSF.AddNewDirectionByCoord(1#, 0#, 0#)
-    Set dir2 = HSF.AddNewDirectionByCoord(0#, 1#, 0#)
-    Set dir3 = HSF.AddNewDirectionByCoord(0#, 0#, 1#)
+    Set dir1 = hsf.AddNewDirectionByCoord(1#, 0#, 0#)
+    Set dir2 = hsf.AddNewDirectionByCoord(0#, 1#, 0#)
+    Set dir3 = hsf.AddNewDirectionByCoord(0#, 0#, 1#)
     Dim extm As HybridShapeExtremum
-    Set extm = HSF.AddNewExtremum(ref, dir1, 1)
+    Set extm = hsf.AddNewExtremum(ref, dir1, 1)
     extm.Direction2 = dir2
     extm.ExtremumType2 = 1
     extm.Direction3 = dir3

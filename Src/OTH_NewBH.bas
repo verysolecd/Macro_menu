@@ -77,7 +77,7 @@ Private Function ParsePn(c$) As Object
     Dim RE As Object, m, lst, curL%, h(20) As Integer, curI%
     Set RE = CreateObject("VBScript.RegExp"): Set lst = KCL.InitDic(1)
     RE.Global = True: RE.MultiLine = True: RE.Pattern = "^(\s*)'\s*%info\s+([^,]*),+([^,]*),+([^,]*),+([^,]*),+([^,\r\n]*).*$"
-    If RE.test(c) Then
+    If RE.Test(c) Then
         h(0) = -1: h(1) = 0
         For Each m In RE.Execute(c)
             curI = Len(m.SubMatches(0))

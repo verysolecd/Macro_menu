@@ -5,7 +5,7 @@
 '------控件清单--------------------------------------------------
 '控件格式为 %UI <Type> <Name> <Caption/Text><Color:HEX16>
 '------Buttons------------------------------
-' %UI Button btn_weld  焊缝变黄色     #800080
+' %UI Button btn_weld  焊缝变黄色     #FFFF00
 ' %UI Button btn_thread 螺纹孔分颜色  #008040
 ' %UI Button  ResetToDefaultColor 重置颜色
 ' %UI Label  lb_steel  ------------------
@@ -198,7 +198,7 @@ Sub SetWeldYellow()
    If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_sel) Then Exit Sub
    If m_prt Is Nothing Then Exit Sub
     Dim c, Color, i
-    Dim HSF:  Set HSF = m_prt.HybridShapeFactory
+    Dim hsf:  Set hsf = m_prt.HybridShapeFactory
     Dim sweeps: Set sweeps = KCL.Initlst
         m_sel.Clear
         CATIA.HSOSynchronized = False

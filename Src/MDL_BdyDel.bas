@@ -5,11 +5,11 @@
 '{BackColor:}
 
 '%Title 实体批量处理
-' %UI CheckBox chk_bysel    按选中实体筛选(同体积) [False]
-' %UI Button   btn_copy     复制实体
-' %UI Button   btn_COG      创建实体重心
-' %UI Button   btn_delbysel 删除同体积实体
-' %UI Button   btn_delrecur 删除实体(含布尔子级)
+' %UI @H CheckBox chk_bysel    按选中实体筛选(同体积) [False]
+' %UI @V Button   btn_copy     复制实体
+' %UI @H Button   btn_COG      创建实体重心
+' %UI @V Button   btn_delbysel 删除同体积实体
+' %UI @H Button   btn_delrecur 删除实体(含子级)
 
 Option Explicit
 

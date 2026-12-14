@@ -6,12 +6,13 @@
 '{ControlTipText: 一键导出stp并压缩到指定路径或本身目录}
 '{BackColor:}
 '%Title 导出 STP 配置
-' %UI CheckBox chk_path   导出到当前文档所在目录 [True]
-' %UI CheckBox chk_tm     更新时间戳到零件号 (._时间戳) [False]
-' %UI CheckBox chk_log    记录导出日志如下 (.md) [False]
-' %UI TextBox  txt_log
-' %UI Button   btnOK      确定
-' %UI Button   btncancel  取消
+' %UI @H CheckBox chk_path   导出到当前目录 [True]
+' %UI @H CheckBox chk_tm     更新零件号时间戳 (._时间戳) [False]
+' %UI @V CheckBox chk_log    记录日志 [False]
+' %UI @H TextBox  txt_log
+' %UI @V Button   btncancel  取消
+' %UI @H Button   btnOK      执行导出
+
 Option Explicit
 
 Private ErrorMessage As String

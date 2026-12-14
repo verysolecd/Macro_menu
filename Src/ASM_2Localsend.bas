@@ -21,8 +21,8 @@ Sub sendDir()
     End If
     
     Dim ipath_name As String: ipath_name = oDoc.path & "\" & oDoc.Name
-    Dim opath As String: opath = KCL.ofParentPath(oDoc.path)
-    If Right$(opath, 1) <> "\" Then opath = opath & "\"
+    Dim oPath As String: oPath = KCL.ofParentPath(oDoc.path)
+    If Right$(oPath, 1) <> "\" Then oPath = oPath & "\"
     
     Dim pn As String
     If KCL.IsObj_T(oDoc, "DrawingDocument") Then
@@ -36,7 +36,7 @@ Sub sendDir()
     If fName = "" Then fName = "Backup"
     Dim bckFolderName As String
     bckFolderName = Trim$(KCL.strbflast(fName, "_")) & "_" & KCL.timestamp("min")
-    Dim bckpath As String: bckpath = opath & bckFolderName
+    Dim bckpath As String: bckpath = oPath & bckFolderName
     
     ' 3. 确认并执行 SendTo
     Dim imsg As String: imsg = "将备份到：" & vbCrLf & bckpath & vbCrLf & vbCrLf & "您确认吗？"

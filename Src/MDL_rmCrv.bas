@@ -21,7 +21,7 @@ Sub rmCrv()
     If IsNothing(oprt) Then: MsgBox "No activated Part": Exit Sub
     
     Dim osel:  Set osel = oDoc.Selection
-    Dim HSF:   Set HSF = oDoc.part.HybridShapeFactory
+    Dim hsf:   Set hsf = oDoc.part.HybridShapeFactory
     CATIA.RefreshDisplay = False
     CATIA.HSOSynchronized = False
     ' ══ Step 1: Search 获取所有 Sweep，提取引用曲线 ══
@@ -33,7 +33,7 @@ Sub rmCrv()
     Dim i
     For i = 1 To osel.count
         Dim shp: Set shp = osel.item(i).Value
-        If HSF.GetGeometricalFeatureType(shp) = TYPE_SWEEP Then sweeps.Add shp
+        If hsf.GetGeometricalFeatureType(shp) = TYPE_SWEEP Then sweeps.Add shp
     Next
     ' 解析每个 Sweep 引用的引导线（Reference → Shape 仍需 Resolve）
     Dim sw, crv

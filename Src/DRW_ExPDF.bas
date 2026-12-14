@@ -21,20 +21,20 @@ If Not CanExecute("DrawingDocument") Then Exit Sub
  Dim oWD: Set oWD = KCL.new_spWD(mdlname): oWD.Show
  If LCase(oWD.btnClicked) <> "btnok" Then Exit Sub
     Dim oDoc: Set oDoc = CATIA.ActiveDocument
-    Dim opath As String: opath = ""
+    Dim oPath As String: oPath = ""
     If oWD.Results("chk_path") Then
-        opath = IIf(oDoc.path = "", "", oDoc.path)
+        oPath = IIf(oDoc.path = "", "", oDoc.path)
     Else:
-        opath = KCL.selFdl()
+        oPath = KCL.selFdl()
     End If
-    If opath = "" Then Exit Sub
+    If oPath = "" Then Exit Sub
         Dim DraftMgr: Set DraftMgr = CATIA.SettingControllers.item("DraftingOptions")
         Dim currSet: currSet = DraftMgr.GetAttr("DimDesignMode")
         DraftMgr.PutAttr "DimDesignMode", False
         DraftMgr.Commit
    If oWD.Results("chk_save") Then oDoc.Save
         Dim filePath(2) '0=路径，1=name，2=extname
-        filePath(0) = opath
+        filePath(0) = oPath
         filePath(1) = Replace(UCase(oDoc.Name), UCase(".CATDrawing"), "_") & KCL.timestamp("day") & "_"
         filePath(2) = "pdf"
         Dim pdfpath As String: pdfpath = KCL.JoinPathName(filePath)

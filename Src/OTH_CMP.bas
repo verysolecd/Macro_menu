@@ -13,7 +13,7 @@ Dim colls As Products
 Dim oWB As OptimizerWorkBench
 Dim oComps As PartComps
 Dim docs As Documents
-    Dim Mt(1), pn2, opath(2), filePath(1), mapName(1)
+    Dim Mt(1), pn2, oPath(2), filePath(1), mapName(1)
 Dim rtDoc As ProductDocument
 Set rtDoc = CATIA.ActiveDocument
 Set docs = CATIA.Documents
@@ -32,13 +32,13 @@ Set colls = rprd.Products
     If Not IsNothing(prd1) And Not IsNothing(prd1) Then
             Dim CMPR: Set CMPR = oComps.Add(prd1, prd2, 1#, 1#, 2)
                 pn2 = KCL.rmchn(prd2.partNumber)
-                opath(0) = prd2.ReferenceProduct.Parent.path
-                opath(2) = "3dmap"
+                oPath(0) = prd2.ReferenceProduct.Parent.path
+                oPath(2) = "3dmap"
                    Mt(0) = "AddedMaterial"
                     Mt(1) = "RemovedMaterial"
             For i = 0 To 1
-             opath(1) = Mt(i)
-             filePath(i) = JoinPathName(opath())
+             oPath(1) = Mt(i)
+             filePath(i) = JoinPathName(oPath())
              mapName(i) = Mt(i) & ".3dmap"
              KCL.DeleteMe (filePath(i))
             Next

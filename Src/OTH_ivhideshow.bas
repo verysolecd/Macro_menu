@@ -8,22 +8,26 @@
 '%Title 如何配置?
 '------控件清单--------------------------------------------------
 '控件格式为 %UI <ControlType> <ControlName> <Caption/Text>
-' %UI Label lbL_jpzcs       键盘造车手出品
-' %UI Button ASMshow_allprd       显示所有产品  #228B22
-' %UI Button ASMhide_allprd        隐藏所有产品  #6B7280
-' %UI Button Asmshow_selChild 显示选定产品(子树)  #1E88E5
-' %UI Button Asmshow_onlySelChild 仅显示选定产品(子树)  #1E88E5
-' %UI Label lbL_4 ------
-' %UI Button AsmHide_allPlns   隐藏所有平面  #78909C
-' %UI Button AsmHide_allaxis   隐藏所有坐标系  #90A4AE
-' %UI Button AsmHide_allGS     隐藏所有几何集  #B0BEC5
-' %UI Button Asmshow_allGS     显示所有几何集  #B0BEC5
-' %UI Label lbL_5          --以下针对零件--
-' %UI Button PrtHide_Skt     隐藏所有草图  #5C6BC0
-' %UI Button PrtHide_root_GS 隐藏part几何集  #7986CB
-' %UI Button PrtShow_allGS      显示part几何集  #43A047
-' %UI Button PrtShow_selGS   显示选定及子集  #43A047
-' %UI Button PrtShow_onlyselGS   仅显示选定及子集  #43A047
+
+' %UI @V Label lbL_1 显示 #228B22
+' %UI @H Label lbL_2 /隐藏 #90A4AE
+' %UI @V Label lbL_3 Product
+' %UI @V Button ASMshow_allprd       all Prd #228B22
+' %UI @V Button ASMhide_allprd       all Prd #90A4AE
+' %UI @V Button Asmshow_selChild    sel #228B22
+' %UI @V Button Asmshow_onlySelChild sel_only #228B22
+' %UI Button AsmHide_allPlns     all_Pln  #78909C
+' %UI @V Button AsmHide_allaxis   all_Axis  #90A4AE
+' %UI @V Button AsmHide_allGS     all_Geo  #90A4AE
+' %UI @V Button Asmshow_allGS     all_Geo  #228B22
+
+' %UI Label lbL_5          Part
+' %UI @V Button Prtshow_Skt     all_skt  #228B22
+' %UI @V Button PrtHide_Skt     all_skt #90A4AE
+' %UI  Button PrtShow_allGS     all_GEO #228B22
+' %UI Button PrtHide_root_GS     all_GEO  #90A4AE
+' %UI  Button PrtShow_selGS       Geo_sel #228B22
+' %UI  Button PrtShow_onlyselGS   Geo_selo #228B22
 
 Option Explicit
 
@@ -180,6 +184,21 @@ Sub PrtHide_Skt_click()
     sel.Clear
     CATIA.RefreshDisplay = True
 End Sub
+
+Sub Prtshow_Skt_click()
+    Dim sel, oprt, itm As Object
+    Set sel = CATIA.ActiveDocument.Selection
+    On Error Resume Next
+    Set oprt = KCL.get_workPartDoc.part
+    If oprt Is Nothing Then Exit Sub
+    CATIA.RefreshDisplay = False
+    sel.Clear
+    sel.Add oprt
+    sel.Search "CATPrtSearch.Sketch,sel"
+    If sel.count > 0 Then sel.VisProperties.SetShow 0
+    sel.Clear
+    CATIA.RefreshDisplay = True
+End Sub
 Sub PrtShow_selGS_click()
     Dim sel, oprt As Object
     Set sel = CATIA.ActiveDocument.Selection
@@ -205,23 +224,8 @@ Sub PrtShow_selGS_click()
     CATIA.RefreshDisplay = True
 End Sub
 
-Private Sub recurGEO2lst(gs, Optional ByRef lst)
-    If lst Is Nothing Then Set lst = KCL.Initlst
-    lst.Add gs
-    Dim shape, skt, itm
-    For Each shape In gs.HybridShapes
-        lst.Add shape
-    Next
-    For Each skt In gs.HybridSketches
-         lst.Add skt
-    Next
-    If gs.HybridBodies.count <> 0 Then
-        For Each itm In gs.HybridBodies
-            Call recurGEO2lst(itm, lst)
-        Next
-    End If
-End Sub
-Sub PrtShow_onlyselGS()
+
+Sub PrtShow_onlyselGS_Click()
     Dim selArray As Variant
     selArray = GetSavedSelection()
     If IsEmpty(selArray) Then Exit Sub
@@ -282,3 +286,19 @@ Private Function GetSavedSelection() As Variant
     sel.Clear
     GetSavedSelection = oselArray
 End Function
+Private Sub recurGEO2lst(gs, Optional ByRef lst)
+    If lst Is Nothing Then Set lst = KCL.Initlst
+    lst.Add gs
+    Dim shape, skt, itm
+    For Each shape In gs.HybridShapes
+        lst.Add shape
+    Next
+    For Each skt In gs.HybridSketches
+         lst.Add skt
+    Next
+    If gs.HybridBodies.count <> 0 Then
+        For Each itm In gs.HybridBodies
+            Call recurGEO2lst(itm, lst)
+        Next
+    End If
+End Sub
