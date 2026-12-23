@@ -1,15 +1,16 @@
+Attribute VB_Name = "MDL_addPlnSKT"
 '{GP:4}
 '{Ep:addPlnSKT}
-'{Caption:åˆ›å»ºé¢&è‰å›¾}
-'{ControlTipText:åˆ›å»ºé¢&è‰å›¾}
+'{Caption:´´½¨Ãæ&²İÍ¼}
+'{ControlTipText:´´½¨Ãæ&²İÍ¼}
 '{BackColor: }
-Private m_Doc         As Document       ' å½“å‰æ¿€æ´»æ–‡æ¡£
-Private m_workPrtDoc   As PartDocument   ' å½“å‰æ¿€æ´»çš„é›¶ä»¶æ–‡æ¡£
-Private m_prt         As part           ' å½“å‰æ¿€æ´»çš„Partå¯¹è±¡
-Private m_sel         As Selection      ' é€‰æ‹©é›†å¯¹è±¡
+Private m_Doc         As Document       ' µ±Ç°¼¤»îÎÄµµ
+Private m_workPrtDoc   As PartDocument   ' µ±Ç°¼¤»îµÄÁã¼şÎÄµµ
+Private m_prt         As part           ' µ±Ç°¼¤»îµÄPart¶ÔÏó
+Private m_Sel         As Selection      ' Ñ¡Ôñ¼¯¶ÔÏó
 Private Const mdlname As String = "MDL_addPlnSKT"
 Sub addPlnSKT()
-    If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_sel) Then Exit Sub
+    If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_Sel) Then Exit Sub
     Dim ox As Double, oy As Double, oz As Double
     ox = 10
     oy = 20
@@ -25,9 +26,9 @@ Sub addPlnSKT()
     Set refPoint = oprt.CreateReferenceFromObject(ptCoord)
     hb.AppendHybridShape ptCoord
     Dim pln(2)
-    Set pln(0) = hsf.AddNewPlaneEquation(1#, 0#, 0#, 0)  ' YZå¹³é¢
-    Set pln(1) = hsf.AddNewPlaneEquation(0#, 1#, 0#, 0)  ' XZå¹³é¢
-    Set pln(2) = hsf.AddNewPlaneEquation(0#, 0#, 1#, 0)  ' XYå¹³é¢
+    Set pln(0) = hsf.AddNewPlaneEquation(1#, 0#, 0#, 0)  ' YZÆ½Ãæ
+    Set pln(1) = hsf.AddNewPlaneEquation(0#, 1#, 0#, 0)  ' XZÆ½Ãæ
+    Set pln(2) = hsf.AddNewPlaneEquation(0#, 0#, 1#, 0)  ' XYÆ½Ãæ
     Dim skt(2)
     Dim plnm
     plnm = Array("pln_x", "pln_y", "pln_z")

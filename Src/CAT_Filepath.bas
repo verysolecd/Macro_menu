@@ -1,8 +1,9 @@
+Attribute VB_Name = "CAT_Filepath"
 
 '{GP:7}
 '{Ep:findme}
-'{Caption:Е╫⌠Е┴█Ф√┤Д╩╤Е╓╧}
-'{ControlTipText:Ф┴⌠Е╪─Е╫⌠Е┴█Ф√┤Ф║ёФ┬√И─┴Д╦╜Е╜░Д╩╤Ф┴─Е°╗Г └Ф√┤Д╩╤Е╓╧}
+'{Caption:╣╠г╟нд╪Ч╪п}
+'{ControlTipText:╢Р©╙╣╠г╟нд╣╣╩Ря║жпвс╪ЧкЫтз╣днд╪Ч╪п}
 '{BackColor:}
 
 Option Explicit
@@ -16,7 +17,7 @@ Sub findme()
     Dim oDoc As Object: Set oDoc = CATIA.ActiveDocument
     Dim targetDoc As Object: Set targetDoc = oDoc
 
-    ' Х▀╔Д╦╨Хё┘И┘█Д╫⌠Д╦■Г╩⌠Ф·└Ф═▒Д╦┼И─┴Д╦╜Д╨├Ф÷░Д╦╙Е╜░Г╩└Д╩╤О╪▄Д╪≤Е┘┬Е╝ Д╫█Х╞╔Е╜░Г╩└Д╩╤Е╞╧Е╨■Г └Ф√┤Ф║ё
+    ' хТн╙в╟еДлЕгр╫А╧╧йВиоя║жпакдЁ╦ЖвсвИ╪Чё╛сеох╤╗н╩╦цвсвИ╪Ч╤тс╕╣днд╣╣
     If LCase$(TypeName(oDoc)) = "productdocument" Then
         Dim sel As Object: Set sel = oDoc.Selection
         If sel.count > 0 Then
@@ -32,13 +33,14 @@ Sub findme()
     End If
 
     If targetDoc.path = "" Then
-        MsgBox "Г⌡╝Ф═┤Ф√┤Ф║ёЕ╟ Ф°╙Д©²Е╜≤Х┤ЁФ°╛Е°╟Гё│Г⌡≤О╪▄Х╞╥Е┘┬Д©²Е╜≤Е░▌Е├█Ф┴╖Х║▄Ф╜╓Ф⌠█Д╫°Ц─┌", vbInformation, "Ф▐░Г╓╨"
+        MsgBox "д©╠Йнд╣╣ипн╢╠ё╢Фжа╠╬╣ь╢еелё╛гКох╠ё╢Ф╨Стыж╢пп╢к╡ывВ║ё", vbInformation, "лАй╬"
         Exit Sub
     End If
 
-    KCL.SmartOPenPath targetDoc.fullname
+    KCL.SmartOPenPath targetDoc.FullName
     Exit Sub
 
 ErrHandler:
-    MsgBox "Ф┴⌠Е╪─Ф√┤Д╩╤Е╓╧Е╓╠Х╢╔О╪ " & Err.Description, vbExclamation, "И■≥Х╞╞"
+    MsgBox "╢Р©╙нд╪Ч╪пй╖╟эё╨" & Err.Description, vbExclamation, "╢МнС"
 End Sub
+

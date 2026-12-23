@@ -1,16 +1,16 @@
+Attribute VB_Name = "Test"
 Option Explicit
-
 
 Sub ETST()
 
 Dim oprt
-Set oprt = KCL.selPrd("è¯·é€‰æ‹©äº§å“", "Part")
+Set oprt = KCL.selPrd("ÇëÑ¡Ôñ²úÆ·", "Part")
 Dim msg
 Set msg = oprt.partNumber
 End Sub
 Public Sub BuildIcosahedronUDFTemplate()
     If CATIA.Documents.count = 0 Then
-        MsgBox "è¯·å…ˆæ–°å»ºæˆ–æ‰“å¼€ä¸€ä¸ªç©ºç™½çš„ CATPart é›¶ä»¶æ–‡æ¡£ï¼", vbExclamation, "æç¤º"
+        MsgBox "ÇëÏÈĞÂ½¨»ò´ò¿ªÒ»¸ö¿Õ°×µÄ CATPart Áã¼şÎÄµµ£¡", vbExclamation, "ÌáÊ¾"
         Exit Sub
     End If
 
@@ -19,7 +19,7 @@ Public Sub BuildIcosahedronUDFTemplate()
     Set prtDoc = CATIA.ActiveDocument
     On Error GoTo 0
     If prtDoc Is Nothing Then
-        MsgBox "å½“å‰æ¿€æ´»æ–‡æ¡£ä¸æ˜¯é›¶ä»¶æ–‡æ¡£ï¼ˆCATPartï¼‰ï¼", vbExclamation, "æç¤º"
+        MsgBox "µ±Ç°¼¤»îÎÄµµ²»ÊÇÁã¼şÎÄµµ£¨CATPart£©£¡", vbExclamation, "ÌáÊ¾"
         Exit Sub
     End If
 
@@ -31,7 +31,7 @@ Public Sub BuildIcosahedronUDFTemplate()
        Dim rels As Object: Set rels = prt.Relations
     Dim params As Object: Set params = prt.Parameters
 
-    ' 1. åˆ›å»ºä¸»åŠå¾„å‚æ•° weld_r (é»˜è®¤ 3.5mm)
+    ' 1. ´´½¨Ö÷°ë¾¶²ÎÊı weld_r (Ä¬ÈÏ 3.5mm)
     Dim pWeldR As Object
     On Error Resume Next
     Set pWeldR = params.item("weld_r")
@@ -40,18 +40,18 @@ Public Sub BuildIcosahedronUDFTemplate()
         Set pWeldR = params.CreateDimension("weld_r", "LENGTH", 3.5)
     End If
 
-    ' 2. åˆ›å»º UDF å‡ ä½•å›¾å½¢é›†å¹¶è®¾ä¸ºå½“å‰å·¥ä½œå¯¹è±¡
+    ' 2. ´´½¨ UDF ¼¸ºÎÍ¼ĞÎ¼¯²¢ÉèÎªµ±Ç°¹¤×÷¶ÔÏó
     Dim hb As HybridBody: Set hb = prt.HybridBodies.Add()
     hb.Name = "udf_spw3c"
     prt.InWorkObject = hb
 
-    ' 3. åˆ›å»ºåŸºå‡†åŸç‚¹ ori (å”¯ä¸€å¤–éƒ¨è¾“å…¥å‚è€ƒ)
+    ' 3. ´´½¨»ù×¼Ô­µã ori (Î¨Ò»Íâ²¿ÊäÈë²Î¿¼)
     Dim ptOri As HybridShapePointCoord
     Set ptOri = hsf.AddNewPointCoord(0#, 0#, 0#)
     ptOri.Name = "ori"
     hb.AppendHybridShape ptOri
 
-    ' 4. åˆ›å»ºè¿‡ ori çš„ Z æ–¹å‘æ—‹è½¬è½´ï¼ˆç”¨äº 5 ä»½ç¯å½¢é˜µåˆ—ï¼‰
+    ' 4. ´´½¨¹ı ori µÄ Z ·½ÏòĞı×ªÖá£¨ÓÃÓÚ 5 ·İ»·ĞÎÕóÁĞ£©
     Dim dirZ As HybridShapeDirection
     Set dirZ = hsf.AddNewDirectionByCoord(0#, 0#, 1#)
     Dim refOri As Reference: Set refOri = prt.CreateReferenceFromObject(ptOri)
@@ -60,14 +60,14 @@ Public Sub BuildIcosahedronUDFTemplate()
     axisZ.Name = "Axis_Z"
     hb.AppendHybridShape axisZ
 
-    ' 5. åˆ›å»º 5 ä¸ªå…³é”®æ§åˆ¶ç‚¹ï¼Œå¹¶ç”¨å…¬å¼å…¨å‚æ•°åŒ–ç»‘å®š ori åæ ‡ä¸ weld_r
+    ' 5. ´´½¨ 5 ¸ö¹Ø¼ü¿ØÖÆµã£¬²¢ÓÃ¹«Ê½È«²ÎÊı»¯°ó¶¨ ori ×ø±êÓë weld_r
     Dim pi As Double: pi = 4# * Atn(1#)
     Dim c72 As String: c72 = Replace(CStr(Round(Cos(72# * pi / 180#), 8)), ",", ".")
     Dim s72 As String: s72 = Replace(CStr(Round(Sin(72# * pi / 180#), 8)), ",", ".")
     Dim c36 As String: c36 = Replace(CStr(Round(Cos(36# * pi / 180#), 8)), ",", ".")
     Dim s36 As String: s36 = Replace(CStr(Round(Sin(36# * pi / 180#), 8)), ",", ".")
 
-    ' å¸¸é‡ç³»æ•°: 1/sqrt(5) = 0.4472135955, 2/sqrt(5) = 0.8944271910
+    ' ³£Á¿ÏµÊı: 1/sqrt(5) = 0.4472135955, 2/sqrt(5) = 0.8944271910
     Dim kH As String: kH = "0.4472135955"
     Dim kR As String: kR = "0.8944271910"
 
@@ -78,13 +78,13 @@ Public Sub BuildIcosahedronUDFTemplate()
     Dim ptD2 As Object:  Set ptD2 = CreateParamPoint(hsf, rels, params, hb, "P_d2", kR & "*" & c36 & "*weld_r", "-" & kR & "*" & s36 & "*weld_r", "-" & kH & "*weld_r")
     Dim ptBot As Object: Set ptBot = CreateParamPoint(hsf, rels, params, hb, "P_bot", "0mm", "0mm", "-weld_r")
 
-    ' 6. æ„å»º 4 ä¸ªåŸºç¡€ä¸‰è§’é¢ï¼ˆé¡¶ç›–1 + è…°éƒ¨2 + åº•ç›–1ï¼‰
+    ' 6. ¹¹½¨ 4 ¸ö»ù´¡Èı½ÇÃæ£¨¶¥¸Ç1 + Ñü²¿2 + µ×¸Ç1£©
     Dim fTop As Object:  Set fTop = CreateTriFill(prt, hsf, hb, "Tri_Top", ptTop, ptU1, ptU2)
     Dim fMid1 As Object: Set fMid1 = CreateTriFill(prt, hsf, hb, "Tri_Mid1", ptU1, ptU2, ptD1)
     Dim fMid2 As Object: Set fMid2 = CreateTriFill(prt, hsf, hb, "Tri_Mid2", ptU1, ptD1, ptD2)
     Dim fBot As Object:  Set fBot = CreateTriFill(prt, hsf, hb, "Tri_Bot", ptBot, ptD1, ptD2)
 
-    ' 7. åˆå¹¶ä¸º 1/5 åŸºç¡€æ‰‡åŒºï¼ˆ4ä¸ªé¢ï¼‰
+    ' 7. ºÏ²¢Îª 1/5 »ù´¡ÉÈÇø£¨4¸öÃæ£©
     Dim jSector As HybridShapeAssemble
     Set jSector = hsf.AddNewJoin(prt.CreateReferenceFromObject(fTop), prt.CreateReferenceFromObject(fMid1))
     jSector.AddElement prt.CreateReferenceFromObject(fMid2)
@@ -92,7 +92,7 @@ Public Sub BuildIcosahedronUDFTemplate()
     jSector.Name = "Sector_4Faces"
     hb.AppendHybridShape jSector
 
-      ' 8. ç»• Z è½´æ—‹è½¬å¤åˆ¶ 4 æ¬¡ï¼ˆæ¯æ¬¡å¢é‡ 72Â°ï¼Œä¸åŸæ‰‡åŒºä¸€èµ·ç»„æˆå…¨éƒ¨ 20 ä¸ªé¢ï¼‰
+      ' 8. ÈÆ Z ÖáĞı×ª¸´ÖÆ 4 ´Î£¨Ã¿´ÎÔöÁ¿ 72¡ã£¬ÓëÔ­ÉÈÇøÒ»Æğ×é³ÉÈ«²¿ 20 ¸öÃæ£©
     Dim refAxisZ As Object: Set refAxisZ = prt.CreateReferenceFromObject(axisZ)
     Dim refSector As Object: Set refSector = prt.CreateReferenceFromObject(jSector)
 
@@ -110,7 +110,7 @@ Public Sub BuildIcosahedronUDFTemplate()
         End If
     Next rotIdx
 
-    ' 9. ç¼åˆä¸ºå°é—­æ›²é¢
+    ' 9. ·ìºÏÎª·â±ÕÇúÃæ
     jAll.SetManifold True
     jAll.SetConnex True
     jAll.Name = "Closed_Icosahedron_Surf"
@@ -118,21 +118,21 @@ Public Sub BuildIcosahedronUDFTemplate()
 
     prt.Update
 
-    ' 10. å°é—­æ›²é¢ç”Ÿæˆå®ä½“ï¼ˆå­˜æ”¾åœ¨å½“å‰ PartBody å†…ï¼‰
+    ' 10. ·â±ÕÇúÃæÉú³ÉÊµÌå£¨´æ·ÅÔÚµ±Ç° PartBody ÄÚ£©
     prt.InWorkObject = prt.MainBody
     Dim solidIco As CloseSurface
     Set solidIco = sf.AddNewCloseSurface(prt.CreateReferenceFromObject(jAll))
     solidIco.Name = "Solid_Icosahedron"
 
     prt.Update
-    MsgBox "å…¨å‚æ•°åŒ–æ­£äºŒåé¢ä½“ï¼ˆ20é¢å®ä½“ï¼‰åˆ›å»ºå®Œæˆï¼" & vbCrLf & _
-           "ä¸‹ä¸€æ­¥è¯·æ‰‹åŠ¨ç‚¹å‡» Insert -> Knowledge Templates -> User Featureï¼š" & vbCrLf & _
-           "1. é€‰ä¸­å®ä½“ Solid_Icosahedronï¼ˆä¼šè‡ªåŠ¨å¸¦å‡ºå”¯ä¸€è¾“å…¥ç‚¹ oriï¼‰" & vbCrLf & _
-           "2. åœ¨ Parameters é€‰é¡¹å¡ä¸­å‘å¸ƒ weld_r å‚æ•°" & vbCrLf & _
-           "3. å°† UDF å‘½åä¸º spw3c å¹¶ä¿å­˜å³å¯ï¼", vbInformation, "ç”ŸæˆæˆåŠŸ"
+    MsgBox "È«²ÎÊı»¯Õı¶şÊ®ÃæÌå£¨20ÃæÊµÌå£©´´½¨Íê³É£¡" & vbCrLf & _
+           "ÏÂÒ»²½ÇëÊÖ¶¯µã»÷ Insert -> Knowledge Templates -> User Feature£º" & vbCrLf & _
+           "1. Ñ¡ÖĞÊµÌå Solid_Icosahedron£¨»á×Ô¶¯´ø³öÎ¨Ò»ÊäÈëµã ori£©" & vbCrLf & _
+           "2. ÔÚ Parameters Ñ¡Ïî¿¨ÖĞ·¢²¼ weld_r ²ÎÊı" & vbCrLf & _
+           "3. ½« UDF ÃüÃûÎª spw3c ²¢±£´æ¼´¿É£¡", vbInformation, "Éú³É³É¹¦"
 End Sub
 
-' --- è¾…åŠ©å‡½æ•°ï¼šé€šè¿‡ pt.X/Y/Z ä¸ GetNameToUseInRelation 100% ç¨³å®šç»‘å®š weld_r ä¸ ori ---
+' --- ¸¨Öúº¯Êı£ºÍ¨¹ı pt.X/Y/Z Óë GetNameToUseInRelation 100% ÎÈ¶¨°ó¶¨ weld_r Óë ori ---
 Private Function CreateParamPoint(ByVal hsf As Object, _
                                   ByVal rels As Object, _
                                   ByVal params As Object, _
@@ -146,17 +146,17 @@ Private Function CreateParamPoint(ByVal hsf As Object, _
     pt.Name = ptName
     hb.AppendHybridShape pt
 
-    ' 1. ç›´æ¥è·å–ç‚¹å¯¹è±¡çš„ X, Y, Z åæ ‡å‚æ•°å¯¹è±¡ï¼ˆç»ä¸ä¾èµ– SubList ç´¢å¼•é¡ºåºï¼‰
+    ' 1. Ö±½Ó»ñÈ¡µã¶ÔÏóµÄ X, Y, Z ×ø±ê²ÎÊı¶ÔÏó£¨¾ø²»ÒÀÀµ SubList Ë÷ÒıË³Ğò£©
     Dim pX As Object: Set pX = pt.X
     Dim pY As Object: Set pY = pt.Y
     Dim pZ As Object: Set pZ = pt.Z
 
-    ' 2. è‡ªåŠ¨è·å–åŸºå‡†ç‚¹ ori åœ¨å…¬å¼ç¼–è¾‘å™¨ä¸­çš„æ ‡å‡†å¼•ç”¨åç§°ï¼ˆå¦‚ `udf_spw3c\ori`ï¼‰
+    ' 2. ×Ô¶¯»ñÈ¡»ù×¼µã ori ÔÚ¹«Ê½±à¼­Æ÷ÖĞµÄ±ê×¼ÒıÓÃÃû³Æ£¨Èç `udf_spw3c\ori`£©
     Dim ptOri As Object: Set ptOri = hb.HybridShapes.item("ori")
     Dim oriRefName As String
     oriRefName = params.GetNameToUseInRelation(ptOri)
 
-    ' 3. åˆ›å»ºçŸ¥è¯†å·¥ç¨‹å…¬å¼ï¼šoriåæ ‡ + å« weld_r çš„åç½®è¡¨è¾¾å¼
+    ' 3. ´´½¨ÖªÊ¶¹¤³Ì¹«Ê½£ºori×ø±ê + º¬ weld_r µÄÆ«ÖÃ±í´ïÊ½
     rels.CreateFormula ptName & "_FX", "", pX, oriRefName & "->coord(1) + (" & dxFormula & ")"
     rels.CreateFormula ptName & "_FY", "", pY, oriRefName & "->coord(2) + (" & dyFormula & ")"
     rels.CreateFormula ptName & "_FZ", "", pZ, oriRefName & "->coord(3) + (" & dzFormula & ")"
@@ -165,7 +165,7 @@ Private Function CreateParamPoint(ByVal hsf As Object, _
 End Function
 
 
-' --- è¾…åŠ©å‡½æ•°ï¼šé€šè¿‡ä¸‰ç‚¹æŠ˜çº¿å¡«å……ç”Ÿæˆå¹³é¢ä¸‰è§’å½¢ï¼ˆç»Ÿä¸€ä½¿ç”¨ Object åæœŸç»‘å®šï¼‰ ---
+' --- ¸¨Öúº¯Êı£ºÍ¨¹ıÈıµãÕÛÏßÌî³äÉú³ÉÆ½ÃæÈı½ÇĞÎ£¨Í³Ò»Ê¹ÓÃ Object ºóÆÚ°ó¶¨£© ---
 Private Function CreateTriFill(ByVal prt As Object, _
                                ByVal hsf As Object, _
                                ByVal hb As Object, _
@@ -191,3 +191,6 @@ Private Function CreateTriFill(ByVal prt As Object, _
 
     Set CreateTriFill = triFill
 End Function
+
+
+

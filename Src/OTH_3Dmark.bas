@@ -1,11 +1,12 @@
+Attribute VB_Name = "OTH_3Dmark"
 
 
-' ä¸ºäº§å“åˆ›å»º3Dæ ‡è¯†
+' Îª²úÆ·´´½¨3D±êÊ¶
 '{GP:6}
 '{EP:newlabel}
-'{Caption:åˆ›å»ºé›¶ä»¶label}
-'{ControlTipText: ç‚¹å‡»åä¸€æ¬¡æ€§åˆ›å»ºé›¶ä»¶3Dmakrtext}
-'{èƒŒæ™¯é¢œè‰²: 12648447}
+'{Caption:´´½¨Áã¼şlabel}
+'{ControlTipText: µã»÷ºóÒ»´ÎĞÔ´´½¨Áã¼ş3Dmakrtext}
+'{±³¾°ÑÕÉ«: 12648447}
 ' Purpose: Create a label on a product.
 
 Private rprd
@@ -71,7 +72,7 @@ Sub Pt_annotation()
 Set oDoc = CATIA.ActiveDocument
  Set oprd = CATIA.ActiveDocument.Product
     Set oprt = oDoc.part
- Set OHB = KCL.SelectItem("è¯·é€‰æ‹©geoset", "HybridBody")
+ Set OHB = KCL.SelectItem("ÇëÑ¡Ôñgeoset", "HybridBody")
   Set oPt = OHB.HybridShapes.item(1)
 Set anSets = oprt.AnnotationSets
 Set anset = anSets.Add("ISO_3D")
@@ -95,3 +96,6 @@ oprt.Update
 '   anote.Text = "tetx1"
     anote.FlagNote = "tetx2"
 End Sub
+
+
+

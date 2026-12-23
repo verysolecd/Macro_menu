@@ -1,13 +1,14 @@
+Attribute VB_Name = "OTH_ivhideshow"
 '{GP:6}
 '{Ep:setHideshow}
-'{Caption:åé€‰éšè—}
-'{ControlTipText:åé€‰å¹¶éšè—ç»“æ„æ ‘}
+'{Caption:·´Ñ¡Òş²Ø}
+'{ControlTipText:·´Ñ¡²¢Òş²Ø½á¹¹Ê÷}
 '{BackColor:}
-'æ ‡é¢˜æ ¼å¼ä¸º %Title <Caption/Text>
-'%Title æ˜¾éšæ§åˆ¶é¢æ¿
-'------æ§ä»¶æ¸…å•--------------------------------------------------
-' %UI @V Label lbL_1 æ˜¾ç¤º #228B22
-' %UI @H Label lbL_2 /éšè— #90A4AE
+'±êÌâ¸ñÊ½Îª %Title <Caption/Text>
+'%Title ÏÔÒş¿ØÖÆÃæ°å
+'------¿Ø¼şÇåµ¥--------------------------------------------------
+' %UI @V Label lbL_1 ÏÔÊ¾ #228B22
+' %UI @H Label lbL_2 /Òş²Ø #90A4AE
 ' %UI @V Label lbL_3 Product
 ' %UI @V Button ASMshow_allprd       all Prd #228B22
 ' %UI @V Button ASMhide_allprd       all Prd #90A4AE
@@ -54,7 +55,7 @@ Private Sub ExecuteSearchShow(ByVal sQuery As String, ByVal bIsVisible As Boolea
     KCL.CatiaFreeze False
 End Sub
 ' ==============================================================================
-' Product çº§æ§åˆ¶
+' Product ¼¶¿ØÖÆ
 ' ==============================================================================
 Public Sub ASMshow_allprd_click()
     ExecuteSearchShow "CATProductSearch.Product.Visibility=Hidden", True
@@ -69,7 +70,7 @@ Public Sub AsmHide_allPlns_click()
     End If
     On Error GoTo 0
     ExecuteSearchShow "CATPrtSearch.Plane", False
-    ExecuteSearchShow "((CATPrtSearch.Plane + CATPrtSearch.Surface) & (Name='*å¹³é¢*' + Name='*plane*'))", False
+    ExecuteSearchShow "((CATPrtSearch.Plane + CATPrtSearch.Surface) & (Name='*Æ½Ãæ*' + Name='*plane*'))", False
 End Sub
 Public Sub AsmHide_allaxis_click()
     On Error Resume Next
@@ -146,7 +147,7 @@ Private Sub ShowWithParents(ByVal sel As Selection, ByVal vSaved As Variant)
     sel.Clear
 End Sub
 ' ==============================================================================
-' Part çº§æ§åˆ¶
+' Part ¼¶¿ØÖÆ
 ' ==============================================================================
 Public Sub PrtHide_root_GS_click()
     Dim oprt As part
@@ -226,13 +227,13 @@ Public Sub PrtShow_onlyselGS_Click()
     KCL.CatiaFreeze True
     CATIA.HSOSynchronized = True
     On Error GoTo Cleanup
-    ' 1. éšè—å½“å‰é›¶ä»¶ä¸‹çš„æ‰€æœ‰å‡ ä½•å›¾å½¢é›†
+    ' 1. Òş²Øµ±Ç°Áã¼şÏÂµÄËùÓĞ¼¸ºÎÍ¼ĞÎ¼¯
     sel.Clear
     sel.Add oprt
     sel.Search "CATPrtSearch.OpenBodyFeature,sel"
     If sel.Count2 > 0 Then sel.VisProperties.SetShow 1
     sel.Clear
-    ' 2. åˆ†åˆ«æ”¶é›†çˆ¶çº§è·¯å¾„ä¸Šçš„ GEO ä¸é€‰ä¸­é¡¹åŠå…¶å­çº§
+    ' 2. ·Ö±ğÊÕ¼¯¸¸¼¶Â·¾¶ÉÏµÄ GEO ÓëÑ¡ÖĞÏî¼°Æä×Ó¼¶
     Dim parentLst As Object: Set parentLst = KCL.Initlst
     Dim childLst As Object: Set childLst = KCL.Initlst
     Dim i As Long, currObj As Object
@@ -251,7 +252,7 @@ Public Sub PrtShow_onlyselGS_Click()
         recurGEO2lst selArray(i), childLst
     Next i
     On Error GoTo Cleanup
-    ' 3. å…ˆæ¢å¤æ‰€æœ‰çˆ¶çº§å‡ ä½•å›¾å½¢é›†æ˜¾ç¤º
+    ' 3. ÏÈ»Ö¸´ËùÓĞ¸¸¼¶¼¸ºÎÍ¼ĞÎ¼¯ÏÔÊ¾
     Dim itm As Variant
     sel.Clear
     For Each itm In parentLst
@@ -259,7 +260,7 @@ Public Sub PrtShow_onlyselGS_Click()
     Next itm
     If sel.Count2 > 0 Then sel.VisProperties.SetShow 0
     sel.Clear
-    ' 4. å†æ¢å¤é€‰ä¸­çš„å‡ ä½•å›¾å½¢é›†åŠå†…éƒ¨å­ç‰¹å¾æ˜¾ç¤º
+    ' 4. ÔÙ»Ö¸´Ñ¡ÖĞµÄ¼¸ºÎÍ¼ĞÎ¼¯¼°ÄÚ²¿×ÓÌØÕ÷ÏÔÊ¾
     For Each itm In childLst
         If Not itm Is Nothing Then sel.Add itm
     Next itm
@@ -269,7 +270,7 @@ Cleanup:
     KCL.CatiaFreeze False
 End Sub
 ' ==============================================================================
-' å†…éƒ¨è¾…åŠ©å‡½æ•°
+' ÄÚ²¿¸¨Öúº¯Êı
 ' ==============================================================================
 Private Function GetSavedSelection() As Variant
     Dim sel As Selection: Set sel = CATIA.ActiveDocument.Selection

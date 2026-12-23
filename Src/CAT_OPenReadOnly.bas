@@ -1,52 +1,53 @@
+Attribute VB_Name = "CAT_OPenReadOnly"
 '{GP:7}
 '{Ep:OpenReadOnlyMgr}
-'{Caption:åªè¯»å®‰å…¨é”}
-'{ControlTipText:æ‰¹é‡å†»ç»“æˆ–è§£é”å½“å‰ä¼šè¯åŠé€‰ä¸­è£…é…æ ‘çš„åªè¯»çŠ¶æ€ï¼ŒæŸ¥çœ‹çŠ¶æ€å¹¶ä»…ä¿å­˜å¯å†™æ–‡ä»¶}
+'{Caption:Ö»¶Á°²È«Ëø}
+'{ControlTipText:ÅúÁ¿¶³½á»ò½âËøµ±Ç°»á»°¼°Ñ¡ÖĞ×°ÅäÊ÷µÄÖ»¶Á×´Ì¬£¬²é¿´×´Ì¬²¢½ö±£´æ¿ÉĞ´ÎÄ¼ş}
 '{BackColor:}
 
-'%Title è£…é…ä½“åªè¯»å®‰å…¨é”
-' %UI Button btn_lockAll    1.å†»ç»“å…¨éƒ¨
-' %UI Button btn_unlockAll  2.è§£é”å…¨éƒ¨
-' %UI Button btn_unlockSel  3.è§£é”é€‰æ‹©(åŠå­äº§å“)
-' %UI Button btn_lockSel    4.å†»ç»“é€‰æ‹©(åŠå­äº§å“)
-' %UI Button btn_status     5.æŸ¥çœ‹åªè¯»çŠ¶æ€
-' %UI Button btn_saveRW     6.ä»…ä¿å­˜å¯å†™æ–‡ä»¶
+'%Title ×°ÅäÌåÖ»¶Á°²È«Ëø
+' %UI Button btn_lockAll    1.¶³½áÈ«²¿
+' %UI Button btn_unlockAll  2.½âËøÈ«²¿
+' %UI Button btn_unlockSel  3.½âËøÑ¡Ôñ(¼°×Ó²úÆ·)
+' %UI Button btn_lockSel    4.¶³½áÑ¡Ôñ(¼°×Ó²úÆ·)
+' %UI Button btn_status     5.²é¿´Ö»¶Á×´Ì¬
+' %UI Button btn_saveRW     6.½ö±£´æ¿ÉĞ´ÎÄ¼ş
 
 Option Explicit
 
 Private mWD As Cls_DynaWD
 Private Const mdlname As String = "CAT_OPenReadOnly"
 
-' === ä¸»å…¥å£ï¼šå¯åŠ¨æ‚¬æµ®å·¥å…·æ  ===
+' === Ö÷Èë¿Ú£ºÆô¶¯Ğü¸¡¹¤¾ßÀ¸ ===
 Public Sub OpenReadOnlyMgr()
     Set mWD = New Cls_DynaWD
     mWD.ShowToolbar mdlname
 End Sub
 
-' === 1. å†»ç»“å…¨éƒ¨ ===
+' === 1. ¶³½áÈ«²¿ ===
 Public Sub btn_lockAll_click()
     SetAllDocsReadOnly True
 End Sub
 
-' === 2. è§£é”å…¨éƒ¨ ===
+' === 2. ½âËøÈ«²¿ ===
 Public Sub btn_unlockAll_click()
     SetAllDocsReadOnly False
 End Sub
 
-' === 3. è§£é”é€‰æ‹©ï¼ˆåŠå­äº§å“ï¼‰ ===
+' === 3. ½âËøÑ¡Ôñ£¨¼°×Ó²úÆ·£© ===
 Public Sub btn_unlockSel_click()
     SetSelectionTreeReadOnly False
 End Sub
 
-' === 4. å†»ç»“é€‰æ‹©ï¼ˆåŠå­äº§å“ï¼‰ ===
+' === 4. ¶³½áÑ¡Ôñ£¨¼°×Ó²úÆ·£© ===
 Public Sub btn_lockSel_click()
     SetSelectionTreeReadOnly True
 End Sub
 
-' === 5. æŸ¥çœ‹åªè¯»çŠ¶æ€ ===
+' === 5. ²é¿´Ö»¶Á×´Ì¬ ===
 Public Sub btn_status_click()
     If CATIA.Documents.count = 0 Then
-        MsgBox "å½“å‰æ²¡æœ‰æ‰“å¼€çš„æ–‡æ¡£ã€‚", vbExclamation, "æç¤º"
+        MsgBox "µ±Ç°Ã»ÓĞ´ò¿ªµÄÎÄµµ¡£", vbExclamation, "ÌáÊ¾"
         Exit Sub
     End If
 
@@ -64,41 +65,41 @@ Public Sub btn_status_click()
         p = GetDocFullPath(doc)
         If p = "" Or Not KCL.isExists(p) Then
             newCnt = newCnt + 1
-            newList = newList & "  [æ–°å»ºæœªä¿å­˜] " & doc.Name & vbCrLf
+            newList = newList & "  [ĞÂ½¨Î´±£´æ] " & doc.Name & vbCrLf
         Else
             On Error Resume Next
             Dim isRO As Boolean: isRO = ((GetAttr(p) And vbReadOnly) <> 0)
             If Err.Number <> 0 Then
                 Err.Clear
                 roCnt = roCnt + 1
-                roList = roList & "  [æ— æ³•è¯»å–å±æ€§] " & doc.Name & vbCrLf
+                roList = roList & "  [ÎŞ·¨¶ÁÈ¡ÊôĞÔ] " & doc.Name & vbCrLf
             ElseIf isRO Then
                 roCnt = roCnt + 1
-                roList = roList & "  [åªè¯»å†»ç»“] " & doc.Name & vbCrLf
+                roList = roList & "  [Ö»¶Á¶³½á] " & doc.Name & vbCrLf
             Else
                 rwCnt = rwCnt + 1
-                rwList = rwList & "  [å¯å†™è§£é”] " & doc.Name & vbCrLf & "             " & p & vbCrLf
+                rwList = rwList & "  [¿ÉĞ´½âËø] " & doc.Name & vbCrLf & "             " & p & vbCrLf
             End If
             On Error GoTo 0
         End If
     Next i
 
     Dim report As String
-    report = "å½“å‰ä¼šè¯æ–‡æ¡£æ€»æ•°ï¼š" & docs.count & " ä¸ª" & vbCrLf & _
-             "å¯å†™è§£é”ï¼š" & rwCnt & " ä¸ª | åªè¯»å†»ç»“ï¼š" & roCnt & " ä¸ª | æ–°å»ºæœªä¿å­˜ï¼š" & newCnt & " ä¸ª" & vbCrLf & _
+    report = "µ±Ç°»á»°ÎÄµµ×ÜÊı£º" & docs.count & " ¸ö" & vbCrLf & _
+             "¿ÉĞ´½âËø£º" & rwCnt & " ¸ö | Ö»¶Á¶³½á£º" & roCnt & " ¸ö | ĞÂ½¨Î´±£´æ£º" & newCnt & " ¸ö" & vbCrLf & _
              String(45, "-") & vbCrLf
 
-    If rwCnt > 0 Then report = report & "ã€å¯å†™è§£é”æ¸…å•ã€‘" & vbCrLf & rwList & vbCrLf
-    If newCnt > 0 Then report = report & "ã€æ–°å»ºæœªä¿å­˜æ¸…å•ã€‘" & vbCrLf & newList & vbCrLf
-    If roCnt > 0 Then report = report & "ã€åªè¯»å†»ç»“æ¸…å•ã€‘" & vbCrLf & roList
+    If rwCnt > 0 Then report = report & "¡¾¿ÉĞ´½âËøÇåµ¥¡¿" & vbCrLf & rwList & vbCrLf
+    If newCnt > 0 Then report = report & "¡¾ĞÂ½¨Î´±£´æÇåµ¥¡¿" & vbCrLf & newList & vbCrLf
+    If roCnt > 0 Then report = report & "¡¾Ö»¶Á¶³½áÇåµ¥¡¿" & vbCrLf & roList
 
-    KCL.new_spWD().Alert report, "å½“å‰æ–‡æ¡£åªè¯»çŠ¶æ€æ€»è§ˆ"
+    KCL.new_spWD().Alert report, "µ±Ç°ÎÄµµÖ»¶Á×´Ì¬×ÜÀÀ"
 End Sub
 
-' === 6. ä»…ä¿å­˜å¯å†™æ–‡ä»¶ ===
+' === 6. ½ö±£´æ¿ÉĞ´ÎÄ¼ş ===
 Public Sub btn_saveRW_click()
     If CATIA.Documents.count = 0 Then
-        MsgBox "å½“å‰æ²¡æœ‰æ‰“å¼€çš„æ–‡æ¡£ã€‚", vbExclamation, "æç¤º"
+        MsgBox "µ±Ç°Ã»ÓĞ´ò¿ªµÄÎÄµµ¡£", vbExclamation, "ÌáÊ¾"
         Exit Sub
     End If
     On Error GoTo ErrHandler
@@ -111,7 +112,7 @@ Public Sub btn_saveRW_click()
 
     KCL.CatiaFreeze True
 
-    ' å€’åºéå†ä¼˜å…ˆä¿å­˜åº•å±‚å­é›¶ä»¶ï¼Œå†ä¿å­˜ä¸Šå±‚è£…é…ä½“
+    ' µ¹Ğò±éÀúÓÅÏÈ±£´æµ×²ã×ÓÁã¼ş£¬ÔÙ±£´æÉÏ²ã×°ÅäÌå
     For i = docs.count To 1 Step -1
         Set doc = docs.item(i)
         p = GetDocFullPath(doc)
@@ -121,9 +122,9 @@ Public Sub btn_saveRW_click()
                 doc.SaveAs p
                 If Err.Number = 0 Then
                     saveCnt = saveCnt + 1
-                    savedList = savedList & "  [æˆåŠŸ] " & doc.Name & vbCrLf
+                    savedList = savedList & "  [³É¹¦] " & doc.Name & vbCrLf
                 Else
-                    errList = errList & "  [å¤±è´¥] " & doc.Name & " (" & Err.Description & ")" & vbCrLf
+                    errList = errList & "  [Ê§°Ü] " & doc.Name & " (" & Err.Description & ")" & vbCrLf
                     Err.Clear
                 End If
                 On Error GoTo ErrHandler
@@ -134,24 +135,24 @@ Public Sub btn_saveRW_click()
     KCL.CatiaFreeze False
 
     If saveCnt = 0 And errList = "" Then
-        MsgBox "æœªæ£€æµ‹åˆ°å·²è§£é”çš„å¯å†™æ–‡ä»¶ï¼Œæœªæ‰§è¡Œä»»ä½•ä¿å­˜ã€‚", vbInformation, "ä¿å­˜ç»“æœ"
+        MsgBox "Î´¼ì²âµ½ÒÑ½âËøµÄ¿ÉĞ´ÎÄ¼ş£¬Î´Ö´ĞĞÈÎºÎ±£´æ¡£", vbInformation, "±£´æ½á¹û"
     Else
         Dim report As String
-        report = "ä¿å­˜å®Œæˆï¼å…±ä¿å­˜å¯å†™æ–‡ä»¶ " & saveCnt & " ä¸ªã€‚" & vbCrLf & savedList
-        If errList <> "" Then report = report & vbCrLf & "å¼‚å¸¸æ¡ç›®ï¼š" & vbCrLf & errList
-        KCL.new_spWD().Alert report, "å¯å†™æ–‡ä»¶ä¿å­˜æŠ¥å‘Š"
+        report = "±£´æÍê³É£¡¹²±£´æ¿ÉĞ´ÎÄ¼ş " & saveCnt & " ¸ö¡£" & vbCrLf & savedList
+        If errList <> "" Then report = report & vbCrLf & "Òì³£ÌõÄ¿£º" & vbCrLf & errList
+        KCL.new_spWD().Alert report, "¿ÉĞ´ÎÄ¼ş±£´æ±¨¸æ"
     End If
     Exit Sub
 
 ErrHandler:
     KCL.CatiaFreeze False
-    MsgBox "ä¿å­˜è¿‡ç¨‹ä¸­å‘ç”Ÿå¼‚å¸¸ï¼š" & Err.Description, vbCritical, "é”™è¯¯"
+    MsgBox "±£´æ¹ı³ÌÖĞ·¢ÉúÒì³££º" & Err.Description, vbCritical, "´íÎó"
 End Sub
 
-' --- æ ¸å¿ƒé€»è¾‘ Aï¼šå…¨ä¼šè¯æ–‡æ¡£ç»Ÿä¸€å†»ç»“ / è§£é” ---
+' --- ºËĞÄÂß¼­ A£ºÈ«»á»°ÎÄµµÍ³Ò»¶³½á / ½âËø ---
 Private Sub SetAllDocsReadOnly(ByVal makeReadOnly As Boolean)
     If CATIA.Documents.count = 0 Then
-        MsgBox "å½“å‰æ²¡æœ‰æ‰“å¼€çš„æ–‡æ¡£ã€‚", vbExclamation, "æç¤º"
+        MsgBox "µ±Ç°Ã»ÓĞ´ò¿ªµÄÎÄµµ¡£", vbExclamation, "ÌáÊ¾"
         Exit Sub
     End If
     On Error GoTo ErrHandler
@@ -175,18 +176,18 @@ Private Sub SetAllDocsReadOnly(ByVal makeReadOnly As Boolean)
         End If
     Next i
 
-    Dim actName As String: actName = IIf(makeReadOnly, "å†»ç»“(åªè¯»)", "è§£é”(å¯å†™)")
+    Dim actName As String: actName = IIf(makeReadOnly, "¶³½á(Ö»¶Á)", "½âËø(¿ÉĞ´)")
     Dim msg As String
-    msg = "å…¨éƒ¨æ–‡æ¡£" & actName & "å®Œæˆï¼" & vbCrLf & "æˆåŠŸå¤„ç†ï¼š" & okCnt & " ä¸ªæ–‡ä»¶"
-    If skipCnt > 0 Then msg = msg & vbCrLf & "æœªä¿å­˜æˆ–æ— æƒé™è·³è¿‡ï¼š" & skipCnt & " ä¸ª"
-    MsgBox msg, vbInformation, "æ‰§è¡Œå®Œæˆ"
+    msg = "È«²¿ÎÄµµ" & actName & "Íê³É£¡" & vbCrLf & "³É¹¦´¦Àí£º" & okCnt & " ¸öÎÄ¼ş"
+    If skipCnt > 0 Then msg = msg & vbCrLf & "Î´±£´æ»òÎŞÈ¨ÏŞÌø¹ı£º" & skipCnt & " ¸ö"
+    MsgBox msg, vbInformation, "Ö´ĞĞÍê³É"
     Exit Sub
 
 ErrHandler:
-    MsgBox "æ‰¹é‡æ“ä½œå¼‚å¸¸ï¼š" & Err.Description, vbCritical, "é”™è¯¯"
+    MsgBox "ÅúÁ¿²Ù×÷Òì³££º" & Err.Description, vbCritical, "´íÎó"
 End Sub
 
-' --- æ ¸å¿ƒé€»è¾‘ Bï¼šé€‰ä¸­èŠ‚ç‚¹åŠå…¶å­çº§é€’å½’å†»ç»“ / è§£é” ---
+' --- ºËĞÄÂß¼­ B£ºÑ¡ÖĞ½Úµã¼°Æä×Ó¼¶µİ¹é¶³½á / ½âËø ---
 Private Sub SetSelectionTreeReadOnly(ByVal makeReadOnly As Boolean)
     If Not KCL.CanExecute("ProductDocument,PartDocument") Then Exit Sub
     On Error GoTo ErrHandler
@@ -194,7 +195,7 @@ Private Sub SetSelectionTreeReadOnly(ByVal makeReadOnly As Boolean)
     Dim oDoc As Object: Set oDoc = CATIA.ActiveDocument
     Dim sel As Object: Set sel = oDoc.Selection
     If sel.count = 0 Then
-        MsgBox "è¯·å…ˆåœ¨ç»“æ„æ ‘æˆ– 3D è§†å›¾ä¸­é€‰æ‹©ç›®æ ‡äº§å“æˆ–é›¶ä»¶ï¼", vbExclamation, "æç¤º"
+        MsgBox "ÇëÏÈÔÚ½á¹¹Ê÷»ò 3D ÊÓÍ¼ÖĞÑ¡ÔñÄ¿±ê²úÆ·»òÁã¼ş£¡", vbExclamation, "ÌáÊ¾"
         Exit Sub
     End If
 
@@ -218,28 +219,28 @@ Private Sub SetSelectionTreeReadOnly(ByVal makeReadOnly As Boolean)
         End If
     Next i
 
-    Dim actName As String: actName = IIf(makeReadOnly, "å†»ç»“(åªè¯»)", "è§£é”(å¯å†™)")
+    Dim actName As String: actName = IIf(makeReadOnly, "¶³½á(Ö»¶Á)", "½âËø(¿ÉĞ´)")
     If okCnt = 0 Then
-        MsgBox "æœªæ£€æµ‹åˆ°å¯" & actName & "çš„å·²ä¿å­˜æœ¬åœ°æ–‡ä»¶ï¼ˆå¯èƒ½å°šæœªä¿å­˜è‡³ç¡¬ç›˜ï¼‰ã€‚", vbInformation, "æç¤º"
+        MsgBox "Î´¼ì²âµ½¿É" & actName & "µÄÒÑ±£´æ±¾µØÎÄ¼ş£¨¿ÉÄÜÉĞÎ´±£´æÖÁÓ²ÅÌ£©¡£", vbInformation, "ÌáÊ¾"
     Else
         Dim report As String
-        report = "å·²æˆåŠŸ" & actName & "ä»¥ä¸‹ " & okCnt & " ä¸ªæ–‡ä»¶ï¼ˆå«é€‰ä¸­èŠ‚ç‚¹åŠå­çº§ï¼‰ï¼š" & vbCrLf & nameList
-        KCL.new_spWD().Alert report, actName & "ç»“æœæ¸…å•"
+        report = "ÒÑ³É¹¦" & actName & "ÒÔÏÂ " & okCnt & " ¸öÎÄ¼ş£¨º¬Ñ¡ÖĞ½Úµã¼°×Ó¼¶£©£º" & vbCrLf & nameList
+        KCL.new_spWD().Alert report, actName & "½á¹ûÇåµ¥"
     End If
     Exit Sub
 
 ErrHandler:
-    MsgBox "å¤„ç†é€‰ä¸­åŠå­çº§å¤±è´¥ï¼š" & Err.Description, vbCritical, "é”™è¯¯"
+    MsgBox "´¦ÀíÑ¡ÖĞ¼°×Ó¼¶Ê§°Ü£º" & Err.Description, vbCritical, "´íÎó"
 End Sub
 
-' --- é€’å½’éå†äº§å“æ ‘åŠæ‰€æœ‰ä¸‹çº§å­äº§å“ ---
+' --- µİ¹é±éÀú²úÆ·Ê÷¼°ËùÓĞÏÂ¼¶×Ó²úÆ· ---
 Private Sub TraverseProductAndSetAttr(ByVal oprd As Object, _
                                       ByVal makeReadOnly As Boolean, _
                                       ByRef visitedPrds As Object, _
                                       ByRef visitedDocs As Object, _
                                       ByRef okCnt As Long, _
                                       ByRef nameList As String)
-    ' è§£é”æ—¶é¡ºä¾¿åˆ‡æ¢è®¾è®¡æ¨¡å¼ï¼Œæ–¹ä¾¿ç›´æ¥ç¼–è¾‘ç‰¹å¾
+    ' ½âËøÊ±Ë³±ãÇĞ»»Éè¼ÆÄ£Ê½£¬·½±ãÖ±½Ó±à¼­ÌØÕ÷
     If Not makeReadOnly Then
         On Error Resume Next
         oprd.ApplyWorkMode 2
@@ -247,7 +248,7 @@ Private Sub TraverseProductAndSetAttr(ByVal oprd As Object, _
         On Error GoTo 0
     End If
 
-    ' 1. å¤„ç†å½“å‰èŠ‚ç‚¹å¯¹åº”çš„åº•å±‚æ–‡æ¡£
+    ' 1. ´¦Àíµ±Ç°½Úµã¶ÔÓ¦µÄµ×²ãÎÄµµ
     Dim refPrd As Object, targetDoc As Object
     On Error Resume Next
     Set refPrd = oprd.ReferenceProduct
@@ -259,7 +260,7 @@ Private Sub TraverseProductAndSetAttr(ByVal oprd As Object, _
         ProcessSingleDoc targetDoc, makeReadOnly, visitedDocs, okCnt, nameList
     End If
 
-    ' 2. æŒ‰å¼•ç”¨é›¶ä»¶å·å»é‡ï¼Œé¿å…åŒä¸€å­è£…é…ä½“çš„å¤šä¸ªå®ä¾‹é‡å¤æ·±å±‚éå†
+    ' 2. °´ÒıÓÃÁã¼şºÅÈ¥ÖØ£¬±ÜÃâÍ¬Ò»×Ó×°ÅäÌåµÄ¶à¸öÊµÀıÖØ¸´Éî²ã±éÀú
     Dim refKey As String: refKey = ""
     On Error Resume Next
     refKey = refPrd.partNumber
@@ -271,7 +272,7 @@ Private Sub TraverseProductAndSetAttr(ByVal oprd As Object, _
         visitedPrds.Add refKey, True
     End If
 
-    ' 3. é€’å½’éå†æ‰€æœ‰å­äº§å“
+    ' 3. µİ¹é±éÀúËùÓĞ×Ó²úÆ·
     Dim children As Object, i As Long
     On Error Resume Next
     Set children = oprd.Products
@@ -285,7 +286,7 @@ Private Sub TraverseProductAndSetAttr(ByVal oprd As Object, _
     End If
 End Sub
 
-' --- å•ä¸ªæ–‡æ¡£å»é‡ä¸å±æ€§ä¿®æ”¹ ---
+' --- µ¥¸öÎÄµµÈ¥ÖØÓëÊôĞÔĞŞ¸Ä ---
 Private Sub ProcessSingleDoc(ByVal targetDoc As Object, _
                              ByVal makeReadOnly As Boolean, _
                              ByRef visitedDocs As Object, _
@@ -303,11 +304,11 @@ Private Sub ProcessSingleDoc(ByVal targetDoc As Object, _
     End If
 End Sub
 
-' --- å®‰å…¨è¯»å–æ–‡æ¡£è·¯å¾„ä¸æŒ‰ä½è®¾ç½®åªè¯»æ ‡è®° ---
+' --- °²È«¶ÁÈ¡ÎÄµµÂ·¾¶Óë°´Î»ÉèÖÃÖ»¶Á±ê¼Ç ---
 Private Function GetDocFullPath(ByVal doc As Object) As String
     GetDocFullPath = ""
     On Error Resume Next
-    GetDocFullPath = doc.fullname
+    GetDocFullPath = doc.FullName
     Err.Clear
     On Error GoTo 0
 End Function
@@ -324,3 +325,4 @@ ApplyFileReadOnly = (Err.Number = 0)
 Err.Clear
 On Error GoTo 0
 End Function
+

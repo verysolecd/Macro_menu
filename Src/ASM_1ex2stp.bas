@@ -1,24 +1,25 @@
+Attribute VB_Name = "ASM_1ex2stp"
 '
 '
 '{GP:3}
 '{EP:ex2stp_zip}
-'{Caption:å¯¼å‡ºstp}
-'{ControlTipText: ä¸€é”®å¯¼å‡ºstpå¹¶å‹ç¼©åˆ°æŒ‡å®šè·¯å¾„æˆ–æœ¬èº«ç›®å½•}
+'{Caption:µ¼³östp}
+'{ControlTipText: Ò»¼üµ¼³östp²¢Ñ¹Ëõµ½Ö¸¶¨Â·¾¶»ò±¾ÉíÄ¿Â¼}
 '{BackColor:}
-'%Title å¯¼å‡º STP é…ç½®
-' %UI @H CheckBox chk_path   å¯¼å‡ºåˆ°å½“å‰ç›®å½• [True]
-' %UI @V CheckBox chk_tm     æ›´æ–°é›¶ä»¶å·(._æ—¶é—´æˆ³) [False]
-' %UI @V CheckBox chk_log    è®°å½•æ—¥å¿—: [False]
+'%Title µ¼³ö STP ÅäÖÃ
+' %UI @H CheckBox chk_path   µ¼³öµ½µ±Ç°Ä¿Â¼ [True]
+' %UI @V CheckBox chk_tm     ¸üĞÂÁã¼şºÅ(._Ê±¼ä´Á) [False]
+' %UI @V CheckBox chk_log    ¼ÇÂ¼ÈÕÖ¾: [False]
 ' %UI @V TextBox  txt_log
-' %UI @V Button   btncancel  å–æ¶ˆ
-' %UI @H Button   btnOK      æ‰§è¡Œå¯¼å‡º
+' %UI @V Button   btncancel  È¡Ïû
+' %UI @H Button   btnOK      Ö´ĞĞµ¼³ö
 
 Option Explicit
 
 Private ErrorMessage As String
 Private zippath As String
 Private Const mdlname As String = "ASM_1ex2stp"
-Private Const SEP_SUFFIX As String = "._"   ' ä¸ ASM_PNMgr ä¿æŒä¸€è‡´çš„å³ä¾§åç¼€é”šç‚¹
+Private Const SEP_SUFFIX As String = "._"   ' Óë ASM_PNMgr ±£³ÖÒ»ÖÂµÄÓÒ²àºó×ºÃªµã
 
 Sub ex2stp_zip()
     If Not KCL.CanExecute("ProductDocument,PartDocument") Then Exit Sub
@@ -29,15 +30,15 @@ Sub ex2stp_zip()
     Dim res As Object: Set res = KCL.new_spWD(mdlname).Results
     If res("btn_clicked") <> "btnOK" Then GoTo Wexit
 
-    ' 1. è·¯å¾„è®¾ç½®
+    ' 1. Â·¾¶ÉèÖÃ
     Dim outputpath As String
     outputpath = IIf(res("chk_path"), oDoc.path, KCL.selFdl())
     If outputpath = "" Then
-        ErrorMessage = "ç¼ºå°‘å¯¼å‡ºè·¯å¾„ï¼ˆæ–°æ–‡ä»¶è¯·å…ˆä¿å­˜æˆ–å–æ¶ˆå‹¾é€‰å½“å‰è·¯å¾„ï¼‰ï¼Œæ“ä½œå–æ¶ˆï¼"
+        ErrorMessage = "È±ÉÙµ¼³öÂ·¾¶£¨ĞÂÎÄ¼şÇëÏÈ±£´æ»òÈ¡Ïû¹´Ñ¡µ±Ç°Â·¾¶£©£¬²Ù×÷È¡Ïû£¡"
         GoTo ShowMessage
     End If
 
-    ' 2. é›¶ä»¶å·æ—¶é—´æˆ³å¤„ç†ï¼ˆé‡‡ç”¨ ._ ä¸“å±é”šç‚¹ï¼Œæ— æŸæ›´æ–°åç¼€ï¼‰
+    ' 2. Áã¼şºÅÊ±¼ä´Á´¦Àí£¨²ÉÓÃ ._ ×¨ÊôÃªµã£¬ÎŞËğ¸üĞÂºó×º£©
     Dim ttp As String: ttp = ""
     Dim pn As String: pn = oDoc.Product.partNumber
     If res("chk_tm") Then
@@ -46,23 +47,23 @@ Sub ex2stp_zip()
         oDoc.Product.partNumber = pn
     End If
 
-    ' 3. STP å¯¼å‡ºä¸å‹ç¼©ï¼ˆæ–‡ä»¶åç›´æ¥ä¸å½“å‰é›¶ä»¶å·ä¸€è‡´ï¼‰
+    ' 3. STP µ¼³öÓëÑ¹Ëõ£¨ÎÄ¼şÃûÖ±½ÓÓëµ±Ç°Áã¼şºÅÒ»ÖÂ£©
     Dim stpname As String: stpname = pn
     Dim stpfilepath As String: stpfilepath = KCL.GetFso.BuildPath(outputpath, stpname & ".stp")
 
     oDoc.ExportData stpfilepath, "stp"
     If Not KCL.isExists(stpfilepath) Then
-        ErrorMessage = "STP å¯¼å‡ºå¤±è´¥ï¼Œæœªæ‰¾åˆ°æ–‡ä»¶ï¼š" & stpfilepath
+        ErrorMessage = "STP µ¼³öÊ§°Ü£¬Î´ÕÒµ½ÎÄ¼ş£º" & stpfilepath
         GoTo ShowMessage
     End If
 
     If Not ex2zip(stpfilepath) Then GoTo ShowMessage
     KCL.DeleteMe stpfilepath
 
-    ' 4. ç”Ÿæˆå¯¼å‡ºæ—¥å¿—
+    ' 4. Éú³Éµ¼³öÈÕÖ¾
     If res("chk_log") Then
         Dim logTxt As String: logTxt = Trim$(CStr(res("txt_log")))
-        If logTxt = "" Then logTxt = "å¸¸è§„ç‰ˆæœ¬å¯¼å‡º"
+        If logTxt = "" Then logTxt = "³£¹æ°æ±¾µ¼³ö"
         Dim logpath As String: logpath = KCL.GetFso.BuildPath(outputpath, "stp_export_log.md")
         Dim loginfo As String
         loginfo = "## " & KCL.timestamp("day") & "  " & stpname & ".stp" & vbCrLf & _
@@ -72,11 +73,11 @@ Sub ex2stp_zip()
 
 ShowMessage:
     If ErrorMessage <> "" Then
-        KCL.new_spWD().Alert ErrorMessage, "å¯¼å‡ºå¼‚å¸¸"
+        KCL.new_spWD().Alert ErrorMessage, "µ¼³öÒì³£"
     Else
-        MsgBox "å¯¼å‡ºæˆåŠŸï¼" & vbCrLf & _
-               "å‹ç¼©åŒ…è·¯å¾„ï¼š" & zippath & vbCrLf & _
-               "åŸå§‹ STP æ–‡ä»¶å·²è‡ªåŠ¨æ¸…ç†ã€‚", vbInformation, "å®Œæˆ"
+        MsgBox "µ¼³ö³É¹¦£¡" & vbCrLf & _
+               "Ñ¹Ëõ°üÂ·¾¶£º" & zippath & vbCrLf & _
+               "Ô­Ê¼ STP ÎÄ¼şÒÑ×Ô¶¯ÇåÀí¡£", vbInformation, "Íê³É"
         KCL.SmartOPenPath zippath
     End If
 
@@ -87,11 +88,11 @@ Wexit:
     Exit Sub
 
 ErrHandler:
-    ErrorMessage = "å¯¼å‡ºè¿‡ç¨‹å‘ç”Ÿé”™è¯¯ï¼š" & Err.Description
+    ErrorMessage = "µ¼³ö¹ı³Ì·¢Éú´íÎó£º" & Err.Description
     Resume ShowMessage
 End Sub
 
-' --- å³ä¾§åç¼€ä¸“å±é”šç‚¹ (._) æ›´æ–°å™¨ï¼šå…¼å®¹ ASM_PNMgrï¼Œç»ä¸æˆªæ–­åŸä»¶å· ---
+' --- ÓÒ²àºó×º×¨ÊôÃªµã (._) ¸üĞÂÆ÷£º¼æÈİ ASM_PNMgr£¬¾ø²»½Ø¶ÏÔ­¼şºÅ ---
 Private Function UpdateSuffixAnchor(ByVal src As String, ByVal newSuffix As String) As String
     Dim pos As Long: pos = InStrRev(src, SEP_SUFFIX, -1, vbBinaryCompare)
     If pos > 1 And (pos + Len(SEP_SUFFIX) - 1) < Len(src) Then
@@ -125,6 +126,8 @@ Private Function ex2zip(ByVal oFilepath As String) As Boolean
     End If
 
 seterror:
-    ErrorMessage = "å‹ç¼©å¤±è´¥ï¼è¯·ç¡®ä¿ PowerShell ç‰ˆæœ¬ä¸ä½äº 5.0 æˆ– 7-Zip å·²æ­£ç¡®å®‰è£…ã€‚"
+    ErrorMessage = "Ñ¹ËõÊ§°Ü£¡ÇëÈ·±£ PowerShell °æ±¾²»µÍÓÚ 5.0 »ò 7-Zip ÒÑÕıÈ·°²×°¡£"
     ex2zip = False
 End Function
+
+

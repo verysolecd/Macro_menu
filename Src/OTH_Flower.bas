@@ -1,8 +1,9 @@
+Attribute VB_Name = "OTH_Flower"
 'Attribute VB_Name = "OTH_flower"
 '{GP:4446}
 '{Ep:DF}
-'{Caption:澶╂潃鐨勫皬鑺眪
-'{ControlTipText: 鍙互鐢讳竴浜涜姳鍑烘潵}
+'{Caption:天杀的小花}
+'{ControlTipText: 可以画一些花出来}
 '{BackColor:16744703}
 
 Private X0 As Double
@@ -20,7 +21,7 @@ Sub iPos(Optional ByVal pp As Double)
     idstx = val(FrmFlower.TxtDeltaX.text) * 2.3
    idsty = val(FrmFlower.TxtDeltaX.text) * 2.6
     
-     If pp > 1 Then '寰幆鐢诲浘
+     If pp > 1 Then '循环画图
     
        For i = 1 To pp
           For j = 1 To pp

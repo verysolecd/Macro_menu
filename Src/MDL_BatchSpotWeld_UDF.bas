@@ -1,37 +1,38 @@
+Attribute VB_Name = "MDL_BatchSpotWeld_UDF"
 '{GP:4}
 '{Ep:BatchCreateSpotWeld_UDF}
-'{Caption:æ‰¹é‡ç„Šç‚¹(UDFå®ä½“å®ä¾‹åŒ–)}
-'{ControlTipText:å•é€‰æˆ–å¤šé€‰å‡ ä½•å›¾å½¢é›†ï¼ŒæŒ‰2å±‚/3å±‚ç‚¹ç„Šæ¨¡å¼åˆ†åˆ«åœ¨åŒåå®ä½“ä¸­æ‰¹é‡å®ä¾‹åŒ–UDFç‚¹ç„Šä½“}
+'{Caption:ÅúÁ¿º¸µã(UDFÊµÌåÊµÀı»¯)}
+'{ControlTipText:µ¥Ñ¡»ò¶àÑ¡¼¸ºÎÍ¼ĞÎ¼¯£¬°´2²ã/3²ãµãº¸Ä£Ê½·Ö±ğÔÚÍ¬ÃûÊµÌåÖĞÅúÁ¿ÊµÀı»¯UDFµãº¸Ìå}
 '{BackColor:}
-'  %Title æ‰¹é‡ç”Ÿæˆç„Šç‚¹ (UDF å®ä½“å®ä¾‹åŒ–)
-' %UI @H  Option   opt_2layer   2å±‚ç‚¹ç„Š [True] // ä½¿ç”¨ä¸¤å±‚ç‚¹ç„Šçƒæ¨¡æ¿ (spw2C)
-' %UI @H  Option   opt_3layer   3å±‚ç‚¹ç„Š [False] // ä½¿ç”¨ä¸‰å±‚ç‚¹ç„ŠäºŒåé¢ä½“æ¨¡æ¿ (spw3C)
-' %UI @V  Label    lbl_r        ç„Šç‚¹çƒåŠå¾„(mm): #FFFF00
-' %UI @H  TextBox  txt_radius   3.5 // ç„Šç‚¹å¤–æ¥åŠå¾„ (mm)
-' %UI @V  CheckBox chk_splitSub æŒ‰posé›†ç”Ÿæˆç‹¬ç«‹Body [False] // é€‰ä¸­æ ¹é›†æ—¶ï¼Œä¸ºæ¯ä¸ªå«posä¸”ä¸å«refçš„å­é›†å•ç‹¬å»ºBody
-' %UI @V  Button   btn_run      æ‰¹é‡å®ä¾‹åŒ–ç„Šç‚¹ // æ”¯æŒæå‰åœ¨æ ‘ä¸ŠæŒ‰ Ctrl å¤šé€‰å‡ ä½•å›¾å½¢é›†
+'  %Title ÅúÁ¿Éú³Éº¸µã (UDF ÊµÌåÊµÀı»¯)
+' %UI @H  Option   opt_2layer   2²ãµãº¸ [True] // Ê¹ÓÃÁ½²ãµãº¸ÇòÄ£°å (spw2C)
+' %UI @H  Option   opt_3layer   3²ãµãº¸ [False] // Ê¹ÓÃÈı²ãµãº¸¶şÊ®ÃæÌåÄ£°å (spw3C)
+' %UI @V  Label    lbl_r        º¸µãÇò°ë¾¶(mm): #FFFF00
+' %UI @H  TextBox  txt_radius   3.5 // º¸µãÍâ½Ó°ë¾¶ (mm)
+' %UI @V  CheckBox chk_splitSub °´pos¼¯Éú³É¶ÀÁ¢Body [False] // Ñ¡ÖĞ¸ù¼¯Ê±£¬ÎªÃ¿¸öº¬posÇÒ²»º¬refµÄ×Ó¼¯µ¥¶À½¨Body
+' %UI @V  Button   btn_run      ÅúÁ¿ÊµÀı»¯º¸µã // Ö§³ÖÌáÇ°ÔÚÊ÷ÉÏ°´ Ctrl ¶àÑ¡¼¸ºÎÍ¼ĞÎ¼¯
 Option Explicit
 Private mWD          As Cls_DynaWD
 Private m_Doc        As Document
 Private m_workPrtDoc As PartDocument
 Private m_prt        As part
-Private m_sel        As Selection
+Private m_Sel        As Selection
 Private m_HSF        As Object
 Private m_spa        As Object
 Private Const mdlname As String = "MDL_BatchSpotWeld_UDF"
 ' =========================================================================
-' 2å±‚ / 3å±‚ UDF æ¨¡æ¿é¢„è®¾é…ç½®
+' 2²ã / 3²ã UDF Ä£°åÔ¤ÉèÅäÖÃ
 ' =========================================================================
 Private Const UDF_PATH As String = "D:\catia\ENV\CAA\B30\Templates\catas\PWCs.CATPart"
 Private Const UDF_2L_NAME As String = "spw2C"
 Private Const UDF_3L_NAME As String = "spw3C"
 Private WDcolor As Variant
 ' =========================================================================
-' æ¨¡æ¿å†…éƒ¨å®šä¹‰çš„è¾“å…¥ä¸å‘å¸ƒå‚æ•°åç§°
+' Ä£°åÄÚ²¿¶¨ÒåµÄÊäÈëÓë·¢²¼²ÎÊıÃû³Æ
 ' =========================================================================
 Private Const UDF_INPUT_ORI     As String = "ori"
 Private Const UDF_PARAM_RADIUS  As String = "weld_r"
-' --- åˆ†é˜¶æ®µæ€§èƒ½åˆ†æå™¨å˜é‡ ---
+' --- ·Ö½×¶ÎĞÔÄÜ·ÖÎöÆ÷±äÁ¿ ---
 Private m_tCleanOld    As Double
 Private m_tLoadFactory As Double
 Private m_tExtractPts  As Double
@@ -40,41 +41,41 @@ Private m_tBuildNewPts As Double
 Private m_tInstantiate As Double
 Private m_tVisProps    As Double
 Private m_tUpdateBody  As Double
-' --- å…¥å£å‡½æ•° ---
+' --- Èë¿Úº¯Êı ---
 Public Sub BatchCreateSpotWeld_UDF()
     If Not KCL.CanExecute("ProductDocument,PartDocument") Then Exit Sub
     Set mWD = New Cls_DynaWD
     mWD.ShowToolbar mdlname
 End Sub
-' --- æŒ‰é’®å›è°ƒ 1ï¼šæ‰¹é‡å®ä¾‹åŒ–ç„Šç‚¹ ---
+' --- °´Å¥»Øµ÷ 1£ºÅúÁ¿ÊµÀı»¯º¸µã ---
 Public Sub btn_run_click()
     ExecuteBatchCreateUDF
 End Sub
-' --- æ ¸å¿ƒä¸»è°ƒåº¦ ---
+' --- ºËĞÄÖ÷µ÷¶È ---
 Private Sub ExecuteBatchCreateUDF()
     If mWD Is Nothing Then Exit Sub
-    If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_sel) Then Exit Sub
+    If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_Sel) Then Exit Sub
     Dim udfName As String, modeName As String
     If GetCtrlBool("opt_2layer") Then
         udfName = UDF_2L_NAME
-        modeName = "2å±‚ç‚¹ç„Š"
+        modeName = "2²ãµãº¸"
         WDcolor = Array(255, 255, 0)
     ElseIf GetCtrlBool("opt_3layer") Then
         udfName = UDF_3L_NAME
-        modeName = "3å±‚ç‚¹ç„Š"
+        modeName = "3²ãµãº¸"
         WDcolor = Array(0, 255, 255)
     Else
-        MsgBox "è¯·å…ˆé€‰æ‹©ã€2å±‚ç‚¹ç„Šã€‘æˆ–ã€3å±‚ç‚¹ç„Šã€‘æ¨¡å¼ï¼", vbExclamation, "æç¤º"
+        MsgBox "ÇëÏÈÑ¡Ôñ¡¾2²ãµãº¸¡¿»ò¡¾3²ãµãº¸¡¿Ä£Ê½£¡", vbExclamation, "ÌáÊ¾"
         Exit Sub
     End If
     Dim udfpath As String: udfpath = UDF_PATH
     If dir(udfpath) = "" Then
-        MsgBox "æ‰¾ä¸åˆ°æŒ‡å®šçš„ UDF æ¨¡æ¿æ–‡ä»¶ï¼š" & vbCrLf & udfpath, vbExclamation, "è·¯å¾„é”™è¯¯"
+        MsgBox "ÕÒ²»µ½Ö¸¶¨µÄ UDF Ä£°åÎÄ¼ş£º" & vbCrLf & udfpath, vbExclamation, "Â·¾¶´íÎó"
         Exit Sub
     End If
     Dim strR As String: strR = GetCtrlText("txt_radius")
     If Not IsNumeric(strR) Or val(strR) <= 0 Then
-        MsgBox "è¯·è¾“å…¥å¤§äº 0 çš„ç„Šç‚¹åŠå¾„ï¼", vbExclamation, "å‚æ•°é”™è¯¯"
+        MsgBox "ÇëÊäÈë´óÓÚ 0 µÄº¸µã°ë¾¶£¡", vbExclamation, "²ÎÊı´íÎó"
         Exit Sub
     End If
     Dim WDcolor_Radius As Double: WDcolor_Radius = CDbl(strR)
@@ -89,12 +90,12 @@ Private Sub ExecuteBatchCreateUDF()
         Set targetHBs = FilterOutRefHybridBodies(rawSelectedHBs)
     End If
     If targetHBs.count = 0 Then
-        MsgBox "æ‰€é€‰ç›®æ ‡ä¸­æœªæ‰¾åˆ°æœ‰æ•ˆå‡ ä½•å›¾å½¢é›†(åç§°å« ""pos"" çš„å‡ ä½•é›†)ï¼", vbInformation, "æç¤º"
+        MsgBox "ËùÑ¡Ä¿±êÖĞÎ´ÕÒµ½ÓĞĞ§¼¸ºÎÍ¼ĞÎ¼¯(Ãû³Æº¬ ""pos"" µÄ¼¸ºÎ¼¯)£¡", vbInformation, "ÌáÊ¾"
         Exit Sub
     End If
     Set m_HSF = m_prt.HybridShapeFactory
     Set m_spa = m_workPrtDoc.GetWorkbench("SPAWorkbench")
-    ' é‡ç½®å„é˜¶æ®µè®¡æ—¶å™¨
+    ' ÖØÖÃ¸÷½×¶Î¼ÆÊ±Æ÷
     m_tCleanOld = 0
     m_tLoadFactory = 0
     m_tExtractPts = 0
@@ -108,11 +109,11 @@ Private Sub ExecuteBatchCreateUDF()
     t0 = KCL.SW_GetTime()
     CatiaFreeze True
     On Error GoTo ErrHandler
-    ' [é˜¶æ®µ1] æ‰¹é‡æ¸…ç†åŒåæ—§ Body
+    ' [½×¶Î1] ÅúÁ¿ÇåÀíÍ¬Ãû¾É Body
     tStep = KCL.SW_GetTime()
     BatchRemoveOldTargetBodies targetHBs
     m_tCleanOld = KCL.SW_GetTime() - tStep
-    ' [é˜¶æ®µ2] åŠ è½½ UDF æ¨¡æ¿å·¥å‚
+    ' [½×¶Î2] ¼ÓÔØ UDF Ä£°å¹¤³§
     tStep = KCL.SW_GetTime()
     Dim factory As InstanceFactory
     Set factory = m_prt.GetCustomerFactory("InstanceFactory")
@@ -134,12 +135,12 @@ Private Sub ExecuteBatchCreateUDF()
     Dim createdBodies As Object: Set createdBodies = KCL.Initlst()
     Dim tempPosHBs As Object: Set tempPosHBs = KCL.Initlst()
     For Each rootHB In targetHBs
-        ' [é˜¶æ®µ3] æå–æœ‰æ•ˆç‚¹ï¼ˆå†…å« Search ä¸é‡å»º copy_weld_Points å­è®¡æ—¶ï¼‰
+        ' [½×¶Î3] ÌáÈ¡ÓĞĞ§µã£¨ÄÚº¬ Search ÓëÖØ½¨ copy_weld_Points ×Ó¼ÆÊ±£©
         tStep = KCL.SW_GetTime()
         Set oPosHB = ExtractValidPointsFast(rootHB)
         m_tExtractPts = m_tExtractPts + (KCL.SW_GetTime() - tStep)
         If Not oPosHB Is Nothing Then
-           ' [é˜¶æ®µ4] å¾ªç¯å®ä¾‹åŒ– UDF å®ä½“
+           ' [½×¶Î4] Ñ­»·ÊµÀı»¯ UDF ÊµÌå
             tStep = KCL.SW_GetTime()
             Set oTargetBody = CreateNewTargetBody(rootHB.Name)
             createdCount = InstantiateSolidWeldUDF(factory, oPosHB, oTargetBody, WDcolor_Radius)
@@ -150,43 +151,43 @@ Private Sub ExecuteBatchCreateUDF()
             End If
             totalWelds = totalWelds + createdCount
             processedSets = processedSets + 1
-            detailMsg = detailMsg & "  [" & rootHB.Name & "] -> ç”Ÿæˆ " & createdCount & " ä¸ª" & vbCrLf
+            detailMsg = detailMsg & "  [" & rootHB.Name & "] -> Éú³É " & createdCount & " ¸ö" & vbCrLf
         Else
-            detailMsg = detailMsg & "  [" & rootHB.Name & "] -> æœªæå–åˆ°æœ‰æ•ˆç‚¹ (å·²è·³è¿‡)" & vbCrLf
+            detailMsg = detailMsg & "  [" & rootHB.Name & "] -> Î´ÌáÈ¡µ½ÓĞĞ§µã (ÒÑÌø¹ı)" & vbCrLf
         End If
     Next rootHB
     factory.EndInstanceFactory
     m_prt.UpdateObject oTargetBody
-    ' [é˜¶æ®µ5] æ‰¹é‡è®¾ç½®æ˜¾éšä¸é¢œè‰²
+    ' [½×¶Î5] ÅúÁ¿ÉèÖÃÏÔÒşÓëÑÕÉ«
     tStep = KCL.SW_GetTime()
     m_tVisProps = KCL.SW_GetTime() - tStep
-    ' [é˜¶æ®µ6] å±€éƒ¨æ›´æ–°ç›®æ ‡ Body
+    ' [½×¶Î6] ¾Ö²¿¸üĞÂÄ¿±ê Body
     tStep = KCL.SW_GetTime()
     m_tUpdateBody = KCL.SW_GetTime() - tStep
     CatiaFreeze False
     Dim totalElapsed As Double: totalElapsed = KCL.SW_GetTime() - t0
     Dim avgPerWeldMs As Double
     If totalWelds > 0 Then avgPerWeldMs = (totalElapsed * 1000#) / totalWelds
-    ' æ„å»ºæ€§èƒ½åˆ†ææŠ¥å‘Š
+    ' ¹¹½¨ĞÔÄÜ·ÖÎö±¨¸æ
     Dim perfReport As String
-    perfReport = "ã€åˆ†é˜¶æ®µè€—æ—¶è¯Šæ–­ã€‘" & vbCrLf & _
-                 "  1. æ¸…ç†æ—§Body     : " & FormatTime(m_tCleanOld, totalElapsed) & vbCrLf & _
-                 "  2. åŠ è½½UDFæ¨¡æ¿    : " & FormatTime(m_tLoadFactory, totalElapsed) & vbCrLf & _
-                 "  3. æå–ç‚¹é›†æ€»è®¡   : " & FormatTime(m_tExtractPts, totalElapsed) & vbCrLf & _
-                 "     â”œâ”€ æ‹“æ‰‘Search  : " & FormatTime(m_tSearchVtx, totalElapsed) & vbCrLf & _
-                 "     â””â”€ å»ºæ–°ç‚¹é›†    : " & FormatTime(m_tBuildNewPts, totalElapsed) & vbCrLf & _
-                 "  4. UDFå®ä¾‹åŒ–å¾ªç¯  : " & FormatTime(m_tInstantiate, totalElapsed) & vbCrLf & _
-                 "  5. æ‰¹é‡è®¾è‰²æ˜¾éš   : " & FormatTime(m_tVisProps, totalElapsed) & vbCrLf & _
-                 "  6. Bodyå±€éƒ¨æ›´æ–°   : " & FormatTime(m_tUpdateBody, totalElapsed) & vbCrLf & _
+    perfReport = "¡¾·Ö½×¶ÎºÄÊ±Õï¶Ï¡¿" & vbCrLf & _
+                 "  1. ÇåÀí¾ÉBody     : " & FormatTime(m_tCleanOld, totalElapsed) & vbCrLf & _
+                 "  2. ¼ÓÔØUDFÄ£°å    : " & FormatTime(m_tLoadFactory, totalElapsed) & vbCrLf & _
+                 "  3. ÌáÈ¡µã¼¯×Ü¼Æ   : " & FormatTime(m_tExtractPts, totalElapsed) & vbCrLf & _
+                 "     ©À©¤ ÍØÆËSearch  : " & FormatTime(m_tSearchVtx, totalElapsed) & vbCrLf & _
+                 "     ©¸©¤ ½¨ĞÂµã¼¯    : " & FormatTime(m_tBuildNewPts, totalElapsed) & vbCrLf & _
+                 "  4. UDFÊµÀı»¯Ñ­»·  : " & FormatTime(m_tInstantiate, totalElapsed) & vbCrLf & _
+                 "  5. ÅúÁ¿ÉèÉ«ÏÔÒş   : " & FormatTime(m_tVisProps, totalElapsed) & vbCrLf & _
+                 "  6. Body¾Ö²¿¸üĞÂ   : " & FormatTime(m_tUpdateBody, totalElapsed) & vbCrLf & _
                  "  ----------------------------------------" & vbCrLf & _
-                 "  æ€»è®¡è€—æ—¶ï¼š" & Format$(totalElapsed, "0.000") & " ç§’ (å•ç‚¹å‡è€—ï¼š" & Format$(avgPerWeldMs, "0.0") & " ms)"
+                 "  ×Ü¼ÆºÄÊ±£º" & Format$(totalElapsed, "0.000") & " Ãë (µ¥µã¾ùºÄ£º" & Format$(avgPerWeldMs, "0.0") & " ms)"
     If totalWelds = 0 Then
-        MsgBox "æ‰€é€‰å‡ ä½•å›¾å½¢é›†åŠå…¶æœ‰æ•ˆ ""pos"" å­é›†ä¸­æœªæå–åˆ°ä»»ä½•æœ‰æ•ˆç‚¹ï¼" & vbCrLf & vbCrLf & perfReport, vbInformation, "æç¤º"
+        MsgBox "ËùÑ¡¼¸ºÎÍ¼ĞÎ¼¯¼°ÆäÓĞĞ§ ""pos"" ×Ó¼¯ÖĞÎ´ÌáÈ¡µ½ÈÎºÎÓĞĞ§µã£¡" & vbCrLf & vbCrLf & perfReport, vbInformation, "ÌáÊ¾"
     Else
-        MsgBox "UDF ç„Šç‚¹æ‰¹é‡å®ä¾‹åŒ–å®Œæˆï¼" & vbCrLf & _
-               "ç‚¹ç„Šæ¨¡å¼ï¼š" & modeName & " (" & udfName & ") | ç´¯è®¡ç”Ÿæˆï¼š" & totalWelds & " ä¸ª" & vbCrLf & vbCrLf & _
+        MsgBox "UDF º¸µãÅúÁ¿ÊµÀı»¯Íê³É£¡" & vbCrLf & _
+               "µãº¸Ä£Ê½£º" & modeName & " (" & udfName & ") | ÀÛ¼ÆÉú³É£º" & totalWelds & " ¸ö" & vbCrLf & vbCrLf & _
                perfReport & vbCrLf & vbCrLf & _
-               "ç”Ÿæˆæ˜ç»†ï¼š" & vbCrLf & detailMsg, vbInformation, "æ‰§è¡Œå®Œæˆ (å«æ€§èƒ½åˆ†æ)"
+               "Éú³ÉÃ÷Ï¸£º" & vbCrLf & detailMsg, vbInformation, "Ö´ĞĞÍê³É (º¬ĞÔÄÜ·ÖÎö)"
     End If
     Exit Sub
 FactoryLoadErr:
@@ -194,7 +195,7 @@ FactoryLoadErr:
     On Error Resume Next
     factory.EndInstanceFactory
     CatiaFreeze False
-    MsgBox "æ— æ³•åŠ è½½ UDF æ¨¡æ¿ [" & udfName & "]ï¼š" & vbCrLf & fErrDesc, vbCritical, "æ¨¡æ¿åŠ è½½é”™è¯¯"
+    MsgBox "ÎŞ·¨¼ÓÔØ UDF Ä£°å [" & udfName & "]£º" & vbCrLf & fErrDesc, vbCritical, "Ä£°å¼ÓÔØ´íÎó"
     Exit Sub
 ErrHandler:
     Dim errNum As Long: errNum = Err.Number
@@ -202,7 +203,7 @@ ErrHandler:
     On Error Resume Next
     If Not factory Is Nothing Then factory.EndInstanceFactory
     CatiaFreeze False
-    MsgBox "æ‰¹é‡å®ä¾‹åŒ– UDF ç„Šç‚¹æ—¶å‘ç”Ÿå¼‚å¸¸ (" & errNum & ")ï¼š" & errDesc, vbCritical, "é”™è¯¯"
+    MsgBox "ÅúÁ¿ÊµÀı»¯ UDF º¸µãÊ±·¢ÉúÒì³£ (" & errNum & ")£º" & errDesc, vbCritical, "´íÎó"
 End Sub
 Private Sub BatchRemoveOldTargetBodies(ByVal targetHBs As Object)
     Dim nameDic As Object: Set nameDic = KCL.InitDic(vbTextCompare)
@@ -213,7 +214,7 @@ Private Sub BatchRemoveOldTargetBodies(ByVal targetHBs As Object)
         End If
     Next hb
     If nameDic.count = 0 Then Exit Sub
-    m_sel.Clear
+    m_Sel.Clear
     Dim delCount As Long: delCount = 0
     Dim b As body
     Dim i As Long
@@ -221,14 +222,14 @@ Private Sub BatchRemoveOldTargetBodies(ByVal targetHBs As Object)
     For i = m_prt.bodies.count To 1 Step -1
         Set b = m_prt.bodies.item(i)
         If nameDic.Exists(b.Name) Then
-            m_sel.Add b
+            m_Sel.Add b
             delCount = delCount + 1
         End If
     Next i
     If delCount > 0 Then
-        m_sel.Delete
+        m_Sel.Delete
     End If
-    m_sel.Clear
+    m_Sel.Clear
 End Sub
 Private Function FormatTime(ByVal secVal As Double, ByVal totalVal As Double) As String
     Dim pct As Double
@@ -236,7 +237,7 @@ Private Function FormatTime(ByVal secVal As Double, ByVal totalVal As Double) As
     FormatTime = Format$(secVal, "0.000") & " s (" & Format$(pct, "0.0") & "%)"
 End Function
 ' =========================================================================
-' Body æ‰¹é‡æ¸…ç†ä¸åˆ›å»ºè¾…åŠ©å‡½æ•°
+' Body ÅúÁ¿ÇåÀíÓë´´½¨¸¨Öúº¯Êı
 ' =========================================================================
 Private Function CreateNewTargetBody(ByVal bodyName As String) As body
     Dim b As body
@@ -245,7 +246,7 @@ Private Function CreateNewTargetBody(ByVal bodyName As String) As body
     Set CreateNewTargetBody = b
 End Function
 ' =========================================================================
-' æé™å±å¹•ä¸æ ‘åŒæ­¥å†»ç»“æ§åˆ¶
+' ¼«ÏŞÆÁÄ»ÓëÊ÷Í¬²½¶³½á¿ØÖÆ
 ' =========================================================================
 Private Sub CatiaFreeze(Optional ByVal ison As Boolean = True)
     On Error Resume Next
@@ -267,16 +268,16 @@ Private Sub CatiaFreeze(Optional ByVal ison As Boolean = True)
     On Error GoTo 0
 End Sub
 ' =========================================================================
-' å‡ ä½•å›¾å½¢é›†ç­›é€‰ã€pos å­é›†å±•å¼€ä¸ç‚¹ç‰¹å¾é«˜é€Ÿæå–
+' ¼¸ºÎÍ¼ĞÎ¼¯É¸Ñ¡¡¢pos ×Ó¼¯Õ¹¿ªÓëµãÌØÕ÷¸ßËÙÌáÈ¡
 ' =========================================================================
 Private Function GetTargetHybridBodies() As Object
     Dim hbList As Object: Set hbList = KCL.Initlst()
     Dim i As Long
     Dim valObj As Object
-    If m_sel.Count2 > 0 Then
-        For i = 1 To m_sel.Count2
+    If m_Sel.Count2 > 0 Then
+        For i = 1 To m_Sel.Count2
             On Error Resume Next
-            Set valObj = m_sel.Item2(i).Value
+            Set valObj = m_Sel.Item2(i).Value
             If Err.Number = 0 And Not valObj Is Nothing Then
                 If TypeName(valObj) = "HybridBody" Then
                     hbList.Add valObj
@@ -285,7 +286,7 @@ Private Function GetTargetHybridBodies() As Object
             Err.Clear
             On Error GoTo 0
         Next i
-        m_sel.Clear
+        m_Sel.Clear
     End If
     If hbList.count > 0 Then
         Set GetTargetHybridBodies = hbList
@@ -293,7 +294,7 @@ Private Function GetTargetHybridBodies() As Object
     End If
     Dim filter(0) As Variant: filter(0) = "HybridBody"
     Dim picked As Object
-    Set picked = KCL.SelectItem("è¯·é€‰æ‹©ç›®æ ‡å‡ ä½•å›¾å½¢é›†ï¼ˆæ”¯æŒæå‰åœ¨æ ‘ä¸ŠæŒ‰Ctrlå¤šé€‰ï¼‰", filter)
+    Set picked = KCL.SelectItem("ÇëÑ¡ÔñÄ¿±ê¼¸ºÎÍ¼ĞÎ¼¯£¨Ö§³ÖÌáÇ°ÔÚÊ÷ÉÏ°´Ctrl¶àÑ¡£©", filter)
     If Not picked Is Nothing Then
         hbList.Add picked
     End If
@@ -351,7 +352,7 @@ Private Sub CollectPosSetsRecursive(ByVal parentHB As HybridBody, ByRef posSets 
     Next i
 End Sub
 ' =========================================================================
-' æé€Ÿç‰ˆç‚¹æå–ï¼ˆå«å†…éƒ¨åˆ†æ®µè®¡æ—¶ï¼‰
+' ¼«ËÙ°æµãÌáÈ¡£¨º¬ÄÚ²¿·Ö¶Î¼ÆÊ±£©
 ' =========================================================================
 Private Function ExtractValidPointsFast(ByVal rootHB As HybridBody) As HybridBody
     Set ExtractValidPointsFast = Nothing
@@ -369,7 +370,7 @@ Private Function ExtractValidPointsFast(ByVal rootHB As HybridBody) As HybridBod
     Dim isDirectPt As Boolean, hasComplexFeat As Boolean
     For Each hb In lst_TargetSets
         If Not IsRefHybridBody(hb.Name) Then
-            m_sel.Clear
+            m_Sel.Clear
             hasComplexFeat = False
             For k = 1 To hb.HybridShapes.count
                 Set oShape = hb.HybridShapes.item(k)
@@ -392,26 +393,26 @@ Private Function ExtractValidPointsFast(ByVal rootHB As HybridBody) As HybridBod
                             Else
                                 Err.Clear
                                 hasComplexFeat = True
-                                m_sel.Add oShape
+                                m_Sel.Add oShape
                             End If
                         End If
                         Err.Clear
                         On Error GoTo 0
                     Else
                         hasComplexFeat = True
-                        m_sel.Add oShape
+                        m_Sel.Add oShape
                     End If
                 End If
             Next k
-            ' ä»…é’ˆå¯¹ Pattern / Symmetry ç­‰å¤åˆç‚¹é›†ä¸´æ—¶å¼€å¯ HSO è¿›è¡Œæ‹“æ‰‘æœç´¢
+            ' ½öÕë¶Ô Pattern / Symmetry µÈ¸´ºÏµã¼¯ÁÙÊ±¿ªÆô HSO ½øĞĞÍØÆËËÑË÷
             If hasComplexFeat Then
                 tSub = KCL.SW_GetTime()
                 CATIA.HSOSynchronized = True
-                m_sel.Search "Topology.Vertex,sel"
+                m_Sel.Search "Topology.Vertex,sel"
                 CATIA.HSOSynchronized = False
-                For j = 1 To m_sel.count
+                For j = 1 To m_Sel.count
                     On Error Resume Next
-                    Set oVertex = m_sel.item(j).Value
+                    Set oVertex = m_Sel.item(j).Value
                     If Not oVertex Is Nothing Then
                         Set oMeas = m_spa.GetMeasurable(oVertex)
                         If Err.Number = 0 And Not oMeas Is Nothing Then
@@ -433,24 +434,24 @@ Private Function ExtractValidPointsFast(ByVal rootHB As HybridBody) As HybridBod
                 Next j
                 m_tSearchVtx = m_tSearchVtx + (KCL.SW_GetTime() - tSub)
             End If
-            m_sel.Clear
+            m_Sel.Clear
         End If
     Next hb
     If lst_validPts.count = 0 Then Exit Function
     tSub = KCL.SW_GetTime()
-    ' æ¸…ç†æ—§çš„ copy_weld_Points
+    ' ÇåÀí¾ÉµÄ copy_weld_Points
     On Error Resume Next
     Dim oldTmp As HybridBody
     Set oldTmp = rootHB.HybridBodies.item("copy_weld_Points")
     If Not oldTmp Is Nothing Then
-        m_sel.Clear
-        m_sel.Add oldTmp
-        m_sel.Delete
-        m_sel.Clear
+        m_Sel.Clear
+        m_Sel.Add oldTmp
+        m_Sel.Delete
+        m_Sel.Clear
     End If
     Err.Clear
     On Error GoTo 0
-    ' é‡å»ºæ ‡å‡†åæ ‡ç‚¹é›† copy_weld_Points
+    ' ÖØ½¨±ê×¼×ø±êµã¼¯ copy_weld_Points
     Dim oResultHB As HybridBody: Set oResultHB = rootHB.HybridBodies.Add()
     oResultHB.Name = "copy_weld_Points"
     Dim idx As Long, vCoord As Variant, oNewPt As Object
@@ -466,7 +467,7 @@ Private Function ExtractValidPointsFast(ByVal rootHB As HybridBody) As HybridBod
     Set ExtractValidPointsFast = oResultHB
 End Function
 ' =========================================================================
-' æ ¸å¿ƒæ¨¡å—ï¼šçº¯è®¡ç®—å®ä¾‹åŒ– UDF å®ä½“
+' ºËĞÄÄ£¿é£º´¿¼ÆËãÊµÀı»¯ UDF ÊµÌå
 ' =========================================================================
 Private Function InstantiateSolidWeldUDF(ByVal factory As InstanceFactory, _
                                          ByVal oPosHB As HybridBody, _
@@ -549,9 +550,10 @@ Private Function GetCtrlBool(ByVal ctrlName As String) As Boolean
     If Not ctl Is Nothing Then GetCtrlBool = CBool(ctl.Value)
 End Function
 Private Sub setspwColor(udfInstance)
-    m_sel.Clear
-    m_sel.Add udfInstance
-    m_sel.VisProperties.SetShow 0
-    m_sel.VisProperties.SetRealColor WDcolor(0), WDcolor(1), WDcolor(2), 1
-    m_sel.Clear
+    m_Sel.Clear
+    m_Sel.Add udfInstance
+    m_Sel.VisProperties.SetShow 0
+    m_Sel.VisProperties.SetRealColor WDcolor(0), WDcolor(1), WDcolor(2), 1
+    m_Sel.Clear
 End Sub
+

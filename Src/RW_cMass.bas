@@ -1,7 +1,8 @@
+Attribute VB_Name = "RW_cMass"
 '{GP:1}
 '{Ep:Cal_Mass_m}
-'{Caption:è¿­ä»£é‡é‡}
-'{ControlTipText:é€‰æ‹©è¦è¢«è¯»å–æˆ–ä¿®æ”¹çš„äº§å“}
+'{Caption:µü´úÖØÁ¿}
+'{ControlTipText:Ñ¡ÔñÒª±»¶ÁÈ¡»òĞŞ¸ÄµÄ²úÆ·}
 '{BackColor:}
 
 Option Explicit
@@ -16,9 +17,9 @@ Sub Cal_Mass_m()
        Err.Clear
        Cal_Mass
        If Err.Number <> 0 Then
-           MsgBox "ç¨‹åºé”™è¯¯ï¼Œè¯·ç¡®è®¤é›¶ä»¶æ¨¡æ¿æ˜¯å¦åº”ç”¨ï¼š" & Err.Description, vbCritical
+           MsgBox "³ÌĞò´íÎó£¬ÇëÈ·ÈÏÁã¼şÄ£°åÊÇ·ñÓ¦ÓÃ£º" & Err.Description, vbCritical
        Else
-           MsgBox "é‡é‡å·²è®¡ç®—ï¼", vbInformation
+           MsgBox "ÖØÁ¿ÒÑ¼ÆËã£¡", vbInformation
        End If
      On Error GoTo 0
 End Sub
@@ -59,3 +60,4 @@ Private Function LV2_Mass(ByVal oprd As Object, ByVal LV As Long) As Double
     On Error GoTo 0
     LV2_Mass = total
 End Function
+

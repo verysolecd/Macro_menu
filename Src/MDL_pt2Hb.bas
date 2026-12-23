@@ -1,8 +1,9 @@
+Attribute VB_Name = "MDL_pt2Hb"
 
 '{GP:4}
 '{EP:Copypointsfromset}
-'{Caption:å¤åˆ¶ç‚¹åˆ°å›¾å½¢é›†}
-'{ControlTipText: é€‰æ‹©å‡ ä½•å›¾å½¢é›†åå¯¼å‡ºå…¶ä¸‹æ‰€æœ‰ç‚¹ï¼ˆå«é˜µåˆ—ä¸å˜æ¢ç‚¹ï¼‰åˆ°æ–°å›¾å½¢é›†}
+'{Caption:¸´ÖÆµãµ½Í¼ĞÎ¼¯}
+'{ControlTipText: Ñ¡Ôñ¼¸ºÎÍ¼ĞÎ¼¯ºóµ¼³öÆäÏÂËùÓĞµã£¨º¬ÕóÁĞÓë±ä»»µã£©µ½ĞÂÍ¼ĞÎ¼¯}
 '{BackColor:12648447}
 Option Explicit
 
@@ -22,22 +23,22 @@ Public Sub Copypointsfromset()
     Dim hsf As Object
     Set hsf = oprt.HybridShapeFactory
     
-    '======= Step 1: é€‰æ‹©æºå‡ ä½•å›¾å½¢é›†ï¼ˆäº¤äº’å¿…é¡»åœ¨å†»ç»“å‰ï¼‰
+    '======= Step 1: Ñ¡ÔñÔ´¼¸ºÎÍ¼ĞÎ¼¯£¨½»»¥±ØĞëÔÚ¶³½áÇ°£©
     Dim isel As Object
     Set isel = Nothing
-    Dim imsg As String: imsg = "è¯·é€‰æ‹©ä¸€ä¸ªå‡ ä½•å›¾å½¢é›†"
+    Dim imsg As String: imsg = "ÇëÑ¡ÔñÒ»¸ö¼¸ºÎÍ¼ĞÎ¼¯"
     Dim filter(0): filter(0) = "HybridBody"
     On Error Resume Next
         Set isel = KCL.SelectItem(imsg, filter)
     On Error GoTo 0
-    If isel Is Nothing Then MsgBox "æ“ä½œå–æ¶ˆ": Exit Sub
+    If isel Is Nothing Then MsgBox "²Ù×÷È¡Ïû": Exit Sub
     
     If isel.HybridShapes.count = 0 Then
-        MsgBox "æ‰€é€‰å›¾å½¢é›†ä¸ºç©ºï¼", vbExclamation
+        MsgBox "ËùÑ¡Í¼ĞÎ¼¯Îª¿Õ£¡", vbExclamation
         Exit Sub
     End If
     
-    '======= å¼€å¯æ€§èƒ½ä¼˜åŒ–å†»ç»“
+    '======= ¿ªÆôĞÔÄÜÓÅ»¯¶³½á
     KCL.CatiaFreeze True
     On Error GoTo Cleanup
     
@@ -56,7 +57,7 @@ Public Sub Copypointsfromset()
     Dim hasComplexFeat As Boolean: hasComplexFeat = False
     Dim fType As Long, tName As String
     
-    '======= Step 2: åŒé€šé“ç­›é€‰ â€” å•ç‚¹ç›´æ¥è¯»å–åæ ‡ï¼Œé˜µåˆ—/å˜æ¢ç‰¹å¾å…¥æ± ç­‰å¾…æ‰¹é‡ Search
+    '======= Step 2: Ë«Í¨µÀÉ¸Ñ¡ ¡ª µ¥µãÖ±½Ó¶ÁÈ¡×ø±ê£¬ÕóÁĞ/±ä»»ÌØÕ÷Èë³ØµÈ´ıÅúÁ¿ Search
     For k = 1 To isel.HybridShapes.count
         Set oShape = isel.HybridShapes.item(k)
         fType = 0
@@ -67,7 +68,7 @@ Public Sub Copypointsfromset()
         On Error GoTo Cleanup
         
         If fType = 1 And InStr(1, tName, "Pattern", vbTextCompare) = 0 Then
-            ' é€šé“Aï¼šæ™®é€šå•ç‚¹ -> å… Search ç›´æ¥æµ‹é‡
+            ' Í¨µÀA£ºÆÕÍ¨µ¥µã -> Ãâ Search Ö±½Ó²âÁ¿
             On Error Resume Next
             Set oRef = oprt.CreateReferenceFromObject(oShape)
             Set oMeasurable = theSPAWorkbench.GetMeasurable(oRef)
@@ -92,13 +93,13 @@ Public Sub Copypointsfromset()
             Or InStr(1, tName, "Symmetry", vbTextCompare) > 0 _
             Or InStr(1, tName, "Translate", vbTextCompare) > 0 _
             Or InStr(1, tName, "Rotate", vbTextCompare) > 0 Then
-            ' é€šé“Bï¼šç‚¹é˜µåˆ—åŠå¹³ç§»/æ—‹è½¬/å¯¹ç§°ç‚¹å˜æ¢ -> ç»Ÿä¸€å…¥æ± æ‰¹é‡æœç´¢
+            ' Í¨µÀB£ºµãÕóÁĞ¼°Æ½ÒÆ/Ğı×ª/¶Ô³Æµã±ä»» -> Í³Ò»Èë³ØÅúÁ¿ËÑË÷
             osel.Add oShape
             hasComplexFeat = True
         End If
     Next k
     
-    '======= Step 3: ä»…é’ˆå¯¹å¤åˆç‚¹ç‰¹å¾æ‰§è¡Œä¸€æ¬¡æ‹“æ‰‘é¡¶ç‚¹ Search
+    '======= Step 3: ½öÕë¶Ô¸´ºÏµãÌØÕ÷Ö´ĞĞÒ»´ÎÍØÆË¶¥µã Search
     If hasComplexFeat Then
         CATIA.HSOSynchronized = True
         osel.Search "Topology.Vertex,sel"
@@ -107,7 +108,7 @@ Public Sub Copypointsfromset()
         Dim vCount As Long: vCount = osel.count
         If vCount > 5000 Then
             KCL.CatiaFreeze False
-            If MsgBox("å¤åˆç‰¹å¾æ£€æµ‹åˆ° " & vCount & " ä¸ªé¡¶ç‚¹ï¼Œæ•°é‡è¾ƒå¤šå¯èƒ½è€—æ—¶ï¼Œæ˜¯å¦ç»§ç»­ï¼Ÿ", vbYesNo + vbQuestion) = vbNo Then
+            If MsgBox("¸´ºÏÌØÕ÷¼ì²âµ½ " & vCount & " ¸ö¶¥µã£¬ÊıÁ¿½Ï¶à¿ÉÄÜºÄÊ±£¬ÊÇ·ñ¼ÌĞø£¿", vbYesNo + vbQuestion) = vbNo Then
                 osel.Clear
                 Exit Sub
             End If
@@ -142,11 +143,11 @@ Public Sub Copypointsfromset()
     Dim validCount As Long: validCount = ptList.count
     If validCount = 0 Then
         KCL.CatiaFreeze False
-        MsgBox "æ‰€é€‰å›¾å½¢é›†ä¸­æœªæ‰¾åˆ°ä»»ä½•æœ‰æ•ˆç‚¹æˆ–ç‚¹é˜µåˆ—ï¼", vbExclamation
+        MsgBox "ËùÑ¡Í¼ĞÎ¼¯ÖĞÎ´ÕÒµ½ÈÎºÎÓĞĞ§µã»òµãÕóÁĞ£¡", vbExclamation
         Exit Sub
     End If
     
-    '======= Step 4: ç”Ÿæˆç‹¬ç«‹åæ ‡ç‚¹åˆ°æ–°å›¾å½¢é›†ï¼Œå¹¶ç›´æ¥åŠ å…¥é€‰æ‹©é›†
+    '======= Step 4: Éú³É¶ÀÁ¢×ø±êµãµ½ĞÂÍ¼ĞÎ¼¯£¬²¢Ö±½Ó¼ÓÈëÑ¡Ôñ¼¯
     Dim oTargetHb As Object
     Set oTargetHb = oprt.HybridBodies.Add()
     oTargetHb.Name = "extracted points"
@@ -166,15 +167,15 @@ Public Sub Copypointsfromset()
     
     oprt.UpdateObject oTargetHb
     
-    '======= Step 5: æ‰¹é‡è®¾ç½®ç‚¹ç¬¦å·ä¸ºåœ†åœˆ (3 = ç©ºå¿ƒåœ†, 5 = å®å¿ƒåœ†, 6 = æ–¹å—)
+    '======= Step 5: ÅúÁ¿ÉèÖÃµã·ûºÅÎªÔ²È¦ (3 = ¿ÕĞÄÔ², 5 = ÊµĞÄÔ², 6 = ·½¿é)
     If osel.count > 0 Then
         osel.VisProperties.SetSymbolType 3
     End If
     osel.Clear
     
-    ' è§£å†»åˆ·æ–°åå†å¼¹çª—
+    ' ½â¶³Ë¢ĞÂºóÔÙµ¯´°
     KCL.CatiaFreeze False
-    MsgBox "å®Œæˆï¼å…±æå–å¹¶æ‰“æ•£ " & validCount & " ä¸ªç‹¬ç«‹ç‚¹åˆ° 'extracted points' å›¾å½¢é›†ã€‚"
+    MsgBox "Íê³É£¡¹²ÌáÈ¡²¢´òÉ¢ " & validCount & " ¸ö¶ÀÁ¢µãµ½ 'extracted points' Í¼ĞÎ¼¯¡£"
     Exit Sub
 
 Cleanup:
@@ -184,6 +185,8 @@ Cleanup:
     If Not osel Is Nothing Then osel.Clear
     KCL.CatiaFreeze False
     If errNum <> 0 Then
-        MsgBox "è¿è¡Œä¸­æ–­ (" & errNum & "): " & errDesc, vbCritical
+        MsgBox "ÔËĞĞÖĞ¶Ï (" & errNum & "): " & errDesc, vbCritical
     End If
 End Sub
+
+

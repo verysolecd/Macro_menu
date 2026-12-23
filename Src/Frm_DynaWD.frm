@@ -1,43 +1,59 @@
+VERSION 5.00
+Begin {C62A69F0-16DC-11CE-9E98-00AA00574A4F} Frm_DynaWD 
+   Caption         =   "UserForm1"
+   ClientHeight    =   915
+   ClientLeft      =   120
+   ClientTop       =   465
+   ClientWidth     =   1800
+   OleObjectBlob   =   "Frm_DynaWD.frx":0000
+   StartUpPosition =   1  'CenterOwner
+End
+Attribute VB_Name = "Frm_DynaWD"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = True
+Attribute VB_Exposed = False
 Option Explicit
 
-' --- å¸ƒå±€ä¸é—´è·å¸¸é‡ ---
-Private Const Frm_LH_gap As Single = 4       ' å·¦å³è¾¹è·
-Private Const Frm_Top_gap As Single = 4      ' é¡¶éƒ¨è¾¹è·
-Private Const RowGap As Single = 3           ' è¡Œä¸è¡Œä¹‹é—´çš„å‚ç›´é—´è·
-Private Const ColGap As Single = 4           ' åŒè¡Œæ°´å¹³æ§ä»¶é—´è·
+' --- ²¼¾ÖÓë¼ä¾à³£Á¿ ---
+Private Const Frm_LH_gap As Single = 4       ' ×óÓÒ±ß¾à
+Private Const Frm_Top_gap As Single = 4      ' ¶¥²¿±ß¾à
+Private Const RowGap As Single = 3           ' ĞĞÓëĞĞÖ®¼äµÄ´¹Ö±¼ä¾à
+Private Const ColGap As Single = 4           ' Í¬ĞĞË®Æ½¿Ø¼ş¼ä¾à
 
-' --- æ§ä»¶åŸºå‡†å°ºå¯¸ ---
-Private Const cls_H As Single = 16           ' å•è¡Œæ–‡æœ¬/æ ‡ç­¾é«˜åº¦
-Private Const cls_W As Single = 70           ' ç©ºæ–‡æœ¬æ¡†é»˜è®¤åŸºå‡†å®½åº¦
-Private Const Max_Txt_W As Single = 160      ' æ–‡æœ¬æ¡†åˆå§‹æµ‹ç®—æœ€å¤§å®½åº¦ä¸Šé™ï¼ˆé˜²è¶…é•¿è·¯å¾„æ’‘å‡ºå±å¹•ï¼‰
-Private Const Btn_H As Single = 20           ' æŒ‰é’®æ ‡å‡†é«˜åº¦
-Private Const Btn_Min_W As Single = 68       ' æŒ‰é’®æœ€å°å®½åº¦
+' --- ¿Ø¼ş»ù×¼³ß´ç ---
+Private Const cls_H As Single = 16           ' µ¥ĞĞÎÄ±¾/±êÇ©¸ß¶È
+Private Const cls_W As Single = 70           ' ¿ÕÎÄ±¾¿òÄ¬ÈÏ»ù×¼¿í¶È
+Private Const Max_Txt_W As Single = 160      ' ÎÄ±¾¿ò³õÊ¼²âËã×î´ó¿í¶ÈÉÏÏŞ£¨·À³¬³¤Â·¾¶³Å³öÆÁÄ»£©
+Private Const Btn_H As Single = 20           ' °´Å¥±ê×¼¸ß¶È
+Private Const Btn_Min_W As Single = 68       ' °´Å¥×îĞ¡¿í¶È
 
-' --- åº•éƒ¨å“ç‰Œç½²å ---
+' --- µ×²¿Æ·ÅÆÊğÃû ---
 Private Const lb_H As Single = 15
-Private Const itl As String = "é”®ç›˜é€ è½¦æ‰‹å‡ºå“"
+Private Const itl As String = "¼üÅÌÔì³µÊÖ³öÆ·"
 
-' --- å­—ä½“ä¸é…è‰² ---
+' --- ×ÖÌåÓëÅäÉ« ---
 Private Const cls_frontsize As Single = 9.5
 Private Const Frm_color As Long = &H8000000F
 
 Private WithEvents lblAuthor As MSForms.Label
+Attribute lblAuthor.VB_VarHelpID = -1
 Private Const mdlname As String = "Frm_DynaWD"
 
-' --- ä¸»æ„å»ºå‡½æ•°ï¼ˆä¸‰éæµå¼ç½‘æ ¼å¸ƒå±€ï¼šæ”¯æŒè¡Œé¦– @H / @V + è·¨è¡ŒåŒåˆ—å¯¹é½ + ControlTipTextï¼‰ ---
+' --- Ö÷¹¹½¨º¯Êı£¨Èı±éÁ÷Ê½Íø¸ñ²¼¾Ö£ºÖ§³ÖĞĞÊ× @H / @V + ¿çĞĞÍ¬ÁĞ¶ÔÆë + ControlTipText£© ---
 Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVert As Boolean = False)
     Dim rows As Object: Set rows = KCL.Initlst()
     Dim curRowCtrls As Object: Set curRowCtrls = KCL.Initlst()
     Dim curRowW As Single: curRowW = 0
     Dim curRowMaxH As Single: curRowMaxH = 0
-    Dim contentMaxW As Single: contentMaxW = 90 ' ä¿è¯è‡³å°‘å®Œæ•´å®¹çº³åº•éƒ¨å…¬ä¼—å·ç½²å
+    Dim contentMaxW As Single: contentMaxW = 90 ' ±£Ö¤ÖÁÉÙÍêÕûÈİÄÉµ×²¿¹«ÖÚºÅÊğÃû
 
     Dim cfg As Object, ctr As Control
     Dim CtrlType As String, ctrlName As String, ctrlCap As String, layoutDir As String
     Dim reqW As Single, reqH As Single
 
        ' =========================================================================
-    ' ç¬¬ä¸€éæ‰«æï¼ˆPass 1ï¼‰ï¼šå®ä¾‹åŒ–æ§ä»¶ã€ç²¾ç¡®æµ‹é‡å°ºå¯¸å¹¶æŒ‰ @H (æ¥ç»­å‰é¡¹) / @V (å¦èµ·ä¸€è¡Œ) åˆ†è¡Œ
+    ' µÚÒ»±éÉ¨Ãè£¨Pass 1£©£ºÊµÀı»¯¿Ø¼ş¡¢¾«È·²âÁ¿³ß´ç²¢°´ @H (½ÓĞøÇ°Ïî) / @V (ÁíÆğÒ»ĞĞ) ·ÖĞĞ
     ' =========================================================================
     For Each cfg In cfgs
         CtrlType = CStr(cfg("Type"))
@@ -45,7 +61,7 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
         ctrlCap = CStr(cfg("Caption"))
         layoutDir = IIf(cfg.Exists("Layout"), UCase$(CStr(cfg("Layout"))), "V")
 
-        ' è¯­ä¹‰ä¿®æ­£ï¼šå¦‚æœå½“å‰æ§ä»¶æ ‡è®°ä¸º @Hï¼Œä¸”å½“å‰è¡Œå·²æœ‰æ§ä»¶ï¼Œåˆ™ç›´æ¥æ¥ç»­åœ¨å½“å‰è¡Œå³ä¾§ï¼›å¦åˆ™å…ˆå°å­˜ä¸Šä¸€è¡Œå†å¦èµ·æ–°è¡Œ
+        ' ÓïÒåĞŞÕı£ºÈç¹ûµ±Ç°¿Ø¼ş±ê¼ÇÎª @H£¬ÇÒµ±Ç°ĞĞÒÑÓĞ¿Ø¼ş£¬ÔòÖ±½Ó½ÓĞøÔÚµ±Ç°ĞĞÓÒ²à£»·ñÔòÏÈ·â´æÉÏÒ»ĞĞÔÙÁíÆğĞÂĞĞ
         If layoutDir <> "H" And curRowCtrls.count > 0 Then
             CommitRow rows, curRowCtrls, curRowW, curRowMaxH
         End If
@@ -59,7 +75,7 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
                 .Caption = ctrlCap
             End If
 
-            ' è®¾ç½®è‡ªå®šä¹‰èƒŒæ™¯è‰²
+            ' ÉèÖÃ×Ô¶¨Òå±³¾°É«
             If cfg.Exists("Color") And CStr(cfg("Color")) <> "" Then
                 On Error Resume Next
                 .BackColor = KCL.ParseHex(CStr(cfg("Color")))
@@ -67,12 +83,12 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
                 On Error GoTo 0
             End If
 
-            ' åº”ç”¨é»˜è®¤å€¼
+            ' Ó¦ÓÃÄ¬ÈÏÖµ
             If cfg.Exists("DefaultVal") Then
                 ApplyDefaultValue ctr, CtrlType, cfg("DefaultVal")
             End If
 
-            ' åº”ç”¨é¼ æ ‡æ‚¬åœæç¤º (ControlTipText)
+            ' Ó¦ÓÃÊó±êĞüÍ£ÌáÊ¾ (ControlTipText)
             If cfg.Exists("TipText") And CStr(cfg("TipText")) <> "" Then
                 On Error Resume Next
                 .ControlTipText = CStr(cfg("TipText"))
@@ -80,7 +96,7 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
                 On Error GoTo 0
             End If
 
-            ' ç²¾ç¡®æµ‹ç®—å°ºå¯¸ï¼ˆä¿®å¤ CheckBox/OptionButton é•¿æ–‡å­—æˆªæ–­ï¼‰
+            ' ¾«È·²âËã³ß´ç£¨ĞŞ¸´ CheckBox/OptionButton ³¤ÎÄ×Ö½Ø¶Ï£©
             Select Case CtrlType
                 Case "Forms.CommandButton.1"
                     .AutoSize = True
@@ -103,7 +119,7 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
 
                 Case "Forms.CheckBox.1", "Forms.OptionButton.1"
                     .AutoSize = True
-                    ' ä¿æŒ AutoSize = True æˆ–åœ¨ AutoSize åé¢å¤–åŠ å®½ 10 ç£…ï¼Œå½»åº•æœç»æ‹¬å·æ–‡å­—è¢«æˆªæ–­
+                    ' ±£³Ö AutoSize = True »òÔÚ AutoSize ºó¶îÍâ¼Ó¿í 10 °õ£¬³¹µ×¶Å¾øÀ¨ºÅÎÄ×Ö±»½Ø¶Ï
                     reqW = .Width + 10
                     .AutoSize = False
                     reqH = cls_H
@@ -124,14 +140,14 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
         curRowCtrls.Add ctr
     Next cfg
 
-    ' æ”¶å°¾æœ€åä¸€è¡Œ
+    ' ÊÕÎ²×îºóÒ»ĞĞ
     If curRowCtrls.count > 0 Then
         CommitRow rows, curRowCtrls, curRowW, curRowMaxH
     End If
 
 
     ' =========================================================================
-    ' ç¬¬äºŒéæ‰«æï¼ˆPass 2ï¼‰ï¼šç»Ÿè®¡è·¨è¡Œå„åˆ—æœ€å¤§å®½åº¦ï¼ˆå®ç°å¤šè¡Œæ ‡ç­¾/æ–‡æœ¬æ¡†å‚ç›´å¯¹é½ï¼‰
+    ' µÚ¶ş±éÉ¨Ãè£¨Pass 2£©£ºÍ³¼Æ¿çĞĞ¸÷ÁĞ×î´ó¿í¶È£¨ÊµÏÖ¶àĞĞ±êÇ©/ÎÄ±¾¿ò´¹Ö±¶ÔÆë£©
     ' =========================================================================
     Dim colMaxW As Object: Set colMaxW = KCL.InitDic()
     Dim rIdx As Long, rInfo As Object, rCtrls As Object
@@ -169,7 +185,7 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
     Next rIdx
 
     ' =========================================================================
-    ' ç¬¬ä¸‰éæ‰«æï¼ˆPass 3ï¼‰ï¼šç²¾ç¡®å®šä½ X/Yï¼ˆå‚ç›´å±…ä¸­å¯¹é½ï¼‰å¹¶æ‹‰ä¼¸è¡Œæœ«æ§ä»¶å¡«æ»¡å®½åº¦
+    ' µÚÈı±éÉ¨Ãè£¨Pass 3£©£º¾«È·¶¨Î» X/Y£¨´¹Ö±¾ÓÖĞ¶ÔÆë£©²¢À­ÉìĞĞÄ©¿Ø¼şÌîÂú¿í¶È
     ' =========================================================================
     Dim curTop As Single: curTop = Frm_Top_gap
     Dim curLeft As Single, rMaxH As Single, slotW As Single
@@ -218,7 +234,7 @@ Public Sub setFrm(ByVal ttl As String, ByVal cfgs As Object, Optional ByVal isVe
     FinalizeForm ttl, contentMaxW, curTop
 End Sub
 
-' --- è¾…åŠ©ï¼šåˆ¤æ–­è¯¥è¡Œæ˜¯å¦å…¨ä¸ºæŒ‰é’® ---
+' --- ¸¨Öú£ºÅĞ¶Ï¸ÃĞĞÊÇ·ñÈ«Îª°´Å¥ ---
 Private Function IsAllButtonsRow(ByVal rCtrls As Object) As Boolean
     Dim i As Long
     For i = 0 To rCtrls.count - 1
@@ -230,7 +246,7 @@ Private Function IsAllButtonsRow(ByVal rCtrls As Object) As Boolean
     IsAllButtonsRow = (rCtrls.count > 0)
 End Function
 
-' --- è¾…åŠ©ï¼šå°å­˜ä¸€è¡Œæ§ä»¶ ---
+' --- ¸¨Öú£º·â´æÒ»ĞĞ¿Ø¼ş ---
 Private Sub CommitRow(ByRef rows As Object, _
                       ByRef curRowCtrls As Object, _
                       ByRef curRowW As Single, _
@@ -246,7 +262,7 @@ Private Sub CommitRow(ByRef rows As Object, _
     curRowMaxH = 0
 End Sub
 
-' --- è¾…åŠ©ï¼šåˆ©ç”¨ä¸´æ—¶æ ‡ç­¾ç²¾ç¡®æµ‹é‡ TextBox æ–‡æœ¬å®½åº¦ ---
+' --- ¸¨Öú£ºÀûÓÃÁÙÊ±±êÇ©¾«È·²âÁ¿ TextBox ÎÄ±¾¿í¶È ---
 Private Function MeasureTextWidth(ByVal txt As String, ByVal fntSize As Single) As Single
     If txt = "" Then
         MeasureTextWidth = cls_W
@@ -264,7 +280,7 @@ Private Function MeasureTextWidth(ByVal txt As String, ByVal fntSize As Single) 
     Me.Controls.Remove "_tmpMeasureLbl"
 End Function
 
-' --- åº”ç”¨æ§ä»¶é»˜è®¤å€¼ ---
+' --- Ó¦ÓÃ¿Ø¼şÄ¬ÈÏÖµ ---
 Private Sub ApplyDefaultValue(ByVal ctr As Control, ByVal CtrlType As String, ByVal defVal As Variant)
     If IsEmpty(defVal) Or CStr(defVal) = "" Then Exit Sub
     On Error Resume Next
@@ -278,7 +294,7 @@ Private Sub ApplyDefaultValue(ByVal ctr As Control, ByVal CtrlType As String, By
     On Error GoTo 0
 End Sub
 
-' --- è‡ªåŠ¨è¯†åˆ«ç¡®å®š/å–æ¶ˆæŒ‰é’®ç»‘å®šå›è½¦ä¸ESC ---
+' --- ×Ô¶¯Ê¶±ğÈ·¶¨/È¡Ïû°´Å¥°ó¶¨»Ø³µÓëESC ---
 Private Sub BindShortcutKey(ByVal btn As Control)
     Dim nm As String: nm = LCase$(btn.Name)
     On Error Resume Next
@@ -291,7 +307,7 @@ End If
 Err.Clear
 On Error GoTo 0
 End Sub
-' --- çª—ä½“æœ€ç»ˆå°ºå¯¸å®šå‹ä¸åº•éƒ¨ç½²å ---
+' --- ´°Ìå×îÖÕ³ß´ç¶¨ĞÍÓëµ×²¿ÊğÃû ---
 Private Sub FinalizeForm(ByVal ttl As String, _
 ByVal contentMaxW As Single, _
 ByVal curTop As Single)
@@ -337,3 +353,4 @@ End Sub
 Private Sub lblAuthor_Click()
 toMP
 End Sub
+

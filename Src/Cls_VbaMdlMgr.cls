@@ -1,16 +1,25 @@
+VERSION 1.0 CLASS
+BEGIN
+  MultiUse = -1  'True
+END
+Attribute VB_Name = "Cls_VbaMdlMgr"
+Attribute VB_GlobalNameSpace = False
+Attribute VB_Creatable = False
+Attribute VB_PredeclaredId = False
+Attribute VB_Exposed = False
 Option Explicit
-Private Const DEBUG_MODE = False                        'è°ƒè¯•æ¨¡å¼
-Private Const APP_NAME = "ModuleBridge"                 'åº”ç”¨åç§°
-Private Const VERSION = "0.0.6"                         'ç‰ˆæœ¬
-Private Const THIS_PROJECT_NAME = "CAT_MENU" '"ModuleBridgeProject" 'æ­¤é¡¹ç›®å
-Private Const USER_JSON_NAME = "user_data.json"         'æ•°æ®ä¿å­˜æ–‡ä»¶å
-Private Const SEPARATOR = "|"                           'è·¯å¾„åˆ†éš”ç¬¦-VBA-JSONå¯¹ç­–
-Private Const SOURCE_FOLDER_NAME = "Src"             'åœ¨CATVBAå†…åˆ›å»ºæ—¶çš„æ–‡ä»¶å¤¹
-Private mVbe As Object                                  'VBAç¼–è¾‘å™¨
-Private mUtil As Cls_VbaUltiliseLib                       'å·¥å…·ç±»
-Private mProjectLst As Collection                       'é¡¹ç›®åˆ—è¡¨
-Private mUserDict As Object                             'ç”¨æˆ·æ•°æ®å­—å…¸
-Private mJson As Cls_JsonConverter                       'Jsonè§£æå™¨
+Private Const DEBUG_MODE = False                        'µ÷ÊÔÄ£Ê½
+Private Const APP_NAME = "ModuleBridge"                 'Ó¦ÓÃÃû³Æ
+Private Const VERSION = "0.0.6"                         '°æ±¾
+Private Const THIS_PROJECT_NAME = "CAT_MENU" '"ModuleBridgeProject" '´ËÏîÄ¿Ãû
+Private Const USER_JSON_NAME = "user_data.json"         'Êı¾İ±£´æÎÄ¼şÃû
+Private Const SEPARATOR = "|"                           'Â·¾¶·Ö¸ô·û-VBA-JSON¶Ô²ß
+Private Const SOURCE_FOLDER_NAME = "Src"             'ÔÚCATVBAÄÚ´´½¨Ê±µÄÎÄ¼ş¼Ğ
+Private mVbe As Object                                  'VBA±à¼­Æ÷
+Private mUtil As Cls_VbaUltiliseLib                       '¹¤¾ßÀà
+Private mProjectLst As Collection                       'ÏîÄ¿ÁĞ±í
+Private mUserDict As Object                             'ÓÃ»§Êı¾İ×Öµä
+Private mJson As Cls_JsonConverter                       'Json½âÎöÆ÷
 Private Const mdlname As String = "Cls_VbaMdlMgr"
 Private Sub Class_Initialize()
     Set mUtil = New Cls_VbaUltiliseLib
@@ -26,18 +35,18 @@ Private Sub Class_Terminate()
     Call cleanUp_userdata
     save_json path, mUserDict
 End Sub
-'***å±æ€§***
-'åº”ç”¨æ ‡é¢˜
+'***ÊôĞÔ***
+'Ó¦ÓÃ±êÌâ
 Property Get Title() As String
     Title = APP_NAME & " Ver" & VERSION
 End Property
-'æ­¤é¡¹ç›®å
+'´ËÏîÄ¿Ãû
 Property Get project_name() As String
    project_name = THIS_PROJECT_NAME
 End Property
-'***æ–¹æ³•***
-'è·å–é¡¹ç›®
-'return:VBProjecté›†åˆ
+'***·½·¨***
+'»ñÈ¡ÏîÄ¿
+'return:VBProject¼¯ºÏ
 Function get_project_list() As Collection
     Dim lst As Collection
     Set lst = New Collection
@@ -47,8 +56,8 @@ Function get_project_list() As Collection
     Next
     Set get_project_list = lst
 End Function
-'è·å–é¡¹ç›®å
-'return:é¡¹ç›®å
+'»ñÈ¡ÏîÄ¿Ãû
+'return:ÏîÄ¿Ãû
 Function get_project_name_list() As Collection
     Dim lst As Collection
     Set lst = New Collection
@@ -58,9 +67,9 @@ Function get_project_name_list() As Collection
     Next
     Set get_project_name_list = lst
 End Function
-'è·å–é¡¹ç›®å†…çš„æ¨¡å—
-'param: projectIdx-é¡¹ç›®ç´¢å¼•
-'return: æ¨¡å—é›†åˆ
+'»ñÈ¡ÏîÄ¿ÄÚµÄÄ£¿é
+'param: projectIdx-ÏîÄ¿Ë÷Òı
+'return: Ä£¿é¼¯ºÏ
 Function get_module_list( _
         ByVal projectIdx As Long) As Collection
     Dim lst As Collection
@@ -78,9 +87,9 @@ Function get_module_list( _
         End If
     Next
 End Function
-'è·å–é¡¹ç›®å†…çš„æ¨¡å—å
-'param: projectIdx-é¡¹ç›®ç´¢å¼•
-'return: æ¨¡å—åé›†åˆ
+'»ñÈ¡ÏîÄ¿ÄÚµÄÄ£¿éÃû
+'param: projectIdx-ÏîÄ¿Ë÷Òı
+'return: Ä£¿éÃû¼¯ºÏ
 Function get_module_name_list( _
         ByVal projectIdx As Long) As Collection
     Dim lst As Collection
@@ -93,9 +102,9 @@ Function get_module_name_list( _
         End If
     Next
 End Function
-'è·å–æŒ‡å®šæ¨¡å—å†…å‡½æ•°ååˆ—è¡¨
-'param: comp-æ¨¡å—
-'return: å‡½æ•°åå­—ç¬¦ä¸²
+'»ñÈ¡Ö¸¶¨Ä£¿éÄÚº¯ÊıÃûÁĞ±í
+'param: comp-Ä£¿é
+'return: º¯ÊıÃû×Ö·û´®
 Private Function get_fanction_names( _
         ByVal comp As Object) As String
     Dim lst As Collection
@@ -115,12 +124,12 @@ Private Function get_fanction_names( _
         vbCrLf _
     )
 End Function
-'æ˜¯å¦ä¸ºvbaæ¨¡å—
-'vbext_ct_StdModule 1 æ ‡å‡†æ¨¡å—
-'vbext_ct_ClassModule 2 ç±»æ¨¡å—
+'ÊÇ·ñÎªvbaÄ£¿é
+'vbext_ct_StdModule 1 ±ê×¼Ä£¿é
+'vbext_ct_ClassModule 2 ÀàÄ£¿é
 'vbext_ct_MSForm 3 Microsoft Forms
-'vbext_ct_ActiveXDesigner 11 ActiveXè®¾è®¡å™¨
-'vbext_ct_Document 100 æ–‡æ¡£æ¨¡å—
+'vbext_ct_ActiveXDesigner 11 ActiveXÉè¼ÆÆ÷
+'vbext_ct_Document 100 ÎÄµµÄ£¿é
 Private Function is_target_module_type( _
         ByVal module As Object) As Boolean
     Select Case module.Type
@@ -130,9 +139,9 @@ Private Function is_target_module_type( _
             is_target_module_type = False
     End Select
 End Function
-'è·å–æ¨¡å—ä¿¡æ¯
-'param: projectIdx-é¡¹ç›®ç´¢å¼•
-'return: é¡¹ç›®çš„æ¦‚è¦ä¿¡æ¯
+'»ñÈ¡Ä£¿éĞÅÏ¢
+'param: projectIdx-ÏîÄ¿Ë÷Òı
+'return: ÏîÄ¿µÄ¸ÅÒªĞÅÏ¢
 Function get_module_info( _
         ByVal projectIdx As Long, _
         ByVal ModuleName As String) As String
@@ -147,7 +156,7 @@ Function get_module_info( _
         Set comp = proj.VBComponents(ModuleName)
     On Error GoTo 0
     If comp Is Nothing Then Exit Function
-    'é¡¹ç›®æ€»è¡Œæ•°
+    'ÏîÄ¿×ÜĞĞÊı
     Dim totalCharCount As Long
     totalCharCount = 0
     Dim compX As Object
@@ -155,36 +164,36 @@ Function get_module_info( _
         totalCharCount = totalCharCount + GetValidCharacterCount(compX)
     Next
     get_module_info = _
-        "é¡¹ç›®åç§°:" & proj.Name & vbCrLf & _
-        "æ€»ä½“æ­¥æ•°:" & totalCharCount & vbCrLf & _
-        "æ–‡ä»¶è·¯å¾„:" & proj.fileName & vbCrLf & _
-        "æ¨¡å—åç§°:" & ModuleName & "." & get_extension(comp) & vbCrLf & _
-        "æ¨¡å—æ­¥æ•°:" & GetValidCharacterCount(comp) & vbCrLf & _
-        "å‡½æ•°åˆ—è¡¨:" & vbCrLf & get_fanction_names(comp)
+        "ÏîÄ¿Ãû³Æ:" & proj.Name & vbCrLf & _
+        "×ÜÌå²½Êı:" & totalCharCount & vbCrLf & _
+        "ÎÄ¼şÂ·¾¶:" & proj.fileName & vbCrLf & _
+        "Ä£¿éÃû³Æ:" & ModuleName & "." & get_extension(comp) & vbCrLf & _
+        "Ä£¿é²½Êı:" & GetValidCharacterCount(comp) & vbCrLf & _
+        "º¯ÊıÁĞ±í:" & vbCrLf & get_fanction_names(comp)
 End Function
-'è·å–ç»„ä»¶é™¤å»æ³¨é‡Šéƒ¨åˆ†çš„å­—ç¬¦æ•°
-'param: vbComp-ç›®æ ‡ç»„ä»¶
+'»ñÈ¡×é¼ş³ıÈ¥×¢ÊÍ²¿·ÖµÄ×Ö·ûÊı
+'param: vbComp-Ä¿±ê×é¼ş
 Private Function GetValidCharacterCount( _
         ByVal vbComp As Object) As Long
     Dim codemod As Object ' CodeModule
     Dim totalChars As Long
     Dim i As Long
     Dim codeLine As String
-    ' è·å–CodeModuleå¯¹è±¡
+    ' »ñÈ¡CodeModule¶ÔÏó
     Set codemod = vbComp.CodeModule
     totalChars = 0
-    ' æ£€æŸ¥æ¯è¡Œå¹¶æ’é™¤æ³¨é‡Š
+    ' ¼ì²éÃ¿ĞĞ²¢ÅÅ³ı×¢ÊÍ
     For i = 1 To codemod.CountOfLines
         codeLine = VBA.Trim(codemod.lines(i, 1))
         If Left(codeLine, 1) <> "'" Then
             totalChars = totalChars + Len(codeLine)
         End If
     Next i
-    ' è¿”å›ç»“æœ
+    ' ·µ»Ø½á¹û
     GetValidCharacterCount = totalChars
 End Function
-'åˆ é™¤é¡¹ç›®å†…çš„vbaæ¨¡å—å¹¶å¯¼å…¥
-'param: projectIdx-é¡¹ç›®ç´¢å¼•
+'É¾³ıÏîÄ¿ÄÚµÄvbaÄ£¿é²¢µ¼Èë
+'param: projectIdx-ÏîÄ¿Ë÷Òı
 Sub import_project( _
         ByVal projectIdx As Long)
     Dim proj As Object
@@ -201,10 +210,10 @@ Sub import_project( _
     Call remove_modules(projectIdx)
     Call import_modules(proj, path)
 End Sub
-'æ ¹æ®é¡¹ç›®åè·å–æ–‡ä»¶å¤¹-å¦‚æœæ²¡æœ‰åˆ™åˆ›å»º
-'param: projectIdx-é¡¹ç›®ç´¢å¼•
-'param: parentDirPath-çˆ¶æ–‡ä»¶å¤¹è·¯å¾„
-'return: åˆ›å»ºçš„æ–‡ä»¶å¤¹è·¯å¾„
+'¸ù¾İÏîÄ¿Ãû»ñÈ¡ÎÄ¼ş¼Ğ-Èç¹ûÃ»ÓĞÔò´´½¨
+'param: projectIdx-ÏîÄ¿Ë÷Òı
+'param: parentDirPath-¸¸ÎÄ¼ş¼ĞÂ·¾¶
+'return: ´´½¨µÄÎÄ¼ş¼ĞÂ·¾¶
 Function get_dir_by_project_name( _
         ByVal projectIdx As Long, _
         ByVal parentDirPath As String) As String
@@ -222,9 +231,9 @@ Function get_dir_by_project_name( _
     End If
     get_dir_by_project_name = path
 End Function
-'å¯¼å…¥æ–‡ä»¶å¤¹å†…çš„æ–‡ä»¶
-'param: proj-é¡¹ç›®
-'param: dirPath-å¯¼å…¥çš„æ–‡ä»¶å¤¹è·¯å¾„
+'µ¼ÈëÎÄ¼ş¼ĞÄÚµÄÎÄ¼ş
+'param: proj-ÏîÄ¿
+'param: dirPath-µ¼ÈëµÄÎÄ¼ş¼ĞÂ·¾¶
 Private Sub import_modules( _
         ByVal proj As Object, _
         ByVal dirPath As String)
@@ -244,10 +253,10 @@ Private Sub import_modules( _
         On Error GoTo 0
     Next
 End Sub
-'è·å–æŒ‡å®šè·¯å¾„å†…æŒ‡å®šæ‰©å±•åçš„æ–‡ä»¶
-'param: path-æ–‡ä»¶å¤¹è·¯å¾„
-'param: targetExtensions-ç›®æ ‡æ‰©å±•å
-'return: æ–‡ä»¶è·¯å¾„é›†åˆ
+'»ñÈ¡Ö¸¶¨Â·¾¶ÄÚÖ¸¶¨À©Õ¹ÃûµÄÎÄ¼ş
+'param: path-ÎÄ¼ş¼ĞÂ·¾¶
+'param: targetExtensions-Ä¿±êÀ©Õ¹Ãû
+'return: ÎÄ¼şÂ·¾¶¼¯ºÏ
 Private Function get_target_file_path_list( _
         ByVal path As String, _
         ByVal targetExtensions As Variant) As Collection
@@ -267,8 +276,8 @@ Private Function get_target_file_path_list( _
         End If
     Next
 End Function
-'åˆ é™¤é¡¹ç›®å†…çš„vbaæ¨¡å—
-'param: projectIdx-é¡¹ç›®ç´¢å¼•
+'É¾³ıÏîÄ¿ÄÚµÄvbaÄ£¿é
+'param: projectIdx-ÏîÄ¿Ë÷Òı
 Private Sub remove_modules( _
         ByVal projectIdx As Long)
     Dim proj As Object
@@ -285,10 +294,10 @@ Private Sub remove_modules( _
         proj.VBComponents.Remove comp
     Next
 End Sub
-'å¯¼å‡ºé¡¹ç›®å†…çš„vbaæ¨¡å—
-'param: projectIdx-é¡¹ç›®ç´¢å¼•
-'param: dirPath-æ–‡ä»¶å¤¹è·¯å¾„
-'param: isOpen(opt)-æ˜¯å¦æ‰“å¼€?
+'µ¼³öÏîÄ¿ÄÚµÄvbaÄ£¿é
+'param: projectIdx-ÏîÄ¿Ë÷Òı
+'param: dirPath-ÎÄ¼ş¼ĞÂ·¾¶
+'param: isOpen(opt)-ÊÇ·ñ´ò¿ª?
 Sub export_project( _
         ByVal projectIdx As Long, _
         ByVal dirPath As String, _
@@ -308,21 +317,21 @@ Sub export_project( _
             fullPath = dirPath & "\" & comp.Name & "." & get_extension(comp)
             comp.Export fullPath
             If Not Err.Number = 0 Then
-                MsgBox "å¯¼å‡ºå¤±è´¥ï¼Œè¯·åˆ é™¤.gitä»¥å¤–çš„æ–‡ä»¶åé‡è¯•"
+                MsgBox "µ¼³öÊ§°Ü£¬ÇëÉ¾³ı.gitÒÔÍâµÄÎÄ¼şºóÖØÊÔ"
                 Exit Sub
             End If
         On Error GoTo 0
     Next
-    ' æ‰¹é‡è½¬æ¢ä¸ºUTF-8ï¼Œæ•ˆç‡æ›´é«˜ (User requested to disable conversion)
+    ' ÅúÁ¿×ª»»ÎªUTF-8£¬Ğ§ÂÊ¸ü¸ß (User requested to disable conversion)
     ' ConvertFolderToUtf8 dirPath
     update_userdata proj, dirPath
     If isOpen Then
         open_folder_dy_explorer dirPath
     End If
 End Sub
-'å¯¼å‡ºé¡¹ç›®å†…çš„vbaæ¨¡å—åˆ°CATVBAæ–‡ä»¶å¤¹å†…
-'param: projectIdx-é¡¹ç›®ç´¢å¼•
-'param: isOpen(opt)-æ˜¯å¦æ‰“å¼€?
+'µ¼³öÏîÄ¿ÄÚµÄvbaÄ£¿éµ½CATVBAÎÄ¼ş¼ĞÄÚ
+'param: projectIdx-ÏîÄ¿Ë÷Òı
+'param: isOpen(opt)-ÊÇ·ñ´ò¿ª?
 Sub export_project_child_folder( _
         ByVal projectIdx As Long, _
         Optional ByVal isOpen As Boolean = True)
@@ -340,8 +349,8 @@ Sub export_project_child_folder( _
     End If
     Call export_project(projectIdx, dirPath)
 End Sub
-'è¦†ç›–å¯¼å‡ºé¡¹ç›®å†…çš„vbaæ¨¡å—
-'param: projectIdx-é¡¹ç›®ç´¢å¼•
+'¸²¸Çµ¼³öÏîÄ¿ÄÚµÄvbaÄ£¿é
+'param: projectIdx-ÏîÄ¿Ë÷Òı
 Sub overwriting_project( _
         ByVal projectIdx As Long)
     Dim proj As Object
@@ -355,13 +364,13 @@ Sub overwriting_project( _
     dirPath = mUserDict(key)("path")
     Dim fso As Object
     Set fso = mUtil.GetFso()
-    'æ‰¾ä¸åˆ°çš„è¯åˆ é™¤å°±å¯ä»¥äº†å—ï¼Ÿ
+    'ÕÒ²»µ½µÄ»°É¾³ı¾Í¿ÉÒÔÁËÂğ£¿
     If Not fso.FolderExists(dirPath) Then Exit Sub
     Call remove_module_files(dirPath)
     Call export_project(projectIdx, dirPath)
 End Sub
-'ä»…æ‰“å¼€é¡¹ç›®æ–‡ä»¶å¤¹
-'param: projectIdx-é¡¹ç›®ç´¢å¼•
+'½ö´ò¿ªÏîÄ¿ÎÄ¼ş¼Ğ
+'param: projectIdx-ÏîÄ¿Ë÷Òı
 Sub open_folder( _
         ByVal projectIdx As Long)
     Dim proj As Object
@@ -375,14 +384,14 @@ Sub open_folder( _
     dirPath = mUserDict(key)("path")
     Dim fso As Object
     Set fso = mUtil.GetFso()
-    'æ‰¾ä¸åˆ°çš„è¯åˆ é™¤å°±å¯ä»¥äº†å—ï¼Ÿ
+    'ÕÒ²»µ½µÄ»°É¾³ı¾Í¿ÉÒÔÁËÂğ£¿
     If Not fso.FolderExists(dirPath) Then Exit Sub
     Call open_folder_dy_explorer(dirPath)
 End Sub
-'æ›´æ–°ç”¨æˆ·æ•°æ®
-'ç”±äºvba-jsonå¯¹"\\"çš„å¤„ç†ä¸å¥½ï¼Œæ‰€ä»¥æ›¿æ¢ä¸ºSEPARATOR
-'param: proj-é¡¹ç›®
-'param: path-ä¿å­˜ç›®å½•è·¯å¾„
+'¸üĞÂÓÃ»§Êı¾İ
+'ÓÉÓÚvba-json¶Ô"\\"µÄ´¦Àí²»ºÃ£¬ËùÒÔÌæ»»ÎªSEPARATOR
+'param: proj-ÏîÄ¿
+'param: path-±£´æÄ¿Â¼Â·¾¶
 Private Sub update_userdata( _
         ByVal proj As Object, _
         ByVal path As String)
@@ -398,13 +407,13 @@ Private Sub update_userdata( _
     mUserDict.Add key, info
     Call cleanUp_userdata
 End Sub
-'è·å–å¯¼å‡ºç”¨çš„æ‰©å±•å
+'»ñÈ¡µ¼³öÓÃµÄÀ©Õ¹Ãû
 'https://learn.microsoft.com/ja-jp/office/vba/language/reference/visual-basic-add-in-model/properties-visual-basic-add-in-model
-'vbext_ct_StdModule 1 æ ‡å‡†æ¨¡å—
-'vbext_ct_ClassModule 2 ç±»æ¨¡å—
+'vbext_ct_StdModule 1 ±ê×¼Ä£¿é
+'vbext_ct_ClassModule 2 ÀàÄ£¿é
 'vbext_ct_MSForm 3 Microsoft Forms
-'vbext_ct_ActiveXDesigner 11 ActiveXè®¾è®¡å™¨
-'vbext_ct_Document 100 æ–‡æ¡£æ¨¡å—
+'vbext_ct_ActiveXDesigner 11 ActiveXÉè¼ÆÆ÷
+'vbext_ct_Document 100 ÎÄµµÄ£¿é
 Private Function get_extension( _
         ByVal module As Object) As String
     Dim extension As String
@@ -420,7 +429,7 @@ Private Function get_extension( _
     End Select
     get_extension = extension
 End Function
-'åˆ é™¤æ¨¡å—æ–‡ä»¶
+'É¾³ıÄ£¿éÎÄ¼ş
 Private Sub remove_module_files( _
         ByVal dirPath As String)
     Dim fso As Object
@@ -442,11 +451,11 @@ Private Sub remove_module_files( _
             fso.DeleteFile path
         On Error GoTo 0
     Next
-    'ç­‰å¾…
+    'µÈ´ı
     Call mUtil.Wait(1)
 End Sub
-'è·å–æ´»åŠ¨é¡¹ç›®
-'return: æ­¤é¡¹ç›®å¯¹è±¡
+'»ñÈ¡»î¶¯ÏîÄ¿
+'return: ´ËÏîÄ¿¶ÔÏó
 Function get_this_project() As Object
     Set get_this_project = Nothing
     Dim thisProj As Object
@@ -458,22 +467,22 @@ Function get_this_project() As Object
         End If
     Next
 End Function
-'è·å–æ´»åŠ¨é¡¹ç›®æ–‡ä»¶å¤¹è·¯å¾„
-'return: æ­¤é¡¹ç›®çš„æ–‡ä»¶å¤¹è·¯å¾„
+'»ñÈ¡»î¶¯ÏîÄ¿ÎÄ¼ş¼ĞÂ·¾¶
+'return: ´ËÏîÄ¿µÄÎÄ¼ş¼ĞÂ·¾¶
 Private Function get_this_dir_path() As String
     get_this_dir_path = mUtil.GetFso().GetParentFolderName( _
         get_this_project().fileName _
     )
 End Function
-'é€šè¿‡èµ„æºç®¡ç†å™¨æ‰“å¼€æ–‡ä»¶å¤¹
-'param: dirPath-æ–‡ä»¶å¤¹è·¯å¾„
+'Í¨¹ı×ÊÔ´¹ÜÀíÆ÷´ò¿ªÎÄ¼ş¼Ğ
+'param: dirPath-ÎÄ¼ş¼ĞÂ·¾¶
 Private Sub open_folder_dy_explorer( _
         ByVal dirPath As String)
     On Error Resume Next
         shell "C:\Windows\Explorer.exe " & dirPath, vbNormalFocus
     On Error GoTo 0
 End Sub
-'è·å–ç”¨æˆ·æ•°æ®
+'»ñÈ¡ÓÃ»§Êı¾İ
 'return: dict
 Private Function get_user_data() As Object
     Dim path As String
@@ -489,7 +498,7 @@ Private Function get_user_data() As Object
     End If
     Set get_user_data = dict
 End Function
-'æ¸…ç†ç”¨æˆ·æ•°æ®
+'ÇåÀíÓÃ»§Êı¾İ
 Private Sub cleanUp_userdata()
     Dim fso As Object
     Set fso = mUtil.GetFso()
@@ -516,8 +525,8 @@ Continue:
         mUserDict.Remove key
     Next
 End Sub
-'é¡¹ç›®æ˜¯å¦æ›¾è¢«ä¿å­˜è¿‡
-'param: projectIdx-é¡¹ç›®ç´¢å¼•
+'ÏîÄ¿ÊÇ·ñÔø±»±£´æ¹ı
+'param: projectIdx-ÏîÄ¿Ë÷Òı
 Function has_user_data( _
         ByVal projectIdx As Long) As Boolean
     has_user_data = False
@@ -528,9 +537,9 @@ Function has_user_data( _
     If proj Is Nothing Then Exit Function
     has_user_data = mUserDict.Exists(Replace(proj.fileName, "\", SEPARATOR))
 End Function
-'å†™å…¥json
-'param: path-jsonæ–‡ä»¶è·¯å¾„
-'param: å†™å…¥çš„dict
+'Ğ´Èëjson
+'param: path-jsonÎÄ¼şÂ·¾¶
+'param: Ğ´ÈëµÄdict
 Private Sub save_json( _
         ByVal path As String, _
         ByVal dict As Object)
@@ -539,8 +548,8 @@ Private Sub save_json( _
         mJson.ConvertToJson(dict, 3) _
     )
 End Sub
-'è¯»å–json
-'param: path-jsonæ–‡ä»¶è·¯å¾„
+'¶ÁÈ¡json
+'param: path-jsonÎÄ¼şÂ·¾¶
 'return: dict
 Private Function load_json( _
         ByVal path As String) As Object
@@ -551,7 +560,7 @@ Private Function load_json( _
     Set load_json = dict
 End Function
 
-'æ‰¹é‡å°†æ–‡ä»¶å¤¹å†…çš„æ–‡ä»¶è½¬æ¢ä¸ºUTF-8ç¼–ç 
+'ÅúÁ¿½«ÎÄ¼ş¼ĞÄÚµÄÎÄ¼ş×ª»»ÎªUTF-8±àÂë
 Private Sub ConvertFolderToUtf8(ByVal dirPath As String)
     On Error Resume Next
     Dim wsh As Object
@@ -559,9 +568,9 @@ Private Sub ConvertFolderToUtf8(ByVal dirPath As String)
     If wsh Is Nothing Then Exit Sub
     
     Dim cmd As String
-    ' ä½¿ç”¨Shellæ‰§è¡ŒPowerShellå‘½ä»¤è¿›è¡Œæ‰¹é‡è½¬æ¢ (GB2312 -> UTF8)
-    ' æ•ˆç‡ä¼˜åŒ–ï¼šä¸€æ¬¡å¯åŠ¨å¤„ç†æ‰€æœ‰æ–‡ä»¶ï¼Œé¿å…åå¤åˆ›å»ºè¿›ç¨‹
-    ' ç¼–ç ä¿®æ­£ï¼šSystem.Text.UTF8Encoding($false) = UTF-8 without BOM
+    ' Ê¹ÓÃShellÖ´ĞĞPowerShellÃüÁî½øĞĞÅúÁ¿×ª»» (GB2312 -> UTF8)
+    ' Ğ§ÂÊÓÅ»¯£ºÒ»´ÎÆô¶¯´¦ÀíËùÓĞÎÄ¼ş£¬±ÜÃâ·´¸´´´½¨½ø³Ì
+    ' ±àÂëĞŞÕı£ºSystem.Text.UTF8Encoding($false) = UTF-8 without BOM
     cmd = "powershell -NoProfile -WindowStyle Hidden -Command ""$d='" & dirPath & "'; $enc = New-Object System.Text.UTF8Encoding($false); Get-ChildItem -Path $d -Include *.bas,*.cls,*.frm -Recurse | ForEach-Object { $c = [System.IO.File]::ReadAllText($_.FullName, [System.Text.Encoding]::GetEncoding(936)); [System.IO.File]::WriteAllText($_.FullName, $c, $enc) }"""
     
     ' 0 = Hide Window, True = Wait for completion
@@ -569,3 +578,11 @@ Private Sub ConvertFolderToUtf8(ByVal dirPath As String)
     Set wsh = Nothing
     On Error GoTo 0
 End Sub
+
+
+
+
+
+
+
+

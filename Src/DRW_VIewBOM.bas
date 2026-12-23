@@ -1,8 +1,9 @@
+Attribute VB_Name = "DRW_VIewBOM"
 '{GP:5}
 '{EP:DRW_create_BomTable}
-'{Caption:å›¾çº¸BOM}
-'{ControlTipText: åœ¨å›¾çº¸ä¸­é€‰æ‹©è§†å›¾åŽæ’å…¥äº§å“BOMï¼Œå¸¦åºå·}
-'{èƒŒæ™¯é¢œè‰²: 12648447}
+'{Caption:Í¼Ö½BOM}
+'{ControlTipText: ÔÚÍ¼Ö½ÖÐÑ¡ÔñÊÓÍ¼ºó²åÈë²úÆ·BOM£¬´øÐòºÅ}
+'{±³¾°ÑÕÉ«: 12648447}
 
 Private targetsheet
 Private drwDoc, osht, shts, oViews, Fct2, iformat(0 To 7), bfile, bcgView, mainview
@@ -13,7 +14,7 @@ Sub DRW_create_BomTable()
     Call m_init
 On Error Resume Next
 If drwDoc Is Nothing Then Exit Sub
-    Set bomview = KCL.SelectItem("è¯·é€‰æ‹©bomè§†å›¾", "DrawingView")
+    Set bomview = KCL.SelectItem("ÇëÑ¡ÔñbomÊÓÍ¼", "DrawingView")
         If bomview Is Nothing Then Exit Sub
     Set dprd = bomview.GenerativeBehavior.Document 'DrawingViewGenerativeBehavior/DrawingViewGenerativeBehavior
         If Not IsObj_T(dprd, "Product") Then Exit Sub
@@ -109,7 +110,7 @@ XLM.inject_ary bomary
 End Sub
 
 Function Parse2ary(lns)
-    Parse2ary = Split("") ' åˆå§‹åŒ–ä¸ºç©ºæ•°ç»„ä»¥é˜²ä¸‡ä¸€
+    Parse2ary = Split("") ' ³õÊ¼»¯Îª¿ÕÊý×éÒÔ·ÀÍòÒ»
     If lns.count = 0 Then Exit Function
     Dim tempArr, resultArr
     tempArr = ParseLineToArray(lns(1))
@@ -121,7 +122,7 @@ Function Parse2ary(lns)
         maxCol = UBound(tempArr) - LBound(tempArr) + 1
         If maxCol > colCount Then maxCol = colCount
         For j = 1 To maxCol
-            resultArr(i, j) = tempArr(j - 1) 'tempArr æ˜¯ 0-based
+            resultArr(i, j) = tempArr(j - 1) 'tempArr ÊÇ 0-based
         Next j
         For j = maxCol + 1 To colCount
              resultArr(i, j) = ""
@@ -157,3 +158,4 @@ Function ParseLineToArray(lineStr)
     Next k
     ParseLineToArray = arr
 End Function
+ 

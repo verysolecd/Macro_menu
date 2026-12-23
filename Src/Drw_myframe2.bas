@@ -1,37 +1,38 @@
-'%lb   mingcheng_assy_val    ,  XXåç§°  ,  90 , 40
-'%lb   cailiao_part_val     ,  XXææ–™  ,  90 ,  25
-'%lb   wuliaobianma_assy   ,  ç¼–ç     ,  53 ,  36
-'%lb   wuliaobianma_assy_val ,XXç‰©æ–™ç¼–ç , 25 ,  36
-'%lb   tuhao_assy  ,  å›¾å·    ,  53,  25
-'%lb   tuhao_assy_val  ,        XXå›¾å·  ,  25,  25
-'%lb   gongsimingcheng ,    æˆ‘ä»¬å…¬å¸    ,  25 ,  50
+Attribute VB_Name = "Drw_myframe2"
+'%lb   mingcheng_assy_val    ,  XXÃû³Æ  ,  90 , 40
+'%lb   cailiao_part_val     ,  XX²ÄÁÏ  ,  90 ,  25
+'%lb   wuliaobianma_assy   ,  ±àÂë    ,  53 ,  36
+'%lb   wuliaobianma_assy_val ,XXÎïÁÏ±àÂë, 25 ,  36
+'%lb   tuhao_assy  ,  Í¼ºÅ    ,  53,  25
+'%lb   tuhao_assy_val  ,        XXÍ¼ºÅ  ,  25,  25
+'%lb   gongsimingcheng ,    ÎÒÃÇ¹«Ë¾    ,  25 ,  50
 '%lb   gongsimingcheng_eng, OUR COMPANY CO.LTD, 25,46
-'%lb   tuyangbiaoji , å›¾æ ·æ ‡è®° ,  50 ,  15
-'%lb   tuyangbiaoji_assy_val   ,  xxå›¾æ ·  ,  50,  8
-'%lb   zhongliang_assy ,  é‡é‡    ,  30 ,  15
-'%lb   zhongliang_assy_val ,  XXé‡é‡  ,  30 ,  8
-'%lb   bili, æ¯”ä¾‹,10,15
-'%lb   bili_assy_val ,XXæ¯”ä¾‹, 10,8
-'%lb   gongxxzhang ,  å…±Xé¡µ   ,  45 ,  0
-'%lb   dixxzhang   ,  ç¬¬Xé¡µ   ,  15 , 0
-'%lb   pizhun  ,  æ‰¹     å‡†    ,  170 ,  0
-'%lb   shenhe  ,  å®¡     æ ¸    ,  170 ,  6
-'%lb   biaozhunhua , æ ‡å‡†åŒ–,     172 ,  12
-'%lb   gongyi  ,  å·¥     è‰º    ,  170,  18
-'%lb   jiaohe  ,  æ ¡     æ ¸    ,  170 ,  24
-'%lb   sheji   ,  è®¾     è®¡    ,  170 ,  30
-'%lb   biaoji  ,  æ ‡è®°    ,  174 ,  36
-'%lb   chushu  ,  å¤„æ•°    ,  166 ,  36
-'%lb genggaiwenjianhao,æ›´æ”¹å·,  156 , 36
-'%lb   qianzi  ,  ç­¾å­—    ,  138 ,  36
-'%lb   riqi    ,  æ—¥æœŸ    ,  126 ,  36
+'%lb   tuyangbiaoji , Í¼Ñù±ê¼Ç ,  50 ,  15
+'%lb   tuyangbiaoji_assy_val   ,  xxÍ¼Ñù  ,  50,  8
+'%lb   zhongliang_assy ,  ÖØÁ¿    ,  30 ,  15
+'%lb   zhongliang_assy_val ,  XXÖØÁ¿  ,  30 ,  8
+'%lb   bili, ±ÈÀı,10,15
+'%lb   bili_assy_val ,XX±ÈÀı, 10,8
+'%lb   gongxxzhang ,  ¹²XÒ³   ,  45 ,  0
+'%lb   dixxzhang   ,  µÚXÒ³   ,  15 , 0
+'%lb   pizhun  ,  Åú     ×¼    ,  170 ,  0
+'%lb   shenhe  ,  Éó     ºË    ,  170 ,  6
+'%lb   biaozhunhua , ±ê×¼»¯,     172 ,  12
+'%lb   gongyi  ,  ¹¤     ÒÕ    ,  170,  18
+'%lb   jiaohe  ,  Ğ£     ºË    ,  170 ,  24
+'%lb   sheji   ,  Éè     ¼Æ    ,  170 ,  30
+'%lb   biaoji  ,  ±ê¼Ç    ,  174 ,  36
+'%lb   chushu  ,  ´¦Êı    ,  166 ,  36
+'%lb genggaiwenjianhao,¸ü¸ÄºÅ,  156 , 36
+'%lb   qianzi  ,  Ç©×Ö    ,  138 ,  36
+'%lb   riqi    ,  ÈÕÆÚ    ,  126 ,  36
 
-' %UI Button btn_create åˆ›å»ºå›¾æ¡†
-' %UI Button btn_delete åˆ é™¤å›¾æ¡†
-' %UI Button btn_resize æ›´æ”¹å›¾æ¡†å°ºå¯¸
-' %UI Button btn_update æ›´æ–°å›¾æ¡†
+' %UI Button btn_create ´´½¨Í¼¿ò
+' %UI Button btn_delete É¾³ıÍ¼¿ò
+' %UI Button btn_resize ¸ü¸ÄÍ¼¿ò³ß´ç
+' %UI Button btn_update ¸üĞÂÍ¼¿ò
 
-'-----------è¯¥å›¾çº¸éœ€è¦å¤šå°‘å‰ç¼€ç±»å‹ï¼Ÿ----------
+'-----------¸ÃÍ¼Ö½ĞèÒª¶àÉÙÇ°×ºÀàĞÍ£¿----------
 'frame_border_
 'frame_title_block_
 'title_block_std_
@@ -81,20 +82,20 @@ m_RulerLength = 200
 
 Nb_check = 6
 Nb_rv = 5
-'æ­¤å¤„åˆ†ä¸º2ä¸ªå¤§åŒºåŸŸï¼ŒTitleBlockå’ŒRevisionBlock
+'´Ë´¦·ÖÎª2¸ö´óÇøÓò£¬TitleBlockºÍRevisionBlock
 Dim vleft, vtop
 vleft = -180
 vtop = 61
-'ä¸Šä¸‹
+'ÉÏÏÂ
     newLineH vleft + X0, X0, Y0, "TitleBlock_Frame_line_Bottom"
     newLineH vleft + X0, X0, vtop + Y0, "TitleBlock_Frame_line_Top"
-'å·¦å³
+'×óÓÒ
     newLineV vleft + X0, Y0, vtop + Y0, "TitleBlock_Frame_line_Left"
     newLineV X0, Y0, vtop + Y0, "TitleBlock_Frame_line_Right"
 
     tb_X = Array(0, -120, -60, -50, -40, -30, -20)
     tb_Y = Array(0, 6, 15, 20, 36, 46, 61)
-'å¤§section è¡Œ  titleblock_frame_line_
+'´ósection ĞĞ  titleblock_frame_line_
     For i = 1 To UBound(tb_Y)
         Select Case i
             Case 1, 4
@@ -103,26 +104,26 @@ vtop = 61
             newLineH tb_X(2) + X0, X0, tb_Y(i) + Y0, "TitleBlock_Frame_line_Row_" & i
         End Select
     Next
-'å¤§section åˆ—
+'´ósection ÁĞ
     newLineV tb_X(1) + X0, Y0, tb_Y(6) + Y0, "TitleBlock_Frame_line_Col_1"
     newLineV tb_X(2) + X0, Y0, tb_Y(6) + Y0, "TitleBlock_Frame_line_Col_2"
     newLineV tb_X(3) + X0, tb_Y(3) + Y0, tb_Y(5) + Y0, "TitleBlock_Frame_line_Col_3"
     newLineV tb_X(4) + X0, tb_Y(1) + Y0, tb_Y(3) + Y0, "TitleBlock_Frame_line_Col_4"
     newLineV tb_X(5) + X0, tb_Y(0) + Y0, tb_Y(1) + Y0, "TitleBlock_Frame_line_Col_5"
     newLineV tb_X(6) + X0, tb_Y(1) + Y0, tb_Y(3) + Y0, "TitleBlock_Frame_line_Col_6"
-'REVåŒºåŸŸ è¡Œ
+'REVÇøÓò ĞĞ
     Rev_x = Array(-180, -164, -148, -134)
-        For i = 2 To Nb_check 'REVåŒºåŸŸ è¡Œ
+        For i = 2 To Nb_check 'REVÇøÓò ĞĞ
             newLineH vleft + X0, tb_X(1) + X0, Y0 + m_checkRowHeight * i, "RevisionBlock_Line_row" & i
         Next
-        For i = 1 To UBound(Rev_x) 'REVåŒºåŸŸ åˆ—
+        For i = 1 To UBound(Rev_x) 'REVÇøÓò ÁĞ
             newLineV Rev_x(i) + X0, Y0, tb_Y(6) + Y0, "RevisionBlock_Line_Col_1"
         Next
-'RevåŒºåŸŸ è¡Œ
+'RevÇøÓò ĞĞ
         For i = 1 To Nb_rv - 1
            newLineH vleft + X0, tb_X(1) + X0, Y0 + tb_Y(4) + m_RevRowHeight * i, "RevisionBlock_Line_Row" & i
         Next
-'RevåŒºåŸŸ åˆ—
+'RevÇøÓò ÁĞ
         newLineV -172 + X0, 36 + Y0, tb_Y(6) + Y0, "RevisionBlock_Line_Col_1"
 End Sub
 Sub CATDrw_Creation(targetsheet)
@@ -244,14 +245,14 @@ End Sub
 Sub CATCreateTitleBlockStandard()
   Dim R1, R2, X(5), Y(7)
   R1 = 1: R2 = 2
-  X(1) = X0 - 110 + 2 'ä¸­å¿ƒçº¿å·¦ä¾§
-  X(2) = X(1) + 1.5   'æ¢¯å½¢å·¦ä¾§
-  X(3) = X(1) + 6   'æ¢¯å½¢å³ä¾§
+  X(1) = X0 - 110 + 2 'ÖĞĞÄÏß×ó²à
+  X(2) = X(1) + 1.5   'ÌİĞÎ×ó²à
+  X(3) = X(1) + 6   'ÌİĞÎÓÒ²à
   
-  X(4) = X(1) + 12  ' åœ†å¿ƒ
-  X(5) = X(1) + 15   'ä¸­å¿ƒçº¿å³ä¾§
+  X(4) = X(1) + 12  ' Ô²ĞÄ
+  X(5) = X(1) + 15   'ÖĞĞÄÏßÓÒ²à
   
-  Y(1) = Y0 + 3  'ä¸­å¿ƒ
+  Y(1) = Y0 + 3  'ÖĞĞÄ
   Y(2) = Y(1) + R1
   Y(3) = Y(1) + R2
   Y(4) = Y(1) + R2 + 0.6
@@ -453,9 +454,9 @@ Sub CATLinks()
       If Not itSheet.IsDetail Then
         curSheet = curSheet + 1
         oPagetext = "TitleBlock_Text_" & "gongxxzhang"
-        itSheet.Views.item(2).Texts.GetItem(oPagetext).text = "å…±" & CStr(nbSheet) & "é¡µ"
+        itSheet.Views.item(2).Texts.GetItem(oPagetext).text = "¹²" & CStr(nbSheet) & "Ò³"
          oPagetext = "TitleBlock_Text_" & "dixxzhang"
-        itSheet.Views.item(2).Texts.GetItem(oPagetext).text = "ç¬¬" & CStr(curSheet) & "é¡µ"
+        itSheet.Views.item(2).Texts.GetItem(oPagetext).text = "µÚ" & CStr(curSheet) & "Ò³"
       End If
     Next
   End If
@@ -534,7 +535,7 @@ Private Function ParseDec(ByVal code As String) As Object
     With regEx
         .Global = True
         .MultiLine = True
-        ' æ ¼å¼: ' %lb <ControlType> <ControlName> <Caption/Text>
+        ' ¸ñÊ½: ' %lb <ControlType> <ControlName> <Caption/Text>
         .Pattern = "^\s*'\s*%lb\s+\s*(\w+)\s*,\s*(.*)\s*,\s*(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)$"
     End With
     Dim lst, mdic
@@ -588,16 +589,16 @@ Sub CATCreateReference()
   text.Name = "Reference_" + m_MacroID
 End Sub
 Private Function getDecCode()
-    Dim COMObjectName$     ' è·å–VBAç‰ˆæœ¬å¯¹åº”çš„COMå¯¹è±¡åç§°
+    Dim COMObjectName$     ' »ñÈ¡VBA°æ±¾¶ÔÓ¦µÄCOM¶ÔÏóÃû³Æ
     #If VBA7 Then
         COMObjectName = "MSAPC.Apc.7.1"
     #ElseIf VBA6 Then
         COMObjectName = "MSAPC.Apc.6.2"
     #Else
-        MsgBox "ä¸æ”¯æŒå½“å‰VBAç‰ˆæœ¬", vbExclamation + vbOKOnly
+        MsgBox "²»Ö§³Öµ±Ç°VBA°æ±¾", vbExclamation + vbOKOnly
         Exit Function
     #End If
-    Dim Apc As Object: Set Apc = Nothing   ' è·å–APCå¯¹è±¡
+    Dim Apc As Object: Set Apc = Nothing   ' »ñÈ¡APC¶ÔÏó
     On Error Resume Next
         Set Apc = CreateObject(COMObjectName)
         Dim ExecPjt As Object: Set ExecPjt = Apc.ExecutingProject
@@ -605,9 +606,9 @@ Private Function getDecCode()
     On Error GoTo 0
     If mdl Is Nothing Then Exit Function
         Dim DecCnt
-        DecCnt = mdl.CountOfDeclarationLines ' è·å–å£°æ˜è¡Œæ•°
+        DecCnt = mdl.CountOfDeclarationLines ' »ñÈ¡ÉùÃ÷ĞĞÊı
         If DecCnt < 1 Then Exit Function
-        getDecCode = mdl.lines(1, DecCnt) ' è·å–å£°æ˜ä»£ç 
+        getDecCode = mdl.lines(1, DecCnt) ' »ñÈ¡ÉùÃ÷´úÂë
 End Function
 Private Function Initlst() As Object
     Set Initlst = CreateObject("System.Collections.ArrayList")
@@ -821,3 +822,5 @@ Dim nbtexts, i, notfound, wholename, leftText, refText
     CATCheckRef = 1
   End If
 End Function
+
+

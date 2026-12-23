@@ -1,57 +1,58 @@
+Attribute VB_Name = "OTH_OPenRR"
 ' ============================================
-' æ¨¡å—åŠŸèƒ½: ç»ˆæå®‰å…¨ä¿å­˜ç³»ç»Ÿ (çº¯å‡€ç‰ˆ - æ— å±æ€§æ³¨å…¥)
+' Ä£¿é¹¦ÄÜ: ÖÕ¼«°²È«±£´æÏµÍ³ (´¿¾»°æ - ÎŞÊôĞÔ×¢Èë)
 '
-' [å·¥ä½œåŸç† - çº¯æ–‡ä»¶å±æ€§æµ]
-' 1. åˆå§‹åŒ–: æ‰€æœ‰æ–‡ä»¶åœ¨ç¡¬ç›˜ä¸Šè¢«è®¾ä¸º [åªè¯»] -> æ— æ³•ä¿å­˜
-' 2. è§£é”: é€‰ä¸­æ–‡ä»¶åœ¨ç¡¬ç›˜ä¸Šè¢«è®¾ä¸º [å¯å†™] -> å”¯ä¸€å¯ä¿å­˜çš„ç‰¹å¾
-' 3. ä¿å­˜: æ‰«ææ‰€æœ‰æ‰“å¼€æ–‡æ¡£ï¼Œåªä¿å­˜é‚£äº› [å¯å†™] çš„æ–‡ä»¶
+' [¹¤×÷Ô­Àí - ´¿ÎÄ¼şÊôĞÔÁ÷]
+' 1. ³õÊ¼»¯: ËùÓĞÎÄ¼şÔÚÓ²ÅÌÉÏ±»ÉèÎª [Ö»¶Á] -> ÎŞ·¨±£´æ
+' 2. ½âËø: Ñ¡ÖĞÎÄ¼şÔÚÓ²ÅÌÉÏ±»ÉèÎª [¿ÉĞ´] -> Î¨Ò»¿É±£´æµÄÌØÕ÷
+' 3. ±£´æ: É¨ÃèËùÓĞ´ò¿ªÎÄµµ£¬Ö»±£´æÄÇĞ© [¿ÉĞ´] µÄÎÄ¼ş
 '
-' [åŒ…å«å®å‘½ä»¤]
-' 1. OpenProductReadOnly  : [æ¨è] æŒ‰é’®æ‰“å¼€æ–‡ä»¶ -> è‡ªåŠ¨å…¨é”
-' 2. InitializeSafetyLock : [è¡¥æ•‘] æ‹–æ‹½æ‰“å¼€å ->æ‰‹åŠ¨ç‚¹æ­¤å…¨é”
-' 3. UnlockSelection      : [ç¼–è¾‘] é€‰ä¸­é›¶ä»¶ -> è§£é” (ä»…ä¿®æ”¹æ–‡ä»¶å±æ€§ï¼Œä¸æ”¹æ¨¡å‹)
-' 4. CheckAndSaveUnlocked : [ä¿å­˜] å¼ºåˆ¶ä¿å­˜ (ä»…ä¿å­˜å¯å†™æ–‡ä»¶)
+' [°üº¬ºêÃüÁî]
+' 1. OpenProductReadOnly  : [ÍÆ¼ö] °´Å¥´ò¿ªÎÄ¼ş -> ×Ô¶¯È«Ëø
+' 2. InitializeSafetyLock : [²¹¾È] ÍÏ×§´ò¿ªºó ->ÊÖ¶¯µã´ËÈ«Ëø
+' 3. UnlockSelection      : [±à¼­] Ñ¡ÖĞÁã¼ş -> ½âËø (½öĞŞ¸ÄÎÄ¼şÊôĞÔ£¬²»¸ÄÄ£ĞÍ)
+' 4. CheckAndSaveUnlocked : [±£´æ] Ç¿ÖÆ±£´æ (½ö±£´æ¿ÉĞ´ÎÄ¼ş)
 ' ============================================
 Option Explicit
 
 ' ============================================
-' 1. å®‰å…¨æ‰“å¼€å…¥å£ (æ ‡å‡†åšæ³•)
-' åŠŸèƒ½: å¼¹å‡ºå¯¹è¯æ¡†é€‰æ‹©æ–‡ä»¶ -> åªè¯»æ‰“å¼€ -> è‡ªåŠ¨ä¸Šé”
+' 1. °²È«´ò¿ªÈë¿Ú (±ê×¼×ö·¨)
+' ¹¦ÄÜ: µ¯³ö¶Ô»°¿òÑ¡ÔñÎÄ¼ş -> Ö»¶Á´ò¿ª -> ×Ô¶¯ÉÏËø
 ' ============================================
 Private Const mdlname As String = "OTH_OPenRR"
 Sub OpenProductReadOnly()
     
-    ' 1. å¼¹å‡ºæ–‡ä»¶é€‰æ‹©æ¡†
+    ' 1. µ¯³öÎÄ¼şÑ¡Ôñ¿ò
     Dim filePath As String
-    filePath = CATIA.Application.FileSelectionBox("è¯·é€‰æ‹©è¦å®‰å…¨æ‰“å¼€çš„äº§å“", "*.CATProduct", CatFileSelectionModeOpen)
+    filePath = CATIA.Application.FileSelectionBox("ÇëÑ¡ÔñÒª°²È«´ò¿ªµÄ²úÆ·", "*.CATProduct", CatFileSelectionModeOpen)
     
-    If filePath = "" Then Exit Sub ' ç”¨æˆ·å–æ¶ˆ
+    If filePath = "" Then Exit Sub ' ÓÃ»§È¡Ïû
     
     On Error Resume Next
     
-    ' 2. ä»¥åªè¯»æ¨¡å¼æ‰“å¼€æ–‡æ¡£ (ReadOnly:=True)
+    ' 2. ÒÔÖ»¶ÁÄ£Ê½´ò¿ªÎÄµµ (ReadOnly:=True)
     Dim doc As Document
     Set doc = CATIA.Application.Documents.Open(filePath)
     
     If Err.Number <> 0 Then
-        MsgBox "æ‰“å¼€æ–‡ä»¶å¤±è´¥: " & Err.Description, vbCritical
+        MsgBox "´ò¿ªÎÄ¼şÊ§°Ü: " & Err.Description, vbCritical
         Err.Clear
         Exit Sub
     End If
     
-    ' 3. è‡ªåŠ¨ä¸Šç¡¬ç›˜é”
+    ' 3. ×Ô¶¯ÉÏÓ²ÅÌËø
     LockAllFiles_Internal
     
-    MsgBox "æ–‡ä»¶å·²å®‰å…¨æ‰“å¼€!" & vbCrLf & _
-           "çŠ¶æ€: [Sessionåªè¯»] + [ç¡¬ç›˜åªè¯»]" & vbCrLf & _
-           "æç¤º: ç°åœ¨çš„è§£é”æœºåˆ¶éå¸¸çº¯å‡€ï¼Œä¸ä¼šåœ¨å±æ€§ä¸­å†™å…¥ä»»ä½•æ ‡è®°ã€‚", vbInformation, "å®‰å…¨æ¨¡å¼å¯åŠ¨"
+    MsgBox "ÎÄ¼şÒÑ°²È«´ò¿ª!" & vbCrLf & _
+           "×´Ì¬: [SessionÖ»¶Á] + [Ó²ÅÌÖ»¶Á]" & vbCrLf & _
+           "ÌáÊ¾: ÏÖÔÚµÄ½âËø»úÖÆ·Ç³£´¿¾»£¬²»»áÔÚÊôĞÔÖĞĞ´ÈëÈÎºÎ±ê¼Ç¡£", vbInformation, "°²È«Ä£Ê½Æô¶¯"
 End Sub
 
 Sub InitializeSafetyLock()
     LockAllFiles_Internal
-    MsgBox "ã€å®‰å…¨ç³»ç»Ÿå·²æ¿€æ´»ã€‘" & vbCrLf & _
-           "æ‰€æœ‰æ–‡ä»¶éƒ½å·²å¼ºåˆ¶è®¾ä¸ºç¡¬ç›˜åªè¯»ã€‚" & vbCrLf & _
-           "ç³»ç»Ÿå·²å°±ç»ªï¼Œç­‰å¾…æ‚¨çš„è§£é”æŒ‡ä»¤ã€‚", vbInformation, "æ‰‹åŠ¨é”å®šå®Œæˆ"
+    MsgBox "¡¾°²È«ÏµÍ³ÒÑ¼¤»î¡¿" & vbCrLf & _
+           "ËùÓĞÎÄ¼ş¶¼ÒÑÇ¿ÖÆÉèÎªÓ²ÅÌÖ»¶Á¡£" & vbCrLf & _
+           "ÏµÍ³ÒÑ¾ÍĞ÷£¬µÈ´ıÄúµÄ½âËøÖ¸Áî¡£", vbInformation, "ÊÖ¶¯Ëø¶¨Íê³É"
 End Sub
 
 Sub LockAllFiles_Internal()
@@ -64,9 +65,9 @@ Sub LockAllFiles_Internal()
     
     For i = 1 To docs.count
         Set doc = docs.item(i)
-        If doc.fullname <> "" Then
-            ' å¼ºåˆ¶è®¾ä¸ºåªè¯»
-            SetAttr doc.fullname, vbReadOnly
+        If doc.FullName <> "" Then
+            ' Ç¿ÖÆÉèÎªÖ»¶Á
+            SetAttr doc.FullName, vbReadOnly
             Err.Clear
         End If
     Next i
@@ -76,7 +77,7 @@ Sub UnlockSelection()
     Dim sel As Selection
     Set sel = CATIA.Application.ActiveDocument.Selection
     If sel.count = 0 Then
-        MsgBox "è¯·å…ˆé€‰æ‹©è¦è§£é”çš„äº§å“æˆ–é›¶ä»¶!", vbExclamation
+        MsgBox "ÇëÏÈÑ¡ÔñÒª½âËøµÄ²úÆ·»òÁã¼ş!", vbExclamation
         Exit Sub
     End If
     Dim i As Integer
@@ -94,12 +95,12 @@ Sub UnlockSelection()
 
             Set doc = prod.ReferenceProduct.Parent
             If Not doc Is Nothing Then
-                docPath = doc.fullname
+                docPath = doc.FullName
                 If docPath <> "" Then
                     SetAttr docPath, vbNormal
                     If Err.Number = 0 Then
                         unlockedCount = unlockedCount + 1
-                       ' Debug.Print "å·²è§£é”(å˜æ›´ä¸ºå¯å†™): " & doc.Name
+                       ' Debug.Print "ÒÑ½âËø(±ä¸üÎª¿ÉĞ´): " & doc.Name
                     End If
                 End If
             End If
@@ -108,16 +109,16 @@ Sub UnlockSelection()
     Next i
     
     If unlockedCount > 0 Then
-        MsgBox "æˆåŠŸè§£é” " & unlockedCount & " ä¸ªæ–‡ä»¶ã€‚" & vbCrLf & _
-               "ç°åœ¨å®ƒæ˜¯ç¡¬ç›˜ä¸Šå”¯ä¸€çš„'å¯å†™'æ–‡ä»¶ï¼Œå¯ä»¥è¢«ä¿å­˜å®è¯†åˆ«ã€‚", vbInformation
+        MsgBox "³É¹¦½âËø " & unlockedCount & " ¸öÎÄ¼ş¡£" & vbCrLf & _
+               "ÏÖÔÚËüÊÇÓ²ÅÌÉÏÎ¨Ò»µÄ'¿ÉĞ´'ÎÄ¼ş£¬¿ÉÒÔ±»±£´æºêÊ¶±ğ¡£", vbInformation
     Else
-        MsgBox "æœªèƒ½è§£é”æ–‡ä»¶ã€‚è¯·ç¡®ä¿é€‰ä¸­çš„æ˜¯æœ‰æ•ˆçš„äº§å“èŠ‚ç‚¹ä¸”å·²ä¿å­˜è¿‡ã€‚", vbExclamation
+        MsgBox "Î´ÄÜ½âËøÎÄ¼ş¡£ÇëÈ·±£Ñ¡ÖĞµÄÊÇÓĞĞ§µÄ²úÆ·½ÚµãÇÒÒÑ±£´æ¹ı¡£", vbExclamation
     End If
 End Sub
 
 ' ============================================
-' 4. å¼ºåˆ¶ä¿å­˜ (æ ¸å¿ƒæ›´æ–° - çº¯å‡€è¯†åˆ«)
-' åŠŸèƒ½: æ‰«ææ‰€æœ‰æ–‡ä»¶ï¼Œåªä¿å­˜é‚£äº›ç¡¬ç›˜å±æ€§ä¸º"å¯å†™"çš„æ–‡æ¡£
+' 4. Ç¿ÖÆ±£´æ (ºËĞÄ¸üĞÂ - ´¿¾»Ê¶±ğ)
+' ¹¦ÄÜ: É¨ÃèËùÓĞÎÄ¼ş£¬Ö»±£´æÄÇĞ©Ó²ÅÌÊôĞÔÎª"¿ÉĞ´"µÄÎÄµµ
 ' ============================================
 Sub CheckAndSaveUnlocked()
     
@@ -134,47 +135,49 @@ Sub CheckAndSaveUnlocked()
     
     On Error Resume Next
     
-    ' éå†æ‰€æœ‰æ‰“å¼€çš„æ–‡æ¡£
+    ' ±éÀúËùÓĞ´ò¿ªµÄÎÄµµ
     For i = 1 To docs.count
         Set doc = docs.item(i)
         
-        ' ä»…å¤„ç†å·²ä¿å­˜è¿‡çš„ã€æœ‰è·¯å¾„çš„æ–‡ä»¶
-        If doc.fullname <> "" Then
-            ' è·å–æ–‡ä»¶å±æ€§
-            attr = GetAttr(doc.fullname)
+        ' ½ö´¦ÀíÒÑ±£´æ¹ıµÄ¡¢ÓĞÂ·¾¶µÄÎÄ¼ş
+        If doc.FullName <> "" Then
+            ' »ñÈ¡ÎÄ¼şÊôĞÔ
+            attr = GetAttr(doc.FullName)
             
-            ' ??? æ ¸å¿ƒåˆ¤æ–­ ???
-            ' æ£€æŸ¥æ–‡ä»¶æ˜¯å¦åŒ…å« vbReadOnly å±æ€§
-            ' å¦‚æœ (attr And vbReadOnly) ä¸º 0ï¼Œè¯´æ˜æ²¡æœ‰åªè¯»å±æ€§ -> å®ƒæ˜¯å¯å†™çš„(Unlocked)
+            ' ??? ºËĞÄÅĞ¶Ï ???
+            ' ¼ì²éÎÄ¼şÊÇ·ñ°üº¬ vbReadOnly ÊôĞÔ
+            ' Èç¹û (attr And vbReadOnly) Îª 0£¬ËµÃ÷Ã»ÓĞÖ»¶ÁÊôĞÔ -> ËüÊÇ¿ÉĞ´µÄ(Unlocked)
             If (attr And vbReadOnly) = 0 Then
                 
-                ' === æ ¸å¿ƒé€»è¾‘: çªç ´åªè¯»ä¿å­˜ ===
+                ' === ºËĞÄÂß¼­: Í»ÆÆÖ»¶Á±£´æ ===
                 If doc.ReadOnly Then
-                    ' å¦‚æœæ˜¯CATIAåªè¯»æ¨¡å¼æ‰“å¼€çš„ï¼Œå¿…é¡»ç”¨SaveAsè¦†ç›–åŸæ–‡ä»¶
-                    ' å› ä¸ºæˆ‘ä»¬è¿™ä¸€æ­¥ç¡®è®¤äº†ç¡¬ç›˜æ˜¯å¯å†™çš„ï¼Œæ‰€ä»¥SaveAsä¼šæˆåŠŸ
-                    doc.SaveAs doc.fullname
+                    ' Èç¹ûÊÇCATIAÖ»¶ÁÄ£Ê½´ò¿ªµÄ£¬±ØĞëÓÃSaveAs¸²¸ÇÔ­ÎÄ¼ş
+                    ' ÒòÎªÎÒÃÇÕâÒ»²½È·ÈÏÁËÓ²ÅÌÊÇ¿ÉĞ´µÄ£¬ËùÒÔSaveAs»á³É¹¦
+                    doc.SaveAs doc.FullName
                 Else
-                    ' å¦‚æœæ˜¯æ­£å¸¸æ¨¡å¼ï¼Œç›´æ¥Save
+                    ' Èç¹ûÊÇÕı³£Ä£Ê½£¬Ö±½ÓSave
                     doc.Save
                 End If
                 
                 If Err.Number = 0 Then
                     savedCount = savedCount + 1
-                   ' Debug.Print "å·²ä¿å­˜: " & doc.Name
+                   ' Debug.Print "ÒÑ±£´æ: " & doc.Name
                 Else
-                  '  Debug.Print "ä¿å­˜å¤±è´¥: " & doc.Name & " - " & Err.Description
+                  '  Debug.Print "±£´æÊ§°Ü: " & doc.Name & " - " & Err.Description
                     Err.Clear
                 End If
                 
             Else
-                Debug.Print "è·³è¿‡(åªè¯»ä¿æŠ¤ä¸­): " & doc.Name
+                Debug.Print "Ìø¹ı(Ö»¶Á±£»¤ÖĞ): " & doc.Name
             End If
         End If
     Next i
     
     If savedCount > 0 Then
-        MsgBox "ä¿å­˜å®Œæˆ!" & vbCrLf & "æˆåŠŸä¿å­˜ " & savedCount & " ä¸ªæ–‡ä»¶(è¿™äº›æ–‡ä»¶åœ¨ç¡¬ç›˜ä¸Šæ˜¯å¯å†™çŠ¶æ€)ã€‚", vbInformation
+        MsgBox "±£´æÍê³É!" & vbCrLf & "³É¹¦±£´æ " & savedCount & " ¸öÎÄ¼ş(ÕâĞ©ÎÄ¼şÔÚÓ²ÅÌÉÏÊÇ¿ÉĞ´×´Ì¬)¡£", vbInformation
     Else
-        MsgBox "æ²¡æœ‰ä¿å­˜ä»»ä½•æ–‡ä»¶ã€‚" & vbCrLf & "åŸå› ï¼šæ‰€æœ‰æ–‡ä»¶åœ¨ç¡¬ç›˜ä¸Šéƒ½æ˜¯åªè¯»çš„(æœªè§£é”)ã€‚", vbExclamation
+        MsgBox "Ã»ÓĞ±£´æÈÎºÎÎÄ¼ş¡£" & vbCrLf & "Ô­Òò£ºËùÓĞÎÄ¼şÔÚÓ²ÅÌÉÏ¶¼ÊÇÖ»¶ÁµÄ(Î´½âËø)¡£", vbExclamation
     End If
 End Sub
+
+

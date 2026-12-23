@@ -1,30 +1,43 @@
+Attribute VB_Name = "MDL_addsheetgeo"
 
 '{GP:4}
-'{Ep:sheetgeo_Tree}
-'{Caption:é’£é‡‘å‡ ä½•é›†}
-'{ControlTipText:åˆ›å»ºåŸºäºæ¨¡æ¿çš„å‡ ä½•æ ‘}
+'{Ep:CATmain}
+'{Caption:îÓ½ğ¼¸ºÎ¼¯}
+'{ControlTipText:´´½¨»ùÓÚÄ£°åµÄ¼¸ºÎÊ÷}
 '{BackColor:}
 
 Option Explicit
 
-Private m_Doc        As Document
-Private m_workPrtDoc As PartDocument
-Private m_prt        As part
-Private m_sel        As Selection
+Private m_Doc        As Document       ' µ±Ç°¼¤»îÎÄµµ
+Private m_workPrtDoc As PartDocument   ' µ±Ç°¼¤»îµÄÁã¼şÎÄµµ
+Private m_prt        As part           ' µ±Ç°¼¤»îµÄPart¶ÔÏó
+Private m_Sel        As Selection      ' Ñ¡Ôñ¼¯¶ÔÏó
+
+Private Const m_PWC_PATH As String = "D:\catia\ENV\CAA\B30\Templates\catas\PWCs.CATPart"
+Private Const m_PWC_NAME As String = "GEO_sheet"
+
 Private Const mdlname As String = "MDL_addsheetgeo"
 
-Sub sheetgeo_Tree()
-    If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_sel) Then Exit Sub
-    On Error GoTo ErrHandler
+Sub CATmain()
 
+    If Not KCL.isExists(m_PWC_PATH) Then
+        sheetgeo_VB
+    Else
+        Cr_sheetGEO_from_PWC
+    End If
+
+End Sub
+
+Sub sheetgeo_VB()
+    If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_Sel) Then Exit Sub
+    On Error GoTo ErrHandler
     Dim rootHBs As HybridBodies: Set rootHBs = m_prt.HybridBodies
     Dim mainGeo As HybridBody
-
-    ' 2. åˆ›å»ºä¸»å‡ ä½•é›†
+    ' 2. ´´½¨Ö÷¼¸ºÎ¼¯
     Set mainGeo = rootHBs.Add()
     mainGeo.Name = "GEO_sheet"
 
-    ' 3. æ‰¹é‡åˆ›å»ºä¸€çº§å·¥è‰ºå‡ ä½•é›†
+    ' 3. ÅúÁ¿´´½¨Ò»¼¶¹¤ÒÕ¼¸ºÎ¼¯
     Dim lv1Names As Variant
     lv1Names = Array("01_Profile", "02_Ribs", "03_Assy", "04_trim", "05_Pierce", "06_final part")
 
@@ -36,7 +49,7 @@ Sub sheetgeo_Tree()
         hbItem.Name = CStr(lv1Names(i))
     Next i
 
-    ' 4. æ‰¹é‡åˆ›å»ºäºŒçº§å·¥åºå­å‡ ä½•é›†
+    ' 4. ÅúÁ¿´´½¨¶ş¼¶¹¤Ğò×Ó¼¸ºÎ¼¯
     AddSubGeoSets subHBs.item("01_Profile"), "FA_", 3
     AddSubGeoSets subHBs.item("04_trim"), "TR_", 3
     AddSubGeoSets subHBs.item("05_Pierce"), "PI_", 3
@@ -46,10 +59,10 @@ Sub sheetgeo_Tree()
     Exit Sub
 
 ErrHandler:
-    MsgBox "åˆ›å»ºå‡ ä½•æ ‘æ—¶å‘ç”Ÿé”™è¯¯ï¼š" & Err.Description, vbCritical, "é”™è¯¯"
+    MsgBox "´´½¨¼¸ºÎÊ÷Ê±·¢Éú´íÎó£º" & Err.Description, vbCritical, "´íÎó"
 End Sub
 
-' --- è¾…åŠ©å‡½æ•°ï¼šæ‰¹é‡ç”Ÿæˆå¸¦ç¼–å·çš„å­å‡ ä½•é›† ---
+' --- ¸¨Öúº¯Êı£ºÅúÁ¿Éú³É´ø±àºÅµÄ×Ó¼¸ºÎ¼¯ ---
 Private Sub AddSubGeoSets(ByVal parentHB As HybridBody, ByVal prefix As String, ByVal cnt As Long)
     Dim children As HybridBodies: Set children = parentHB.HybridBodies
     Dim idx As Long, subHB As HybridBody
@@ -58,3 +71,95 @@ Private Sub AddSubGeoSets(ByVal parentHB As HybridBody, ByVal prefix As String, 
         subHB.Name = prefix & Format$(idx, "00")
     Next idx
 End Sub
+
+Public Sub Cr_sheetGEO_from_PWC()
+    If Not KCL.CanExecute("PartDocument,ProductDocument") Then Exit Sub
+    If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_Sel) Then
+        MsgBox "Î´¼ì²âµ½¹¤×÷Áã¼ş£¡Çë´ò¿ªµ¥¸öÁã¼ş£¬»òÔÚ×Ü³ÉÖĞË«»÷¼¤»îÄ¿±êÁã¼şºóÔÙÔËĞĞ¡£", vbExclamation, "ÌáÊ¾"
+        Exit Sub
+    End If
+
+    If Not KCL.isExists(m_PWC_PATH) Then
+        MsgBox "ÕÒ²»µ½Ä£°åÎÄ¼ş£º" & vbCrLf & m_PWC_PATH, vbCritical, "Â·¾¶´íÎó"
+        Exit Sub
+    End If
+
+    ' 1. ·À³åÍ»¼ì²é£ºÈ·±£Ä£°åÎÄ¼şÎ´ÔÚµ±Ç° CATIA »á»°ÖĞ´ò¿ª
+    CloseTemplateIfOpened m_PWC_PATH
+
+    Dim factory As InstanceFactory
+    Dim oInst As AnyObject
+
+    On Error GoTo ErrHandler
+    KCL.CatiaFreeze True
+
+    ' 2. ½«¹¤×÷¶ÔÏóÉèÎª MainBody£¨PartBody£©£¬ÊµÀı»¯Ê±¶¥¼¶¼¸ºÎÍ¼ĞÎ¼¯»á×Ô¶¯Õ¹¿ªÔÚ Part ¸ùÄ¿Â¼ÏÂ
+    Dim rootHBs As HybridBodies: Set rootHBs = m_prt.HybridBodies
+    Dim mainGeo As HybridBody
+    Set mainGeo = rootHBs.Add()
+    mainGeo.Name = "GEO_sheet"
+    m_prt.InWorkObject = mainGeo
+
+    Set factory = m_prt.GetCustomerFactory("InstanceFactory")
+    On Error Resume Next
+    factory.EndInstanceFactory
+    Err.Clear
+
+    ' 3. ¼ÓÔØ PowerCopy Ä£°å
+    On Error GoTo FactoryLoadErr
+    factory.BeginInstanceFactory m_PWC_NAME, m_PWC_PATH
+
+    ' 4. Ö´ĞĞÊµÀı»¯£¨PowerCopy ÎŞĞèÇÒ²»ÄÜÉèÖÃ InstantiationMode£©
+    On Error GoTo ErrHandler
+    factory.BeginInstantiate
+    Set oInst = factory.Instantiate
+    factory.EndInstantiate
+    factory.EndInstanceFactory
+
+    m_prt.Update
+    KCL.CatiaFreeze False
+    CleanupRefs
+    ' MsgBox "½á¹¹Ê÷Ä£°å [" & m_PWC_NAME & "] ÊµÀı»¯Íê³É£¡", vbInformation, "Íê³É"
+    Exit Sub
+
+FactoryLoadErr:
+    Dim fErrDesc As String: fErrDesc = Err.Description
+    On Error Resume Next
+    factory.EndInstanceFactory
+    KCL.CatiaFreeze False
+    CleanupRefs
+    MsgBox "ÎŞ·¨¼ÓÔØ pwc Ä£°å [" & m_PWC_NAME & "]£º" & vbCrLf & fErrDesc, vbCritical, "Ä£°å¼ÓÔØ´íÎó"
+    Exit Sub
+
+ErrHandler:
+    Dim errDesc As String: errDesc = Err.Description
+    On Error Resume Next
+    factory.EndInstantiate
+    factory.EndInstanceFactory
+    KCL.CatiaFreeze False
+    CleanupRefs
+    MsgBox "ÊµÀı»¯ [" & m_PWC_NAME & "] Ê§°Ü£º" & errDesc & vbCrLf & _
+           "ÇëÈ·ÈÏÄ£°åÎÄ¼şÖĞÊÇ·ñ´æÔÚÃûÎª [" & m_PWC_NAME & "] µÄ PowerCopy¡£", vbCritical, "ÔËĞĞ´íÎó"
+End Sub
+
+' --- ÊÍ·ÅÄ£¿é¼¶ÎÄµµ¶ÔÏóÒıÓÃ ---
+Private Sub CleanupRefs()
+    Set m_Sel = Nothing
+    Set m_prt = Nothing
+    Set m_workPrtDoc = Nothing
+    Set m_Doc = Nothing
+End Sub
+
+' --- ¼ì²é²¢¾²Ä¬¹Ø±ÕÒÑ´ò¿ªµÄÄ£°åÎÄ¼ş£¬·ÀÖ¹ InstanceFactory ³åÍ» ---
+Private Sub CloseTemplateIfOpened(ByVal sPath As String)
+    On Error Resume Next
+    Dim doc As Document
+    For Each doc In CATIA.Documents
+        If StrComp(doc.FullName, sPath, vbTextCompare) = 0 Then
+            doc.Close
+            Exit For
+        End If
+    Next doc
+    On Error GoTo 0
+End Sub
+
