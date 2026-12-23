@@ -291,7 +291,7 @@ Private Sub LvMg()
         lvVal = lvArr(i, 1)
         If IsNumeric(lvVal) And Not IsEmpty(lvVal) Then
             ws.rows(i + 1).OutlineLevel = CLng(lvVal)
-            ws.Cells(i + 1, 2).IndentLevel = CLng(lvVal)
+            ws.Cells(i + 1, 2).indentLevel = CLng(lvVal)
         End If
     Next i
 End Sub

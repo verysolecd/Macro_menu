@@ -17,7 +17,7 @@ Attribute VB_Name = "MDL_eleRename"
 ' %UI txtbox txtname  Vbnull
 ' %UI Button bodyReName  实体重命名
 ' %UI Button hybodyReName shape重命名
-' %UI Button HBReName  几何图形集重命名
+' %UI Button HBReName  子shape重命名
 ' %UI Button btncancel  取消
 
 Option Explicit

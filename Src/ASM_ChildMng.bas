@@ -6,8 +6,8 @@ Attribute VB_Name = "ASM_ChildMng"
 '{ControlTipText: 复制黏贴和删除子产品}
 '{BackColor:}
 '------控件信息------------------------------
-' %UI Label lbL_tip 点击功能后,依次选择源产品→目标产品
-' %UI Button btn_leafcopy 复制所有leaf
+
+' %UI Button btn_leafcopy 复制所有leaf //点击功能后,依次选择源产品→目标产品
 ' %UI Button btn_copy 复制后黏贴
 ' %UI Button btn_delete 删除子件
 ' %UI Button btn_cancel 取消
