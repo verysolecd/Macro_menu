@@ -1,16 +1,15 @@
-Attribute VB_Name = "MDL_BdyDel"
 '{GP:4}
 '{Ep:delwithBody}
-'{Caption:ÊµÌå´¦Àí}
-'{ControlTipText:ÊµÌå¸´ÖÆ¡¢ÖØĞÄ´´½¨ÓëÅúÁ¿É¾³ı}
+'{Caption:å®ä½“å¤„ç†}
+'{ControlTipText:å®ä½“å¤åˆ¶ã€é‡å¿ƒåˆ›å»ºä¸æ‰¹é‡åˆ é™¤}
 '{BackColor:}
 
-'%Title ÊµÌåÅúÁ¿´¦Àí
-' %UI @H CheckBox chk_bysel    °´Ñ¡ÖĞÊµÌåÉ¸Ñ¡(Í¬Ìå»ı) [False]
-' %UI @V Button   btn_copy     ¸´ÖÆÊµÌå
-' %UI @H Button   btn_COG      ´´½¨ÊµÌåÖØĞÄ
-' %UI @V Button   btn_delbysel É¾³ıÍ¬Ìå»ıÊµÌå
-' %UI @H Button   btn_delrecur É¾³ıÊµÌå(º¬×Ó¼¶)
+'%Title å®ä½“æ‰¹é‡å¤„ç†
+' %UI @H CheckBox chk_bysel    æŒ‰é€‰ä¸­ç­›é€‰(åŒä½“ç§¯) [False]
+' %UI @V Button   btn_copy     å¤åˆ¶å®ä½“
+' %UI @V Button   btn_COG      åˆ›å»ºå®ä½“é‡å¿ƒ
+' %UI @V Button   btn_delbysel åˆ é™¤åŒä½“ç§¯å®ä½“
+' %UI @V Button   btn_delrecur åˆ é™¤å®ä½“(å«å­çº§)
 
 Option Explicit
 
@@ -31,7 +30,7 @@ Sub delwithBody()
     mWD.ShowToolbar mdlname
 End Sub
 
-' === ¶ÀÁ¢°´Å¥»Øµ÷ ===
+' === ç‹¬ç«‹æŒ‰é’®å›è°ƒ ===
 Sub btn_COG_click()
     If Not initVar() Then Exit Sub
     Dim picklst As Object: Set picklst = ResolveTargetBodies(getBysel())
@@ -49,14 +48,14 @@ Sub btn_copy_click()
         m_Sel.Add itm
     Next itm
     m_Sel.Copy
-    MsgBox "ÒÑ¸´ÖÆ " & picklst.count & " ¸öÊµÌåµ½¼ôÌù°å¡£", vbInformation, "Íê³É"
+    MsgBox "å·²å¤åˆ¶ " & picklst.count & " ä¸ªå®ä½“åˆ°å‰ªè´´æ¿ã€‚", vbInformation, "å®Œæˆ"
 End Sub
 
 Sub btn_delbysel_click()
     If Not initVar() Then Exit Sub
     Dim picklst As Object: Set picklst = ResolveTargetBodies(True)
     If picklst Is Nothing Or picklst.count = 0 Then Exit Sub
-    If MsgBox("½«É¾³ı " & picklst.count & " ¸öÍ¬Ìå»ıÊµÌå£¬È·ÈÏ£¿", vbYesNo + vbExclamation, "È·ÈÏÉ¾³ı") <> vbYes Then Exit Sub
+    If MsgBox("å°†åˆ é™¤ " & picklst.count & " ä¸ªåŒä½“ç§¯å®ä½“ï¼Œç¡®è®¤ï¼Ÿ", vbYesNo + vbExclamation, "ç¡®è®¤åˆ é™¤") <> vbYes Then Exit Sub
     delinlst picklst
 End Sub
 
@@ -68,11 +67,11 @@ Sub btn_delrecur_click()
     Dim visited As Object: Set visited = KCL.InitDic()
     Dim del_lst As Object: Set del_lst = recurBD2lst(bdysel, visited)
     If del_lst Is Nothing Or del_lst.count = 0 Then Exit Sub
-    If MsgBox("½«É¾³ı " & del_lst.count & " ¸öÊµÌå(º¬×Ó¼¶)£¬È·ÈÏ£¿", vbYesNo + vbExclamation, "È·ÈÏÉ¾³ı") <> vbYes Then Exit Sub
+    If MsgBox("å°†åˆ é™¤ " & del_lst.count & " ä¸ªå®ä½“(å«å­çº§)ï¼Œç¡®è®¤ï¼Ÿ", vbYesNo + vbExclamation, "ç¡®è®¤åˆ é™¤") <> vbYes Then Exit Sub
     delinlst del_lst
 End Sub
 
-' === ºËĞÄÉ¸Ñ¡Óë¸¨ÖúÂß¼­ ===
+' === æ ¸å¿ƒç­›é€‰ä¸è¾…åŠ©é€»è¾‘ ===
 Private Function getBysel() As Boolean
     getBysel = False
     If mWD Is Nothing Then Exit Function
@@ -88,7 +87,7 @@ Private Function GetSingleSelectedBody() As Object
             Exit Function
         End If
     End If
-    Set GetSingleSelectedBody = KCL.SelectItem("ÇëÑ¡ÔñÄ¿±êÊµÌå (Body)", "Body")
+    Set GetSingleSelectedBody = KCL.SelectItem("è¯·é€‰æ‹©ç›®æ ‡å®ä½“ (Body)", "Body")
 End Function
 
 Private Function ResolveTargetBodies(ByVal filterByVol As Boolean) As Object
@@ -136,7 +135,7 @@ Private Function getpicklst(ByVal mlst As Object, Optional ByVal iType As String
     Next itm
 End Function
 
-' === ¸ßĞÔÄÜÅúÁ¿´´½¨ÖØĞÄµã ===
+' === é«˜æ€§èƒ½æ‰¹é‡åˆ›å»ºé‡å¿ƒç‚¹ ===
 Private Sub CreateCOGby(ByVal lst As Object)
     On Error GoTo ErrHandler
     KCL.CatiaFreeze True
@@ -161,12 +160,12 @@ Private Sub CreateCOGby(ByVal lst As Object)
 
     m_prt.Update
     KCL.CatiaFreeze False
-    MsgBox "ÖØĞÄµã´´½¨Íê³É£¡¹²Éú³É " & okCnt & " ¸öµã£¨Î»ÓÚ cog_bodies ¼¸ºÎ¼¯£©¡£", vbInformation, "Íê³É"
+    MsgBox "é‡å¿ƒç‚¹åˆ›å»ºå®Œæˆï¼å…±ç”Ÿæˆ " & okCnt & " ä¸ªç‚¹ï¼ˆä½äº cog_bodies å‡ ä½•é›†ï¼‰ã€‚", vbInformation, "å®Œæˆ"
     Exit Sub
 
 ErrHandler:
     KCL.CatiaFreeze False
-    MsgBox "´´½¨ÖØĞÄµãÊ§°Ü£º" & Err.Description, vbCritical, "´íÎó"
+    MsgBox "åˆ›å»ºé‡å¿ƒç‚¹å¤±è´¥ï¼š" & Err.Description, vbCritical, "é”™è¯¯"
 End Sub
 
 Private Function GetBodyCOG(ByVal oBody As body, ByRef arrCoord() As Double) As Boolean
@@ -180,7 +179,7 @@ Private Function GetBodyCOG(ByVal oBody As body, ByRef arrCoord() As Double) As 
     On Error GoTo 0
 End Function
 
-' === ´øÈ¥ÖØ±£»¤µÄµİ¹éÊÕ¼¯×Ó¼¶ÊµÌå ===
+' === å¸¦å»é‡ä¿æŠ¤çš„é€’å½’æ”¶é›†å­çº§å®ä½“ ===
 Private Function recurBD2lst(ByVal bd As body, ByRef visited As Object, Optional ByRef lst As Object = Nothing) As Object
     If lst Is Nothing Then Set lst = KCL.Initlst()
     Dim key As String: key = KCL.GetInternalName(bd)
@@ -234,7 +233,6 @@ Private Function initVar() As Boolean
     initVar = True
     Exit Function
 ErrHandler:
-    MsgBox "³õÊ¼»¯Ê§°Ü£º" & Err.Description, vbExclamation
+    MsgBox "åˆå§‹åŒ–å¤±è´¥ï¼š" & Err.Description, vbExclamation
     Err.Clear
 End Function
-

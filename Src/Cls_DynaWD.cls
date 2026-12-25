@@ -1,52 +1,43 @@
-VERSION 1.0 CLASS
-BEGIN
-  MultiUse = -1  'True
-END
-Attribute VB_Name = "Cls_DynaWD"
-Attribute VB_GlobalNameSpace = False
-Attribute VB_Creatable = False
-Attribute VB_PredeclaredId = False
-Attribute VB_Exposed = False
 ''===========================================================================
 '' Cls_DynaWD
-'' Í³Ò»µÄ¶¯Ì¬ UI ÒıÇæ ¡ª¡ª µ¥Èë¿Ú¹éÒ»»¯ÅäÖÃ¡¢Á÷Ê½Íø¸ñ²¼¾Ö¡¢ÊÂ¼ş°ó¶¨Óë½á¹û»ØÊÕ
+'' ç»Ÿä¸€çš„åŠ¨æ€ UI å¼•æ“ â€”â€” å•å…¥å£å½’ä¸€åŒ–é…ç½®ã€æµå¼ç½‘æ ¼å¸ƒå±€ã€äº‹ä»¶ç»‘å®šä¸ç»“æœå›æ”¶
 ''===========================================================================
 ''
-'' ¡¾1. Ä£¿éÍ·²¿×¢ÊÍÅäÖÃ¸ñÊ½¡¿
-''   ±êÌâ¸ñÊ½: ' %Title <´°Ìå±êÌâ>
-''   ¿Ø¼ş¸ñÊ½: ' [@H|@V] %UI <Type> <Name> [Caption] [#HexColor] [[DefaultVal]] [// TipText]
+'' ã€1. æ¨¡å—å¤´éƒ¨æ³¨é‡Šé…ç½®æ ¼å¼ã€‘
+''   æ ‡é¢˜æ ¼å¼: ' %Title <çª—ä½“æ ‡é¢˜>
+''   æ§ä»¶æ ¼å¼: ' [@H|@V] %UI <Type> <Name> [Caption] [#HexColor] [[DefaultVal]] [// TipText]
 ''
-''   ·½Ïò±ê¼Ç (ĞĞÊ×¿ÉÑ¡):
-''     @H : µ±Ç°¿Ø¼şÅÅ°æºó²»»»ĞĞ£¬ÏÂÒ»¸ö¿Ø¼ş½ôËæÆäºóË®Æ½ÅÅÁĞ
-''     @V : µ±Ç°¿Ø¼şÅÅ°æºóÁ¢¼´»»ĞĞ£¨Ä¬ÈÏÊ¡ÂÔ¼´Îª @V£©
+''   æ–¹å‘æ ‡è®° (è¡Œé¦–å¯é€‰):
+''     @H : å½“å‰æ§ä»¶æ’ç‰ˆåä¸æ¢è¡Œï¼Œä¸‹ä¸€ä¸ªæ§ä»¶ç´§éšå…¶åæ°´å¹³æ’åˆ—
+''     @V : å½“å‰æ§ä»¶æ’ç‰ˆåç«‹å³æ¢è¡Œï¼ˆé»˜è®¤çœç•¥å³ä¸º @Vï¼‰
 ''
-''   Ö§³Ö¿Ø¼şÀàĞÍ±ğÃû (Type):
-''     °´Å¥: Button / btn / cmd
-''     ±êÇ©: Label  / lbl
-''     ÎÄ±¾: Text   / txt / TextBox / txtbox
-''     ¸´Ñ¡: CheckBox / chk
-''     µ¥Ñ¡: Option / opt / OptionButton / radio
+''   æ”¯æŒæ§ä»¶ç±»å‹åˆ«å (Type):
+''     æŒ‰é’®: Button / btn / cmd
+''     æ ‡ç­¾: Label  / lbl
+''     æ–‡æœ¬: Text   / txt / TextBox / txtbox
+''     å¤é€‰: CheckBox / chk
+''     å•é€‰: Option / opt / OptionButton / radio
 ''
-''   ¿ÉÑ¡¸½¼ÓÏî:
-''     #HexColor   : 6Î»Ê®Áù½øÖÆ±³¾°É«£¬Èç #FF6600
-''     [DefaultVal]: Ä¬ÈÏÖµ£¬Èç [True] / [False] »ò [Ä¬ÈÏÎÄ±¾]
-''     // TipText  : Êó±êĞüÍ£ÌáÊ¾ÎÄ±¾ (ControlTipText)
+''   å¯é€‰é™„åŠ é¡¹:
+''     #HexColor   : 6ä½åå…­è¿›åˆ¶èƒŒæ™¯è‰²ï¼Œå¦‚ #FF6600
+''     [DefaultVal]: é»˜è®¤å€¼ï¼Œå¦‚ [True] / [False] æˆ– [é»˜è®¤æ–‡æœ¬]
+''     // TipText  : é¼ æ ‡æ‚¬åœæç¤ºæ–‡æœ¬ (ControlTipText)
 
 Option Explicit
 
-Private mCtrlDefs As Object       ' ArrayList of Dictionary (ÓÉ AddUIElement Í³Ò»Éú³É)
+Private mCtrlDefs As Object       ' ArrayList of Dictionary (ç”± AddUIElement ç»Ÿä¸€ç”Ÿæˆ)
 Private mTitle As String
-Private mWD As Object             ' Frm_DynaWD ´°ÌåÊµÀı
+Private mWD As Object             ' Frm_DynaWD çª—ä½“å®ä¾‹
 Private mEventCol As Collection
 Private mResultDict As Object
 Private mExecuted As Boolean
-Private mIsVertical As Variant    ' ±£Áô¼æÈİÊôĞÔ£¨²¼¾ÖÒÑÓÉ¿Ø¼ş¼¶ @H/@V ½Ó¹Ü£©
+Private mIsVertical As Variant    ' ä¿ç•™å…¼å®¹å±æ€§ï¼ˆå¸ƒå±€å·²ç”±æ§ä»¶çº§ @H/@V æ¥ç®¡ï¼‰
 Private mPassBtn As Boolean
 Private mIsAlertMode As Boolean
 Private mAlertMsg As String
 Private mPjtPath As String
 
-' --- ¼ôÌù°åÏà¹ØAPI (Alert¸´ÖÆ¹¦ÄÜ) ---
+' --- å‰ªè´´æ¿ç›¸å…³API (Alertå¤åˆ¶åŠŸèƒ½) ---
 Private Declare PtrSafe Function OpenClipboard Lib "user32" (ByVal hwnd As LongPtr) As Long
 Private Declare PtrSafe Function EmptyClipboard Lib "user32" () As Long
 Private Declare PtrSafe Function CloseClipboard Lib "user32" () As Long
@@ -58,7 +49,6 @@ Private Declare PtrSafe Function GlobalFree Lib "kernel32" (ByVal hMem As LongPt
 Private Declare PtrSafe Sub CopyMemory Lib "kernel32" Alias "RtlMoveMemory" (ByVal Destination As LongPtr, ByVal Source As Any, ByVal Length As LongPtr)
 Private Const GMEM_MOVEABLE = &H2
 Private WithEvents mCopyBtn As MSForms.CommandButton
-Attribute mCopyBtn.VB_VarHelpID = -1
 
 Private Const TAG_ENTRYPNT = "ep"
 Private Const TAG_PJTPATH = "pjt_path"
@@ -70,7 +60,7 @@ Private Sub Class_Initialize()
     Set mCtrlDefs = P_Initlst()
     Set mEventCol = New Collection
     Set mResultDict = P_InitDic()
-    mTitle = "ÇëÎÊÈçºÎÖ´ĞĞ"
+    mTitle = "è¯·é—®å¦‚ä½•æ‰§è¡Œ"
     mExecuted = False
     mIsVertical = Empty
     mPassBtn = False
@@ -96,9 +86,9 @@ Private Sub Class_Terminate()
     On Error GoTo 0
 End Sub
 
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Section A: ÅäÖÃÊôĞÔ
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Section A: é…ç½®å±æ€§
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 Public Property Let Title(ByVal val As String)
     mTitle = val
 End Property
@@ -121,9 +111,9 @@ Public Function GetCtrlbyname(ByVal ctrlName As String) As Object
     On Error GoTo 0
 End Function
 
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Section B: ¹éÒ»»¯Êı¾İ¼ÓÔØ£¨µ¥Èë¿Ú¼Ü¹¹£©
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Section B: å½’ä¸€åŒ–æ•°æ®åŠ è½½ï¼ˆå•å…¥å£æ¶æ„ï¼‰
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 Public Sub getUIcfgfromModDEC(ByVal modName As String)
     Dim rawCode As String
     rawCode = P_getbf1stproc(modName)
@@ -132,7 +122,7 @@ Public Sub getUIcfgfromModDEC(ByVal modName As String)
     parseCtrldef rawCode
 End Sub
 
-' ¡¾Î¨Ò»¿Ø¼şÈë¶ÓÈë¿Ú¡¿ËùÓĞ×¢ÊÍ½âÎöÓë¶¯Ì¬×·¼Ó¾ù¹éÒ»»¯µ÷ÓÃ´Ë·½·¨
+' ã€å”¯ä¸€æ§ä»¶å…¥é˜Ÿå…¥å£ã€‘æ‰€æœ‰æ³¨é‡Šè§£æä¸åŠ¨æ€è¿½åŠ å‡å½’ä¸€åŒ–è°ƒç”¨æ­¤æ–¹æ³•
 Public Sub AddUIElement(ByVal CtrlType As String, _
                         ByVal ctrlName As String, _
                         Optional ByVal Caption As String = "", _
@@ -151,9 +141,9 @@ Public Sub AddUIElement(ByVal CtrlType As String, _
     mCtrlDefs.Add def
 End Sub
 
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Section C: ÏÔÊ¾ ¡ª¡ª Show / ShowToolbar / Alert
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Section C: æ˜¾ç¤º â€”â€” Show / ShowToolbar / Alert
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 Public Sub Show(Optional ByVal isModal As FormShowConstants = vbModal, _
                 Optional ByVal ModuleMap As Object = Nothing, _
                 Optional ByVal MacroMap As Object = Nothing)
@@ -203,7 +193,7 @@ Public Sub ShowToolbar(ByVal modName As String, _
     Show vbModeless, Map_btn2moddule, Map_btn2clickHandler
 End Sub
 
-Public Sub Alert(ByVal Content As String, Optional ByVal AlertTitle As String = "ĞÅÏ¢ÌáÊ¾")
+Public Sub Alert(ByVal Content As String, Optional ByVal AlertTitle As String = "ä¿¡æ¯æç¤º")
     mIsAlertMode = True
     mAlertMsg = Content
     mTitle = AlertTitle
@@ -212,9 +202,9 @@ Public Sub Alert(ByVal Content As String, Optional ByVal AlertTitle As String = 
     mIsAlertMode = False
 End Sub
 
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Section D: ½á¹û»ØÊÕ
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Section D: ç»“æœå›æ”¶
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 Public Property Get Results() As Object
     EnsureExecuted
     Set Results = mResultDict
@@ -230,11 +220,11 @@ Public Property Get IsCancelled() As Boolean
     IsCancelled = Not (mResultDict.Exists("btn_clicked") And mResultDict("btn_clicked") <> "" And mResultDict("btn_clicked") <> "UserClosed")
 End Property
 
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Internal: ¹éÒ»»¯×¢ÊÍ½âÎö£¨È«²¿×ª½» AddUIElement£©
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Internal: å½’ä¸€åŒ–æ³¨é‡Šè§£æï¼ˆå…¨éƒ¨è½¬äº¤ AddUIElementï¼‰
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 Private Function ExtractTitle(ByVal rawCode As String) As String
-    ExtractTitle = "ÇëÎÊÈçºÎÖ´ĞĞ"
+    ExtractTitle = "è¯·é—®å¦‚ä½•æ‰§è¡Œ"
     Dim regEx As Object: Set regEx = P_getRegexp()
     With regEx
         .Global = True
@@ -258,16 +248,16 @@ Private Sub parseCtrldef(ByVal rawCode As String)
     Next
 End Sub
 
-' ½âÎöµ¥ĞĞ×¢ÊÍ²¢Í³Ò»µ÷ÓÃ AddUIElement Èë¶Ó
-' Óï·¨: ' [@H|@V] %UI <Type> <Name> [Caption] [#HexColor] [[DefaultVal]] [// TipText]
-' ½âÎöµ¥ĞĞ×¢ÊÍ²¢Í³Ò»µ÷ÓÃ AddUIElement Èë¶Ó
-' Óï·¨: ' %UI [@H|@V] <Type> <Name> [Caption] [#HexColor] [[DefaultVal]] [// TipText]
+' è§£æå•è¡Œæ³¨é‡Šå¹¶ç»Ÿä¸€è°ƒç”¨ AddUIElement å…¥é˜Ÿ
+' è¯­æ³•: ' [@H|@V] %UI <Type> <Name> [Caption] [#HexColor] [[DefaultVal]] [// TipText]
+' è§£æå•è¡Œæ³¨é‡Šå¹¶ç»Ÿä¸€è°ƒç”¨ AddUIElement å…¥é˜Ÿ
+' è¯­æ³•: ' %UI [@H|@V] <Type> <Name> [Caption] [#HexColor] [[DefaultVal]] [// TipText]
 Private Sub ParseSingleUILine(ByVal sLine As String)
     sLine = Trim$(Replace(sLine, vbCr, ""))
     If Left$(sLine, 1) <> "'" Then Exit Sub
     If InStr(1, sLine, "%UI", vbTextCompare) < 1 Then Exit Sub
 
-    ' 1. °şÀëĞĞÎ² "// ĞüÍ£ÌáÊ¾"£¨ÒªÇó // Ç°ÓĞ¿Õ°×£¬·ÀÖ¹ÎóÇĞ http:// µÈÂ·¾¶£©
+    ' 1. å‰¥ç¦»è¡Œå°¾ "// æ‚¬åœæç¤º"ï¼ˆè¦æ±‚ // å‰æœ‰ç©ºç™½ï¼Œé˜²æ­¢è¯¯åˆ‡ http:// ç­‰è·¯å¾„ï¼‰
     Dim tipText As String: tipText = ""
     Dim regTip As Object: Set regTip = P_getRegexp()
     regTip.Pattern = "\s+//\s*(.*)$"
@@ -276,12 +266,12 @@ Private Sub ParseSingleUILine(ByVal sLine As String)
         sLine = regTip.Replace(sLine, "")
     End If
 
-    ' 2. Æ¥Åä %UI¡¢½ôËæÆäºóµÄ¿ÉÑ¡ @H/@V¡¢ÀàĞÍ¡¢Ãû³Æ¡¢±êÌâ¡¢#ÑÕÉ«¡¢[Ä¬ÈÏÖµ]
+    ' 2. åŒ¹é… %UIã€ç´§éšå…¶åçš„å¯é€‰ @H/@Vã€ç±»å‹ã€åç§°ã€æ ‡é¢˜ã€#é¢œè‰²ã€[é»˜è®¤å€¼]
     Dim regEx As Object: Set regEx = P_getRegexp()
     With regEx
         .Global = False
         .MultiLine = False
-        ' ×ÓÆ¥ÅäÏî: (1)=H/V·½Ïò, (2)=¿Ø¼şÀàĞÍ, (3)=¿Ø¼şÃû, (4)=±êÌâ/ÎÄ±¾, (5)=#ÑÕÉ«, (6)=[Ä¬ÈÏÖµ]
+        ' å­åŒ¹é…é¡¹: (1)=H/Væ–¹å‘, (2)=æ§ä»¶ç±»å‹, (3)=æ§ä»¶å, (4)=æ ‡é¢˜/æ–‡æœ¬, (5)=#é¢œè‰², (6)=[é»˜è®¤å€¼]
         .Pattern = "^\s*'\s*%UI(?:\s+@([HhVv]))?\s+(\w+)\s+(\w+)(?:\s+(.*?))?(?:\s+(#[0-9a-fA-F]{6}))?(?:\s+\[(.*?)\])?\s*$"
     End With
     If Not regEx.Test(sLine) Then Exit Sub
@@ -290,7 +280,7 @@ Private Sub ParseSingleUILine(ByVal sLine As String)
     Dim layoutDir As String: layoutDir = UCase$(Trim$(CStr(m.SubMatches(0))))
     If layoutDir = "" Then layoutDir = "V"
 
-    ' 3. ¹éÒ»»¯×ª½» AddUIElement Ğ´Èë mCtrlDefs
+    ' 3. å½’ä¸€åŒ–è½¬äº¤ AddUIElement å†™å…¥ mCtrlDefs
     AddUIElement CStr(m.SubMatches(1)), _
                  CStr(m.SubMatches(2)), _
                  Trim$(CStr(m.SubMatches(3))), _
@@ -310,9 +300,9 @@ Case "option", "opt", "optionbutton", "radio":  ResolveCtrlType = "Forms.OptionB
 Case Else:                                      ResolveCtrlType = "Forms.Label.1"
 End Select
 End Function
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Internal: ÊÂ¼ş°ó¶¨
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Internal: äº‹ä»¶ç»‘å®š
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 Private Sub BindEvents(ByVal Frm As Object, ByVal Map_btn2moddule As Object, ByVal Map_btn2clickHandler As Object)
 Dim ctl As Control, btnName As String
 Dim handler As Cls_allBTNEVT, mBTNinfo As Object
@@ -342,9 +332,9 @@ mEventCol.Add handler
 End If
 Next
 End Sub
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Internal: Alert Ä£Ê½ÉèÖÃ£¨¶àĞĞ¹ö¶¯ + ¸´ÖÆ£©
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Internal: Alert æ¨¡å¼è®¾ç½®ï¼ˆå¤šè¡Œæ»šåŠ¨ + å¤åˆ¶ï¼‰
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 Private Sub SetupAlertMode()
 Const ALERT_W As Single = 340
 Const ALERT_H As Single = 190
@@ -375,7 +365,7 @@ End With
 Dim btnCopy As MSForms.CommandButton
 Set btnCopy = mWD.Controls.Add("Forms.CommandButton.1", "btn_Copy", True)
 With btnCopy
-.Caption = "¸´ÖÆ²¢¹Ø±Õ"
+.Caption = "å¤åˆ¶å¹¶å…³é—­"
 .Width = 90
 .Height = Btn_H
 .Left = (mWD.InsideWidth - .Width) / 2
@@ -423,9 +413,9 @@ End If
 On Error GoTo 0
 Unload mWD
 End Sub
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
-'  Internal: ¸¨Öúº¯Êı
-' ¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T¨T
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+'  Internal: è¾…åŠ©å‡½æ•°
+' â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
 Private Sub EnsureExecuted()
 If Not mExecuted And mCtrlDefs.count > 0 Then Show vbModal
 End Sub
@@ -500,4 +490,3 @@ Next
 If startline < 1 Then Exit Function
 P_getbf1stproc = codemod.lines(1, startline)
 End Function
-

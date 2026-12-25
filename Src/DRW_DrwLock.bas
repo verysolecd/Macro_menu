@@ -1,16 +1,15 @@
-Attribute VB_Name = "DRW_DrwLock"
 'Attribute VB_Name = "sample_Draft_View_Lock_UnLock"
-' Í¼Ö½ÊÓÍ¼µÄËø¶¨Óë½âËø
+' å›¾çº¸è§†å›¾çš„é”å®šä¸è§£é”
 '{GP:5}
 '{EP:Drwlock}
-'{Caption:Ëø¶¨_½âËø}
-'{ControlTipText: ¿ÉÒÔ½øĞĞÍ¼Ö½ÊÓÍ¼µÄËø¶¨Óë½âËø}
-'{±³¾°ÑÕÉ«: 12648447}
+'{Caption:é”å®š_è§£é”}
+'{ControlTipText: å¯ä»¥è¿›è¡Œå›¾çº¸è§†å›¾çš„é”å®šä¸è§£é”}
+'{èƒŒæ™¯é¢œè‰²: 12648447}
 
 Option Explicit
 Private Const mdlname As String = "DRW_DrwLock"
 Sub Drwlock()
-' ¼ì²éÊÇ·ñ¿ÉÒÔÖ´ĞĞ
+' æ£€æŸ¥æ˜¯å¦å¯ä»¥æ‰§è¡Œ
      If Not CanExecute("DrawingDocument") Then
           Exit Sub
      End If
@@ -30,10 +29,10 @@ Sub Drwlock()
             Dim msg As String
             
             If LockState Then
-                 msg = "½âËø"
+                 msg = "è§£é”"
                LockState = False
             Else
-                 msg = "Ëø¶¨"
+                 msg = "é”å®š"
                LockState = True
             End If
      If Views.count > 3 Then
@@ -43,5 +42,5 @@ Sub Drwlock()
                       View.LockStatus = LockState
                  Next
      End If
-     MsgBox "ÊÓÍ¼ÒÑ³É¹¦" & msg & "¡£"
+     MsgBox "è§†å›¾å·²æˆåŠŸ" & msg & "ã€‚"
 End Sub

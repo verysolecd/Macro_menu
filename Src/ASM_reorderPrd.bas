@@ -1,9 +1,8 @@
-Attribute VB_Name = "ASM_reorderPrd"
 'Attribute VB_Name = "sample_ReOrder_Product"
 '{GP:3}
 '{Ep:reorderPrds}
-'{Caption:²úÆ·ÅÅĞò}
-'{ControlTipText:²úÆ·ÅÅĞò}
+'{Caption:äº§å“æ’åº}
+'{ControlTipText:äº§å“æ’åº}
 '{BackColor: }
 Option Explicit
 Private Const mdlname As String = "ASM_reorderPrd"
@@ -18,20 +17,20 @@ Sub reorderPrds()
         Set mPrd = PDM.CurrentProduct
     On Error GoTo 0
     If IsNothing(mPrd) Then Exit Sub
-       imsg = "±»²Ù×÷²úÆ·ÊÇ" & PDM.CurrentProduct.partNumber
+       imsg = "è¢«æ“ä½œäº§å“æ˜¯" & PDM.CurrentProduct.partNumber
     MsgBox imsg
     Dim Pros As Products
     Set Pros = mPrd.Products
     If Pros.count < 2 Then Exit Sub
     
-    ' »ñÈ¡°´ PartNumber ÅÅĞòºóµÄÊµÀıÃû³ÆÁĞ±í
+    ' è·å–æŒ‰ PartNumber æ’åºåçš„å®ä¾‹åç§°åˆ—è¡¨
     Dim names As Object
     Set names = Get_SortedNamesByPartNumber(Pros)
     
-    ' Èôµ±Ç°ÒÑ¾­ÓĞĞò£¬Ö±½ÓÍË³ö±ÜÃâÎŞÒâÒåµÄ¼ôÇĞÕ³Ìù
+    ' è‹¥å½“å‰å·²ç»æœ‰åºï¼Œç›´æ¥é€€å‡ºé¿å…æ— æ„ä¹‰çš„å‰ªåˆ‡ç²˜è´´
     If IsAlreadySorted(Pros, names) Then Exit Sub
     
-    ' ±¸·İ×°ÅäÔ¼ÊøÕ³ÌùÄ£Ê½
+    ' å¤‡ä»½è£…é…çº¦æŸç²˜è´´æ¨¡å¼
     Dim AssyMode As AsmConstraintSettingAtt
     Set AssyMode = CATIA.SettingControllers.item("CATAsmConstraintSettingCtrl")
     Dim OriginalMode As CatAsmPasteComponentMode
@@ -39,7 +38,7 @@ Sub reorderPrds()
     
     On Error GoTo ErrHandler
     
-    ' ¶³½áË¢ĞÂÓëµ¯´°ÒÔÌáÉıÖ´ĞĞËÙ¶È
+    ' å†»ç»“åˆ·æ–°ä¸å¼¹çª—ä»¥æå‡æ‰§è¡Œé€Ÿåº¦
     KCL.CatiaFreeze True
     AssyMode.PasteComponentMode = catPasteWithCstOnCopyAndCut
     
@@ -47,13 +46,13 @@ Sub reorderPrds()
     Set sel = CATIA.ActiveDocument.Selection
     sel.Clear
     
-    ' °´ÅÅºÃĞòµÄË³ĞòÒ»´ÎĞÔ¼ÓÈëÑ¡Ôñ¼¯£¨Ê¹ÓÃË÷ÒıÑ­»·±Ü¿ª 64 Î»±éÀú¼æÈİĞÔÎÊÌâ£©
+    ' æŒ‰æ’å¥½åºçš„é¡ºåºä¸€æ¬¡æ€§åŠ å…¥é€‰æ‹©é›†ï¼ˆä½¿ç”¨ç´¢å¼•å¾ªç¯é¿å¼€ 64 ä½éå†å…¼å®¹æ€§é—®é¢˜ï¼‰
     Dim i As Long
     For i = 0 To names.count - 1
         sel.Add Pros.item(CStr(names(i)))
     Next
     
-    ' Ö´ĞĞÒ»´ÎÅúÁ¿¼ôÇĞÓëÕ³Ìù
+    ' æ‰§è¡Œä¸€æ¬¡æ‰¹é‡å‰ªåˆ‡ä¸ç²˜è´´
     sel.Cut
     With sel
         .Clear
@@ -65,17 +64,17 @@ Sub reorderPrds()
     mPrd.Update
 
 Cleanup:
-    ' ÎŞÂÛÕı³£½áÊø»¹ÊÇ·¢ÉúÒì³££¬¾ù°²È«»Ö¸´Ô­Ê¼ÏµÍ³ÉèÖÃ
+    ' æ— è®ºæ­£å¸¸ç»“æŸè¿˜æ˜¯å‘ç”Ÿå¼‚å¸¸ï¼Œå‡å®‰å…¨æ¢å¤åŸå§‹ç³»ç»Ÿè®¾ç½®
     AssyMode.PasteComponentMode = OriginalMode
     KCL.CatiaFreeze False
     Exit Sub
 
 ErrHandler:
-    MsgBox "²úÆ·ÅÅĞòÊ±·¢Éú´íÎó: " & Err.Description, vbExclamation, mdlname
+    MsgBox "äº§å“æ’åºæ—¶å‘ç”Ÿé”™è¯¯: " & Err.Description, vbExclamation, mdlname
     Resume Cleanup
 End Sub
 
-' °´ PartNumber ÉıĞòÅÅĞò£¨PartNumber ÏàÍ¬Ê±°´ÊµÀıÃûÉıĞò£©£¬·µ»ØÊµÀıÃû³ÆÁĞ±í
+' æŒ‰ PartNumber å‡åºæ’åºï¼ˆPartNumber ç›¸åŒæ—¶æŒ‰å®ä¾‹åå‡åºï¼‰ï¼Œè¿”å›å®ä¾‹åç§°åˆ—è¡¨
 Private Function Get_SortedNamesByPartNumber(ByVal Pros As Products) As Object
     Dim sortLst As Object
     Set sortLst = KCL.Initlst()
@@ -89,7 +88,7 @@ Private Function Get_SortedNamesByPartNumber(ByVal Pros As Products) As Object
     Dim resLst As Object
     Set resLst = KCL.Initlst()
     
-    ' Ê¹ÓÃË÷ÒıÑ­»·¶ÁÈ¡ ArrayList£¬±ÜÃâ 64 Î» VBA ÏÂ For Each ±¨ Automation ÀàĞÍ´íÎó
+    ' ä½¿ç”¨ç´¢å¼•å¾ªç¯è¯»å– ArrayListï¼Œé¿å… 64 ä½ VBA ä¸‹ For Each æŠ¥ Automation ç±»å‹é”™è¯¯
     Dim i As Long
     Dim parts() As String
     For i = 0 To sortLst.count - 1
@@ -100,7 +99,7 @@ Private Function Get_SortedNamesByPartNumber(ByVal Pros As Products) As Object
     Set Get_SortedNamesByPartNumber = resLst
 End Function
 
-' ¼ì²éµ±Ç°½á¹¹Ê÷ÊÇ·ñÒÑ°´Ä¿±êË³ĞòÅÅÁĞ
+' æ£€æŸ¥å½“å‰ç»“æ„æ ‘æ˜¯å¦å·²æŒ‰ç›®æ ‡é¡ºåºæ’åˆ—
 Private Function IsAlreadySorted(ByVal Pros As Products, ByVal sortedNames As Object) As Boolean
     Dim i As Long
     For i = 1 To Pros.count
@@ -111,4 +110,3 @@ Private Function IsAlreadySorted(ByVal Pros As Products, ByVal sortedNames As Ob
     Next
     IsAlreadySorted = True
 End Function
-

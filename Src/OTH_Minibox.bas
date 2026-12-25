@@ -1,15 +1,14 @@
-Attribute VB_Name = "OTH_Minibox"
 
 '{GP:6}
 '{Ep:cRMinibox}
-'{Caption:×îĞ¡°üÂçÌå}
-'{ControlTipText:Ò»¼ü´´½¨×îĞ¡°üÂçÌå}
+'{Caption:æœ€å°åŒ…ç»œä½“}
+'{ControlTipText:ä¸€é”®åˆ›å»ºæœ€å°åŒ…ç»œä½“}
 '{BackColor:}
-' %UI Label lbL_jpzcs  ¼üÅÌÔì³µÊÖ³öÆ·
+' %UI Label lbL_jpzcs  é”®ç›˜é€ è½¦æ‰‹å‡ºå“
 ' %UI txt txt_size  null
-' %UI Button btnOK  ´´½¨×îĞ¡°üÂçÌå
-' %UI Button btn_onlySize Ö»Êä³ö³ß´ç
-' %UI Button btncancel  È¡Ïû
+' %UI Button btnOK  åˆ›å»ºæœ€å°åŒ…ç»œä½“
+' %UI Button btn_onlySize åªè¾“å‡ºå°ºå¯¸
+' %UI Button btncancel  å–æ¶ˆ
 Option Explicit
 Private Const MINBODYNAME As String = "MinimumBox"
 Private Const TMP_HB_NAME As String = "_tmp_Minibox_Planes"
@@ -33,7 +32,7 @@ Public Sub cRMinibox()
     On Error GoTo ErrorHandler
     Dim workDoc As PartDocument
     Dim prod As Product
-    Dim msg As String: msg = "ÇëÑ¡ÔñÒª´´½¨°üÂç³ß´çµÄ²úÆ·"
+    Dim msg As String: msg = "è¯·é€‰æ‹©è¦åˆ›å»ºåŒ…ç»œå°ºå¯¸çš„äº§å“"
     Dim osel As Selection: Set osel = CATIA.ActiveDocument.Selection
     If KCL.checkDocType("PartDocument") Then
         Set prod = CATIA.ActiveDocument.Product
@@ -57,7 +56,7 @@ Public Sub cRMinibox()
         Case "btn_onlySize"
             Set workDoc = KCL.get_aPartDoc
             If workDoc Is Nothing Then
-                MsgBox "µ±Ç°×°ÅäÌåÖĞÎ´ÕÒµ½¿ÉÓÃµÄÁã¼şÎÄµµÓÃÓÚ²âÁ¿¼ÆËã£¡", vbExclamation, "ÌáÊ¾"
+                MsgBox "å½“å‰è£…é…ä½“ä¸­æœªæ‰¾åˆ°å¯ç”¨çš„é›¶ä»¶æ–‡æ¡£ç”¨äºæµ‹é‡è®¡ç®—ï¼", vbExclamation, "æç¤º"
                 Exit Sub
             End If
             toCbox = False
@@ -78,7 +77,7 @@ Public Sub cRMinibox()
     totalBox = GetMaxSize_Bodies(workPt, targetBodies, ax)
     If Not totalBox.IsValid Then
         KCL.CatiaFreeze False
-        MsgBox "ÎŞ·¨¼ÆËã°üÂçÌå (Î´ÕÒµ½ÓĞĞ§ÊµÌå¼¸ºÎ)¡£", vbExclamation
+        MsgBox "æ— æ³•è®¡ç®—åŒ…ç»œä½“ (æœªæ‰¾åˆ°æœ‰æ•ˆå®ä½“å‡ ä½•)ã€‚", vbExclamation
         Exit Sub
     End If
     If toCbox Then
@@ -117,7 +116,7 @@ Public Sub cRMinibox()
         iSize.Y = .Max.Y - .Min.Y
         iSize.Z = .Max.Z - .Min.Z
     End With
-    If toCbox Then MsgBox "×îĞ¡°üÂçÌå´´½¨Íê³É£¡", vbInformation, "Ö´ĞĞÍê³É"
+    If toCbox Then MsgBox "æœ€å°åŒ…ç»œä½“åˆ›å»ºå®Œæˆï¼", vbInformation, "æ‰§è¡Œå®Œæˆ"
     oWD.Alert Format(iSize.X, "0.00") & " x " & _
               Format(iSize.Y, "0.00") & " x " & _
               Format(iSize.Z, "0.00")
@@ -130,7 +129,7 @@ ErrorHandler:
     MsgBox "Error in OTH_Minibox: " & errDesc, vbCritical, mdlname
 End Sub
 ' ==============================================================================
-' Core Logic (¸´ÓÃ6¸ö»ù×¼·½³ÌÆ½Ãæ + ²âÍê×Ô¶¯Ïú»Ù£¬·ÀÖ¹²ĞÁôÀ¬»øÌØÕ÷)
+' Core Logic (å¤ç”¨6ä¸ªåŸºå‡†æ–¹ç¨‹å¹³é¢ + æµ‹å®Œè‡ªåŠ¨é”€æ¯ï¼Œé˜²æ­¢æ®‹ç•™åƒåœ¾ç‰¹å¾)
 ' ==============================================================================
 Private Function GetMaxSize_Bodies( _
     ByVal pt As part, _
@@ -147,7 +146,7 @@ Private Function GetMaxSize_Bodies( _
     If Not ax Is Nothing Then
         Set axRef = pt.CreateReferenceFromObject(ax)
     End If
-    ' ´´½¨ÁÙÊ±¼¸ºÎ¼¯Í³Ò»´æ·Å6¸ö²âÁ¿Æ½Ãæ£¬²âÍêºóÕûÌåÏú»Ù
+    ' åˆ›å»ºä¸´æ—¶å‡ ä½•é›†ç»Ÿä¸€å­˜æ”¾6ä¸ªæµ‹é‡å¹³é¢ï¼Œæµ‹å®Œåæ•´ä½“é”€æ¯
     Dim tmpHB As HybridBody
     Set tmpHB = pt.HybridBodies.Add()
     tmpHB.Name = TMP_HB_NAME
@@ -184,7 +183,7 @@ Private Function GetMaxSize_Bodies( _
         currentBodyBox.IsValid = True
         globalBox = UpdateBox(globalBox, currentBodyBox)
     Next bdy
-    ' ÇåÀíÁÙÊ±¼¸ºÎ¼¯¼°6¸ö¸¨ÖúÆ½Ãæ
+    ' æ¸…ç†ä¸´æ—¶å‡ ä½•é›†åŠ6ä¸ªè¾…åŠ©å¹³é¢
     On Error Resume Next
     Dim sel As Selection: Set sel = CATIA.ActiveDocument.Selection
     Dim prevHSO As Boolean: prevHSO = CATIA.HSOSynchronized
@@ -316,7 +315,7 @@ Private Function InitPartDoc(ByVal prod As Product) As PartDocument
     End If
     Dim newProd As Product
     Set newProd = belongProd.Products.AddNewComponent("Part", "")
-    ' Ê¹ÓÃ°²È«Ãû³ÆÓëÊ±¼ä´Á±ÜÃâÓë×°ÅäÌåÖĞÒÑÓĞPartNumber³åÍ»£¬µ¼ÖÂMethod PartNumber of object Product failed
+    ' ä½¿ç”¨å®‰å…¨åç§°ä¸æ—¶é—´æˆ³é¿å…ä¸è£…é…ä½“ä¸­å·²æœ‰PartNumberå†²çªï¼Œå¯¼è‡´Method PartNumber of object Product failed
     Dim basePN As String
     On Error Resume Next
     basePN = KCL.ReplaceSpcChar(prod.partNumber)
@@ -341,7 +340,7 @@ Private Function GetBodies(ByVal prod As Product) As Collection
     sel.Clear
     sel.Add prod
     sel.Search "CATPrtSearch.BodyFeature.Visibility=Shown,sel"
-    ' ÏÈÔİ´æËÑË÷µ½µÄËùÓĞ¿É¼û Body ¼°ÆäËùÊôÑ¡Çø¸¸¼¶ÊµÀı£¨LeafProduct£©
+    ' å…ˆæš‚å­˜æœç´¢åˆ°çš„æ‰€æœ‰å¯è§ Body åŠå…¶æ‰€å±é€‰åŒºçˆ¶çº§å®ä¾‹ï¼ˆLeafProductï¼‰
     Dim rawBodies As New Collection
     Dim leafProds As New Collection
     Dim i As Long
@@ -356,7 +355,7 @@ Private Function GetBodies(ByVal prod As Product) As Collection
         End If
     Next i
     sel.Clear
-    ' Öğ¼¶ÏòÉÏ¼ì²éÃ¿¸ö Body ËùÊôµÄ Product/Part ÊµÀıÊ÷ÊÇ·ñ±»Òş²Ø
+    ' é€çº§å‘ä¸Šæ£€æŸ¥æ¯ä¸ª Body æ‰€å±çš„ Product/Part å®ä¾‹æ ‘æ˜¯å¦è¢«éšè—
     Dim lst As New Collection
     For i = 1 To rawBodies.count
         If Not IsProductTreeHidden(leafProds(i), prod, sel) Then
@@ -366,12 +365,12 @@ Private Function GetBodies(ByVal prod As Product) As Collection
     sel.Clear
     CATIA.HSOSynchronized = True
     If lst.count < 1 Then
-        MsgBox "Î´ÕÒµ½ÈÎºÎ¿É¼ûµÄÊµÌå¼¸ºÎ (Çë¼ì²éÁã¼ş»òÊµÌåÊÇ·ñ±»Òş²Ø)¡£", vbExclamation, "ÌáÊ¾"
+        MsgBox "æœªæ‰¾åˆ°ä»»ä½•å¯è§çš„å®ä½“å‡ ä½• (è¯·æ£€æŸ¥é›¶ä»¶æˆ–å®ä½“æ˜¯å¦è¢«éšè—)ã€‚", vbExclamation, "æç¤º"
         Exit Function
     End If
     Set GetBodies = lst
 End Function
-' ¼ì²é´Ó leafProd µ½ rootProd Â·¾¶ÉÏµÄËùÓĞ Product/Part ÊµÀı½ÚµãÊÇ·ñ´æÔÚÒş²Ø×´Ì¬
+' æ£€æŸ¥ä» leafProd åˆ° rootProd è·¯å¾„ä¸Šçš„æ‰€æœ‰ Product/Part å®ä¾‹èŠ‚ç‚¹æ˜¯å¦å­˜åœ¨éšè—çŠ¶æ€
 Private Function IsProductTreeHidden( _
     ByVal leafProd As AnyObject, _
     ByVal rootProd As Product, _
@@ -393,7 +392,7 @@ Private Function IsProductTreeHidden( _
                 sel.Clear
                 Exit Function
             End If
-            ' µ½´ïÄ¿±ê¸ù½Úµã¼´Í£Ö¹¼ÌĞøÏòÉÏ×·Ëİ
+            ' åˆ°è¾¾ç›®æ ‡æ ¹èŠ‚ç‚¹å³åœæ­¢ç»§ç»­å‘ä¸Šè¿½æº¯
             If curr Is rootProd Then Exit Do
         End If
         If curr Is curr.Parent Then Exit Do
@@ -498,4 +497,3 @@ End Sub
 Private Function Dist2D_Ary2Ary(ByVal XY1 As Variant, ByVal XY2 As Variant) As Double
     Dist2D_Ary2Ary = Sqr((XY2(0) - XY1(0)) ^ 2 + (XY2(1) - XY1(1)) ^ 2)
 End Function
-

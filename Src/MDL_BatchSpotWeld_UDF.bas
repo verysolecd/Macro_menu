@@ -1,17 +1,16 @@
-Attribute VB_Name = "MDL_BatchSpotWeld_UDF"
 
 '{GP:4}
 '{Ep:BatchCreateSpotWeld_UDF}
-'{Caption:ÅúÁ¿º¸µã(UDFÊµÌåÊµÀı»¯)}
-'{ControlTipText:µ¥Ñ¡»ò¶àÑ¡¼¸ºÎÍ¼ĞÎ¼¯£¬°´2²ã/3²ãµãº¸Ä£Ê½·Ö±ğÔÚSpotweld_2C/3C_Ä¿±êÃûÊµÌåÖĞÅúÁ¿ÊµÀı»¯UDFµãº¸Ìå}
+'{Caption:æ‰¹é‡ç„Šç‚¹(UDFå®ä½“å®ä¾‹åŒ–)}
+'{ControlTipText:å•é€‰æˆ–å¤šé€‰å‡ ä½•å›¾å½¢é›†ï¼ŒæŒ‰2å±‚/3å±‚ç‚¹ç„Šæ¨¡å¼åˆ†åˆ«åœ¨Spotweld_2C/3C_ç›®æ ‡åå®ä½“ä¸­æ‰¹é‡å®ä¾‹åŒ–UDFç‚¹ç„Šä½“}
 '{BackColor:}
-'  %Title ÅúÁ¿Éú³Éº¸µã (UDF ÊµÌåÊµÀı»¯)
-' %UI @H  Option   opt_2layer   2²ãµãº¸ [True] // Ê¹ÓÃÁ½²ãµãº¸ÇòÄ£°å (spw2C)£¬BodyÃüÃû Spotweld_2C_<Ä¿±êÃû>
-' %UI @H  Option   opt_3layer   3²ãµãº¸ [False] // Ê¹ÓÃÈı²ãµãº¸¶şÊ®ÃæÌåÄ£°å (spw3C)£¬BodyÃüÃû Spotweld_3C_<Ä¿±êÃû>
-' %UI @V  Label    lbl_r        º¸µãÇò°ë¾¶(mm): #FFFF00
-' %UI @H  TextBox  txt_radius   3.5 // º¸µãÍâ½Ó°ë¾¶ (mm)
-' %UI @V  CheckBox chk_splitSub Ñ¡rootset(s)²¢°´×Ó¼¯¶ÀÁ¢Éú³É [False] // Ñ¡ÖĞ¸ù¼¯sÊ±£¬ÎªÃ¿¸öº¬×Ó¼¯µ¥¶À½¨Body¼°µãº¸
-' %UI @V  Button   btn_run      ÅúÁ¿ÊµÀı»¯º¸µã // Ö§³ÖÌáÇ°ÔÚÊ÷ÉÏ°´ Ctrl ¶àÑ¡¼¸ºÎÍ¼ĞÎ¼¯
+'  %Title æ‰¹é‡ç”Ÿæˆç„Šç‚¹ (UDF å®ä½“å®ä¾‹åŒ–)
+' %UI @H  Option   opt_2layer   2å±‚ç‚¹ç„Š [True] // ä½¿ç”¨ä¸¤å±‚ç‚¹ç„Šçƒæ¨¡æ¿ (spw2C)ï¼ŒBodyå‘½å Spotweld_2C_<ç›®æ ‡å>
+' %UI @H  Option   opt_3layer   3å±‚ç‚¹ç„Š [False] // ä½¿ç”¨ä¸‰å±‚ç‚¹ç„ŠäºŒåé¢ä½“æ¨¡æ¿ (spw3C)ï¼ŒBodyå‘½å Spotweld_3C_<ç›®æ ‡å>
+' %UI @V  Label    lbl_r        ç„Šç‚¹çƒåŠå¾„(mm): #FFFF00
+' %UI @H  TextBox  txt_radius   3.5 // ç„Šç‚¹å¤–æ¥åŠå¾„ (mm)
+' %UI @V  CheckBox chk_splitSub é€‰rootset(s)å¹¶æŒ‰å­é›†ç‹¬ç«‹ç”Ÿæˆ [False] // é€‰ä¸­æ ¹é›†sæ—¶ï¼Œä¸ºæ¯ä¸ªå«å­é›†å•ç‹¬å»ºBodyåŠç‚¹ç„Š
+' %UI @V  Button   btn_run      æ‰¹é‡å®ä¾‹åŒ–ç„Šç‚¹ // æ”¯æŒæå‰åœ¨æ ‘ä¸ŠæŒ‰ Ctrl å¤šé€‰å‡ ä½•å›¾å½¢é›†
 Option Explicit
 Private mWD          As Cls_DynaWD
 Private m_Doc        As Document
@@ -22,31 +21,31 @@ Private m_HSF        As Object
 Private m_spa        As Object
 Private Const mdlname As String = "MDL_BatchSpotWeld_UDF"
 ' =========================================================================
-' 2²ã / 3²ã UDF Ä£°åÔ¤ÉèÅäÖÃ
+' 2å±‚ / 3å±‚ UDF æ¨¡æ¿é¢„è®¾é…ç½®
 ' =========================================================================
 Private Const UDF_PATH As String = "D:\catia\ENV\CAA\B30\Templates\catas\PWCs.CATPart"
 Private Const UDF_2L_NAME As String = "spw2C"
 Private Const UDF_3L_NAME As String = "spw3C"
 Private WDcolor As Variant
 ' =========================================================================
-' Ä£°åÄÚ²¿¶¨ÒåµÄÊäÈëÓë·¢²¼²ÎÊıÃû³Æ
+' æ¨¡æ¿å†…éƒ¨å®šä¹‰çš„è¾“å…¥ä¸å‘å¸ƒå‚æ•°åç§°
 ' =========================================================================
 Private Const UDF_INPUT_ORI     As String = "ori"
 Private Const UDF_PARAM_RADIUS  As String = "weld_r"
 
-' --- Èë¿Úº¯Êı ---
+' --- å…¥å£å‡½æ•° ---
 Public Sub BatchCreateSpotWeld_UDF()
     If Not KCL.CanExecute("ProductDocument,PartDocument") Then Exit Sub
     Set mWD = New Cls_DynaWD
     mWD.ShowToolbar mdlname
 End Sub
 
-' --- °´Å¥»Øµ÷ 1£ºÅúÁ¿ÊµÀı»¯º¸µã ---
+' --- æŒ‰é’®å›è°ƒ 1ï¼šæ‰¹é‡å®ä¾‹åŒ–ç„Šç‚¹ ---
 Public Sub btn_run_click()
     ExecuteBatchCreateUDF
 End Sub
 
-' --- ºËĞÄÖ÷µ÷¶È ---
+' --- æ ¸å¿ƒä¸»è°ƒåº¦ ---
 Private Sub ExecuteBatchCreateUDF()
     If mWD Is Nothing Then Exit Sub
     If Not KCL.existWkPrt(m_Doc, m_workPrtDoc, m_prt, m_Sel) Then Exit Sub
@@ -54,28 +53,28 @@ Private Sub ExecuteBatchCreateUDF()
     Dim udfName As String, modeName As String, bodyPrefix As String
     If GetCtrlBool("opt_2layer") Then
         udfName = UDF_2L_NAME
-        modeName = "2²ãµãº¸"
+        modeName = "2å±‚ç‚¹ç„Š"
         bodyPrefix = "Spotweld_2C_"
         WDcolor = Array(255, 255, 0)
     ElseIf GetCtrlBool("opt_3layer") Then
         udfName = UDF_3L_NAME
-        modeName = "3²ãµãº¸"
+        modeName = "3å±‚ç‚¹ç„Š"
         bodyPrefix = "Spotweld_3C_"
         WDcolor = Array(0, 255, 255)
     Else
-        MsgBox "ÇëÏÈÑ¡Ôñ¡¾2²ãµãº¸¡¿»ò¡¾3²ãµãº¸¡¿Ä£Ê½£¡", vbExclamation, "ÌáÊ¾"
+        MsgBox "è¯·å…ˆé€‰æ‹©ã€2å±‚ç‚¹ç„Šã€‘æˆ–ã€3å±‚ç‚¹ç„Šã€‘æ¨¡å¼ï¼", vbExclamation, "æç¤º"
         Exit Sub
     End If
     
     Dim udfpath As String: udfpath = UDF_PATH
     If dir(udfpath) = "" Then
-        MsgBox "ÕÒ²»µ½Ö¸¶¨µÄ UDF Ä£°åÎÄ¼ş£º" & vbCrLf & udfpath, vbExclamation, "Â·¾¶´íÎó"
+        MsgBox "æ‰¾ä¸åˆ°æŒ‡å®šçš„ UDF æ¨¡æ¿æ–‡ä»¶ï¼š" & vbCrLf & udfpath, vbExclamation, "è·¯å¾„é”™è¯¯"
         Exit Sub
     End If
     
     Dim strR As String: strR = GetCtrlText("txt_radius")
     If Not IsNumeric(strR) Or val(strR) <= 0 Then
-        MsgBox "ÇëÊäÈë´óÓÚ 0 µÄº¸µã°ë¾¶£¡", vbExclamation, "²ÎÊı´íÎó"
+        MsgBox "è¯·è¾“å…¥å¤§äº 0 çš„ç„Šç‚¹åŠå¾„ï¼", vbExclamation, "å‚æ•°é”™è¯¯"
         Exit Sub
     End If
     Dim WDcolor_Radius As Double: WDcolor_Radius = CDbl(strR)
@@ -98,17 +97,17 @@ Private Sub ExecuteBatchCreateUDF()
     End If
     
     If targetHBs.count = 0 Then
-        MsgBox "ËùÑ¡Ä¿±êÖĞÎ´ÕÒµ½°üº¬ÓĞĞ§µã»ò ""pos"" ×Ó¼¯µÄÄ¿±ê¼¸ºÎÍ¼ĞÎ¼¯£¡", vbInformation, "ÌáÊ¾"
+        MsgBox "æ‰€é€‰ç›®æ ‡ä¸­æœªæ‰¾åˆ°åŒ…å«æœ‰æ•ˆç‚¹æˆ– ""pos"" å­é›†çš„ç›®æ ‡å‡ ä½•å›¾å½¢é›†ï¼", vbInformation, "æç¤º"
         Exit Sub
     End If
     
     CatiaFreeze True
     On Error GoTo ErrHandler
     
-    ' [½×¶Î1] ÅúÁ¿ÇåÀíÍ¬Ãû¾É Body
+    ' [é˜¶æ®µ1] æ‰¹é‡æ¸…ç†åŒåæ—§ Body
     BatchRemoveOldTargetBodies targetBodyNames
     
-    ' [½×¶Î2] ¼ÓÔØ UDF Ä£°å¹¤³§
+    ' [é˜¶æ®µ2] åŠ è½½ UDF æ¨¡æ¿å·¥å‚
     Dim factory As InstanceFactory
     Set factory = m_prt.GetCustomerFactory("InstanceFactory")
     On Error Resume Next
@@ -132,16 +131,16 @@ Private Sub ExecuteBatchCreateUDF()
         Set rootHB = targetHBs(idxHB)
         targetBName = CStr(targetBodyNames(idxHB))
         
-        ' [½×¶Î3] ÌáÈ¡ÓĞĞ§µã
+        ' [é˜¶æ®µ3] æå–æœ‰æ•ˆç‚¹
         Set oPosHB = ExtractValidPointsFast(rootHB)
         If Not oPosHB Is Nothing Then
-            ' [½×¶Î4] Ñ­»·ÊµÀı»¯ UDF ÊµÌå
+            ' [é˜¶æ®µ4] å¾ªç¯å®ä¾‹åŒ– UDF å®ä½“
             Set oTargetBody = CreateNewTargetBody(targetBName)
             createdCount = InstantiateSolidWeldUDF(factory, oPosHB, oTargetBody, WDcolor_Radius, rootHB.Name, udfName)
             totalWelds = totalWelds + createdCount
-            detailMsg = detailMsg & "  [" & targetBName & "] -> Éú³É " & createdCount & " ¸ö" & vbCrLf
+            detailMsg = detailMsg & "  [" & targetBName & "] -> ç”Ÿæˆ " & createdCount & " ä¸ª" & vbCrLf
         Else
-            detailMsg = detailMsg & "  [" & targetBName & "] -> Î´ÌáÈ¡µ½ÓĞĞ§µã (ÒÑÌø¹ı)" & vbCrLf
+            detailMsg = detailMsg & "  [" & targetBName & "] -> æœªæå–åˆ°æœ‰æ•ˆç‚¹ (å·²è·³è¿‡)" & vbCrLf
         End If
     Next idxHB
     
@@ -150,11 +149,11 @@ Private Sub ExecuteBatchCreateUDF()
     CatiaFreeze False
     
     If totalWelds = 0 Then
-        MsgBox "ËùÑ¡¼¸ºÎÍ¼ĞÎ¼¯¼°ÆäÓĞĞ§ ""pos"" ×Ó¼¯ÖĞÎ´ÌáÈ¡µ½ÈÎºÎÓĞĞ§µã£¡", vbInformation, "ÌáÊ¾"
+        MsgBox "æ‰€é€‰å‡ ä½•å›¾å½¢é›†åŠå…¶æœ‰æ•ˆ ""pos"" å­é›†ä¸­æœªæå–åˆ°ä»»ä½•æœ‰æ•ˆç‚¹ï¼", vbInformation, "æç¤º"
     Else
-        MsgBox "UDF º¸µãÅúÁ¿ÊµÀı»¯Íê³É£¡" & vbCrLf & _
-               "µãº¸Ä£Ê½£º" & modeName & " | ÀÛ¼ÆÉú³É£º" & totalWelds & " ¸ö" & vbCrLf & vbCrLf & _
-               "Éú³ÉÃ÷Ï¸£º" & vbCrLf & detailMsg, vbInformation, "Ö´ĞĞÍê³É"
+        MsgBox "UDF ç„Šç‚¹æ‰¹é‡å®ä¾‹åŒ–å®Œæˆï¼" & vbCrLf & _
+               "ç‚¹ç„Šæ¨¡å¼ï¼š" & modeName & " | ç´¯è®¡ç”Ÿæˆï¼š" & totalWelds & " ä¸ª" & vbCrLf & vbCrLf & _
+               "ç”Ÿæˆæ˜ç»†ï¼š" & vbCrLf & detailMsg, vbInformation, "æ‰§è¡Œå®Œæˆ"
     End If
     Exit Sub
 
@@ -163,7 +162,7 @@ FactoryLoadErr:
     On Error Resume Next
     factory.EndInstanceFactory
     CatiaFreeze False
-    MsgBox "ÎŞ·¨¼ÓÔØ UDF Ä£°å [" & udfName & "]£º" & vbCrLf & fErrDesc, vbCritical, "Ä£°å¼ÓÔØ´íÎó"
+    MsgBox "æ— æ³•åŠ è½½ UDF æ¨¡æ¿ [" & udfName & "]ï¼š" & vbCrLf & fErrDesc, vbCritical, "æ¨¡æ¿åŠ è½½é”™è¯¯"
     Exit Sub
 
 ErrHandler:
@@ -172,7 +171,7 @@ ErrHandler:
     On Error Resume Next
     If Not factory Is Nothing Then factory.EndInstanceFactory
     CatiaFreeze False
-    MsgBox "ÅúÁ¿ÊµÀı»¯ UDF º¸µãÊ±·¢ÉúÒì³£ (" & errNum & ")£º" & errDesc, vbCritical, "´íÎó"
+    MsgBox "æ‰¹é‡å®ä¾‹åŒ– UDF ç„Šç‚¹æ—¶å‘ç”Ÿå¼‚å¸¸ (" & errNum & ")ï¼š" & errDesc, vbCritical, "é”™è¯¯"
 End Sub
 
 Private Sub BatchRemoveOldTargetBodies(ByVal targetBodyNames As Object)
@@ -390,7 +389,7 @@ Private Function GetTargetHybridBodies() As Object
     End If
     Dim filter(0) As Variant: filter(0) = "HybridBody"
     Dim picked As Object
-    Set picked = KCL.SelectItem("ÇëÑ¡ÔñÄ¿±ê¼¸ºÎÍ¼ĞÎ¼¯£¨Ö§³ÖÌáÇ°ÔÚÊ÷ÉÏ°´Ctrl¶àÑ¡£©", filter)
+    Set picked = KCL.SelectItem("è¯·é€‰æ‹©ç›®æ ‡å‡ ä½•å›¾å½¢é›†ï¼ˆæ”¯æŒæå‰åœ¨æ ‘ä¸ŠæŒ‰Ctrlå¤šé€‰ï¼‰", filter)
     If Not picked Is Nothing Then
         hbList.Add picked
     End If
@@ -647,5 +646,3 @@ Private Sub setspwColor(udfInstance)
     m_Sel.VisProperties.SetRealColor WDcolor(0), WDcolor(1), WDcolor(2), 1
     m_Sel.Clear
 End Sub
-
-

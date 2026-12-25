@@ -1,8 +1,7 @@
-Attribute VB_Name = "CAT_Color"
 '{GP:7}
 '{Ep:swbcgColor}
-'{Caption:±³¾°ÑÕÉ«}
-'{ControlTipText:Ò»¼üÇĞ»»°×µ×½ØÍ¼Ä£Ê½ÓëÄ¬ÈÏ¹¤×÷±³¾°}
+'{Caption:èƒŒæ™¯é¢œè‰²}
+'{ControlTipText:ä¸€é”®åˆ‡æ¢ç™½åº•æˆªå›¾æ¨¡å¼ä¸é»˜è®¤å·¥ä½œèƒŒæ™¯}
 '{BackColor:}
 
 Option Explicit
@@ -20,17 +19,17 @@ Sub swbcgColor()
     oViewer.GetBackgroundColor curColor
 
     Dim btnCaption As String
-    ' ÅĞ¶Ïµ±Ç°ÊÇ·ñÎª´¿°×±³¾° (1, 1, 1)
+    ' åˆ¤æ–­å½“å‰æ˜¯å¦ä¸ºçº¯ç™½èƒŒæ™¯ (1, 1, 1)
     If curColor(0) = 1 And curColor(1) = 1 And curColor(2) = 1 Then
-        ' »Ö¸´Ä¬ÈÏÉîÀ¶»Ò±³¾° + ÏÔÊ¾½á¹¹Ê÷
+        ' æ¢å¤é»˜è®¤æ·±è“ç°èƒŒæ™¯ + æ˜¾ç¤ºç»“æ„æ ‘
         oViewer.PutBackgroundColor Array(0.2, 0.2, 0.4)
         oWindow.Layout = catWindowSpecsAndGeom
-        btnCaption = "±³¾°(Ä¬ÈÏ)"
+        btnCaption = "èƒŒæ™¯(é»˜è®¤)"
     Else
-        ' ÇĞ»»´¿°×½ØÍ¼±³¾° + Òş²Ø½á¹¹Ê÷
+        ' åˆ‡æ¢çº¯ç™½æˆªå›¾èƒŒæ™¯ + éšè—ç»“æ„æ ‘
         oViewer.PutBackgroundColor Array(1, 1, 1)
         oWindow.Layout = catWindowGeomOnly
-        btnCaption = "±³¾°(´¿°×)"
+        btnCaption = "èƒŒæ™¯(çº¯ç™½)"
     End If
 
     oViewer.Update
@@ -44,7 +43,6 @@ Cleanup:
     Exit Sub
 
 ErrHandler:
-    MsgBox "ÇĞ»»±³¾°ÑÕÉ«Ê§°Ü£º" & Err.Description, vbExclamation, "ÌáÊ¾"
+    MsgBox "åˆ‡æ¢èƒŒæ™¯é¢œè‰²å¤±è´¥ï¼š" & Err.Description, vbExclamation, "æç¤º"
     Resume Cleanup
 End Sub
-

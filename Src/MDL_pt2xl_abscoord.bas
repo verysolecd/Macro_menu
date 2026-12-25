@@ -1,15 +1,14 @@
-Attribute VB_Name = "MDL_pt2xl_abscoord"
 
-' µã×ø±êµÄµ¼³ö£¨Ö§³Öµ¥µã¡¢ÕóÁĞµã¼°±ä»»µã£¬Ö§³Ö¾ø¶Ô/Ïà¶Ô×ø±ê£©
+' ç‚¹åæ ‡çš„å¯¼å‡ºï¼ˆæ”¯æŒå•ç‚¹ã€é˜µåˆ—ç‚¹åŠå˜æ¢ç‚¹ï¼Œæ”¯æŒç»å¯¹/ç›¸å¯¹åæ ‡ï¼‰
 '{GP:4}
 '{EP:Mpt2xl}
-'{Caption:ÅúÁ¿µã×ø±ê}
-'{ControlTipText: ÌáÊ¾Ñ¡Ôñ¼¸ºÎÍ¼ĞÎ¼¯ºóµ¼³öÏÂÃæµÄµã¼¯£¨º¬ÕóÁĞµã£©}
+'{Caption:æ‰¹é‡ç‚¹åæ ‡}
+'{ControlTipText: æç¤ºé€‰æ‹©å‡ ä½•å›¾å½¢é›†åå¯¼å‡ºä¸‹é¢çš„ç‚¹é›†ï¼ˆå«é˜µåˆ—ç‚¹ï¼‰}
 '{BackColor:}
-'----------µ¯´°ĞÅÏ¢=----------------------------------
-' %UI Button btnOK  Ö±½Óµ¼³ö
-' %UI Button btnWcoord ´øÏà¶Ô×ø±êµ¼³ö
-' %UI Button btncancel  È¡Ïû
+'----------å¼¹çª—ä¿¡æ¯=----------------------------------
+' %UI Button btnOK  ç›´æ¥å¯¼å‡º
+' %UI Button btnWcoord å¸¦ç›¸å¯¹åæ ‡å¯¼å‡º
+' %UI Button btncancel  å–æ¶ˆ
 Option Explicit
 
 Private mdoc As Object, workPrtDoc As Object, oprt As Object
@@ -36,7 +35,7 @@ Public Sub Mpt2xl()
     needtrans = False
     
     Dim oWD As Object
-    Set oWD = KCL.new_spWD(mdlname, 1) '1 ±êÊ¶ isvertical=true
+    Set oWD = KCL.new_spWD(mdlname, 1) '1 æ ‡è¯† isvertical=true
     oWD.Show
     
     Select Case oWD.btnClicked
@@ -51,7 +50,7 @@ Public Sub Mpt2xl()
 End Sub
 
 Private Function getHB() As Object
-    Dim imsg As String: imsg = "ÇëÑ¡ÔñµãËùÔÚµÄ¼¸ºÎÍ¼ĞÎ¼¯"
+    Dim imsg As String: imsg = "è¯·é€‰æ‹©ç‚¹æ‰€åœ¨çš„å‡ ä½•å›¾å½¢é›†"
     Dim filter(0): filter(0) = "HybridBody"
     Dim OHB As Object
     On Error Resume Next
@@ -62,43 +61,43 @@ End Function
 
 Public Sub pt2xl(OHB As Object)
     If OHB Is Nothing Then
-        MsgBox "²Ù×÷È¡Ïû»òÈ±ÉÙ´ı²Ù×÷¼¸ºÎÍ¼ĞÎ¼¯£¡", vbExclamation
+        MsgBox "æ“ä½œå–æ¶ˆæˆ–ç¼ºå°‘å¾…æ“ä½œå‡ ä½•å›¾å½¢é›†ï¼", vbExclamation
         Exit Sub
     End If
     
     If OHB.HybridShapes.count = 0 Then
-        MsgBox "ËùÑ¡Í¼ĞÎ¼¯Îª¿Õ£¡", vbExclamation
+        MsgBox "æ‰€é€‰å›¾å½¢é›†ä¸ºç©ºï¼", vbExclamation
         Exit Sub
     End If
     
-    '======= ÈôĞèÒªÏà¶Ô×ø±ê×ª»»£¬ÔÚ¶³½áÇ°Í³Ò»Ñ¡ÔñÒ»´Î²Î¿¼×ø±êÏµ
+    '======= è‹¥éœ€è¦ç›¸å¯¹åæ ‡è½¬æ¢ï¼Œåœ¨å†»ç»“å‰ç»Ÿä¸€é€‰æ‹©ä¸€æ¬¡å‚è€ƒåæ ‡ç³»
     Dim oAxi As Object
     Set oAxi = Nothing
     If needtrans Then
         Dim axiFilter(0): axiFilter(0) = "AxisSystem"
         On Error Resume Next
-            Set oAxi = KCL.SelectItem("ÇëÑ¡Ôñ²Î¿¼×ø±êÏµ (Axis System)", axiFilter)
+            Set oAxi = KCL.SelectItem("è¯·é€‰æ‹©å‚è€ƒåæ ‡ç³» (Axis System)", axiFilter)
         On Error GoTo 0
         If oAxi Is Nothing Then
-            MsgBox "Î´Ñ¡Ôñ×ø±êÏµ£¬µ¼³öÈ¡Ïû£¡", vbExclamation
+            MsgBox "æœªé€‰æ‹©åæ ‡ç³»ï¼Œå¯¼å‡ºå–æ¶ˆï¼", vbExclamation
             Exit Sub
         End If
     End If
     
-    '======= ¿ªÆôĞÔÄÜÓÅ»¯¶³½á
+    '======= å¼€å¯æ€§èƒ½ä¼˜åŒ–å†»ç»“
     KCL.CatiaFreeze True
     On Error GoTo Cleanup
     
     Dim theSPAWorkbench As Object
     Set theSPAWorkbench = workPrtDoc.GetWorkbench("SPAWorkbench")
     
-    ' Ô¤·ÖÅä¶¯Ì¬Êı×é£ºÁĞ 0=ĞòºÅ, 1=Ãû³Æ, 2=X, 3=Y, 4=Z
+    ' é¢„åˆ†é…åŠ¨æ€æ•°ç»„ï¼šåˆ— 0=åºå·, 1=åç§°, 2=X, 3=Y, 4=Z
     Dim capacity As Long: capacity = 256
     Dim arr() As Variant
     ReDim arr(0 To 4, 0 To capacity)
     
-    arr(0, 0) = "ĞòºÅ"
-    arr(1, 0) = "Ãû³Æ"
+    arr(0, 0) = "åºå·"
+    arr(1, 0) = "åç§°"
     arr(2, 0) = "X"
     arr(3, 0) = "Y"
     arr(4, 0) = "Z"
@@ -115,7 +114,7 @@ Public Sub pt2xl(OHB As Object)
     Dim fType As Long, tName As String
     Dim needSearch As Boolean
     
-    '======= Ë«Í¨µÀ±éÀú£ºÆÕÍ¨µ¥µãÃâ Search Ö±¶Á£¬ÕóÁĞ/±ä»»ÌØÕ÷°´Ğè Search ²¢±£ÁôÌØÕ÷Ãû
+    '======= åŒé€šé“éå†ï¼šæ™®é€šå•ç‚¹å… Search ç›´è¯»ï¼Œé˜µåˆ—/å˜æ¢ç‰¹å¾æŒ‰éœ€ Search å¹¶ä¿ç•™ç‰¹å¾å
     For k = 1 To OHB.HybridShapes.count
         Set oShape = OHB.HybridShapes.item(k)
         fType = 0
@@ -128,7 +127,7 @@ Public Sub pt2xl(OHB As Object)
         On Error GoTo Cleanup
         
         If fType = 1 And InStr(1, tName, "Pattern", vbTextCompare) = 0 Then
-            ' Í¨µÀA£ºÆÕÍ¨µ¥µã -> Ãâ Search Ö±½Ó²âÁ¿£¬±£ÁôÔ­Ãû
+            ' é€šé“Aï¼šæ™®é€šå•ç‚¹ -> å… Search ç›´æ¥æµ‹é‡ï¼Œä¿ç•™åŸå
             On Error Resume Next
             Set oRef = oprt.CreateReferenceFromObject(oShape)
             Set oMeasurable = theSPAWorkbench.GetMeasurable(oRef)
@@ -170,7 +169,7 @@ Public Sub pt2xl(OHB As Object)
             needSearch = True
         End If
         
-        ' Í¨µÀB£ºÕóÁĞ»ò±ä»»ÌØÕ÷ -> ÖğÌØÕ÷ÍØÆËËÑË÷£¬±£Áô "ÌØÕ÷Ãû_ĞòºÅ"
+        ' é€šé“Bï¼šé˜µåˆ—æˆ–å˜æ¢ç‰¹å¾ -> é€ç‰¹å¾æ‹“æ‰‘æœç´¢ï¼Œä¿ç•™ "ç‰¹å¾å_åºå·"
         If needSearch Then
             msel.Clear
             msel.Add oShape
@@ -227,11 +226,11 @@ Public Sub pt2xl(OHB As Object)
     
     If validCount = 0 Then
         KCL.CatiaFreeze False
-        MsgBox "ËùÑ¡Í¼ĞÎ¼¯ÖĞÎ´ÕÒµ½ÈÎºÎÓĞĞ§µã»òÕóÁĞµã£¡", vbExclamation
+        MsgBox "æ‰€é€‰å›¾å½¢é›†ä¸­æœªæ‰¾åˆ°ä»»ä½•æœ‰æ•ˆç‚¹æˆ–é˜µåˆ—ç‚¹ï¼", vbExclamation
         Exit Sub
     End If
     
-    '======= ×ªÖÃÎª±ê×¼µÄ (ĞĞ, ÁĞ) ¶şÎ¬Êı×éÒÔ±ãĞ´Èë Excel
+    '======= è½¬ç½®ä¸ºæ ‡å‡†çš„ (è¡Œ, åˆ—) äºŒç»´æ•°ç»„ä»¥ä¾¿å†™å…¥ Excel
     Dim outArr() As Variant
     ReDim outArr(0 To validCount, 0 To 4)
     Dim r As Long, c As Long
@@ -241,7 +240,7 @@ Public Sub pt2xl(OHB As Object)
         Next c
     Next r
     
-    ' ½â¶³»Ö¸´½çÃæºóÔÙÊä³öµ½ Excel
+    ' è§£å†»æ¢å¤ç•Œé¢åå†è¾“å‡ºåˆ° Excel
     KCL.CatiaFreeze False
     ArrayToxl outArr
     Exit Sub
@@ -253,7 +252,7 @@ Cleanup:
     If Not msel Is Nothing Then msel.Clear
     KCL.CatiaFreeze False
     If errNum <> 0 Then
-        MsgBox "µ¼³öÖĞ¶Ï (" & errNum & "): " & errDesc, vbCritical
+        MsgBox "å¯¼å‡ºä¸­æ–­ (" & errNum & "): " & errDesc, vbCritical
     End If
 End Sub
 
@@ -292,5 +291,3 @@ Private Function TransAxi(acoor As Variant, axi1 As Object) As Variant
     result(2) = v(0) * zDir(0) + v(1) * zDir(1) + v(2) * zDir(2)
     TransAxi = result
 End Function
-
-

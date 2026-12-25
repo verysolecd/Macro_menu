@@ -1,9 +1,8 @@
-Attribute VB_Name = "MDL_Part2Product"
 
 '{Gp:4}
 '{Ep:prt2Prd}
-'{Caption:Áã¼ş×ª²úÆ·}
-'{ControlTipText:´Ë°´Å¥½«¶àÊµÌåÁã¼ş×ª»¯Îª²úÆ·£¬Ã¿¸ö¶ÀÁ¢ÔªËØÉú³ÉÒ»¸ö×ÓÁã¼ş}
+'{Caption:é›¶ä»¶è½¬äº§å“}
+'{ControlTipText:æ­¤æŒ‰é’®å°†å¤šå®ä½“é›¶ä»¶è½¬åŒ–ä¸ºäº§å“ï¼Œæ¯ä¸ªç‹¬ç«‹å…ƒç´ ç”Ÿæˆä¸€ä¸ªå­é›¶ä»¶}
 '{BackColor:}
 Option Explicit
 
@@ -17,16 +16,16 @@ Public Sub prt2Prd()
     Dim LeafItems As Collection: Set LeafItems = Get_LeafItemLst(pt)
     Dim msg As String
     If LeafItems Is Nothing Then
-        msg = "Ã»ÓĞ¿É¸´ÖÆµÄÔªËØ£¡"
+        msg = "æ²¡æœ‰å¯å¤åˆ¶çš„å…ƒç´ ï¼"
         MsgBox msg, vbOKOnly + vbExclamation
         Exit Sub
     End If
     
-    msg = LeafItems.count & " ¸ö¿É¸´ÖÆµÄÔªËØ¡£" & vbNewLine & _
-          "ÇëÖ¸¶¨Õ³ÌùµÄÀàĞÍ" & vbNewLine & vbNewLine & _
-          "ÊÇ : ´øÁ´½ÓµÄ½á¹û(As Result With Link)" & vbNewLine & _
-          "·ñ : ×÷Îª½á¹û(As Result)" & vbNewLine & _
-          "È¡Ïû : ºêÖĞÖ¹"
+    msg = LeafItems.count & " ä¸ªå¯å¤åˆ¶çš„å…ƒç´ ã€‚" & vbNewLine & _
+          "è¯·æŒ‡å®šç²˜è´´çš„ç±»å‹" & vbNewLine & vbNewLine & _
+          "æ˜¯ : å¸¦é“¾æ¥çš„ç»“æœ(As Result With Link)" & vbNewLine & _
+          "å¦ : ä½œä¸ºç»“æœ(As Result)" & vbNewLine & _
+          "å–æ¶ˆ : å®ä¸­æ­¢"
           
     Dim PasteType As String
     Select Case MsgBox(msg, vbQuestion + vbYesNoCancel)
@@ -48,7 +47,7 @@ Public Sub prt2Prd()
     
     Call UpdateScene(BaseScene)
     TopDoc.Product.Update
-    MsgBox "Íê³É£¡¹²Éú³É " & LeafItems.count & " ¸öÁã¼ş¡£", vbInformation
+    MsgBox "å®Œæˆï¼å…±ç”Ÿæˆ " & LeafItems.count & " ä¸ªé›¶ä»¶ã€‚", vbInformation
 End Sub
 
 Private Sub ToProduct(ByVal TopDoc As ProductDocument, _
@@ -63,7 +62,7 @@ Private Sub ToProduct(ByVal TopDoc As ProductDocument, _
     Dim itm As AnyObject
     Dim TgtDoc As PartDocument
     
-    ' ½öÓÃÓÚÍ³¼ÆÍ¬Ãû´ÎÊı£¬È·±£Í¬Ãû Body Ò²ÄÜ¸÷×ÔÉú³É¶ÀÁ¢Áã¼ş¶ø²»·¢Éú PartNumber ³åÍ»
+    ' ä»…ç”¨äºç»Ÿè®¡åŒåæ¬¡æ•°ï¼Œç¡®ä¿åŒå Body ä¹Ÿèƒ½å„è‡ªç”Ÿæˆç‹¬ç«‹é›¶ä»¶è€Œä¸å‘ç”Ÿ PartNumber å†²çª
     Dim NameCountDic As Object: Set NameCountDic = KCL.InitDic(vbTextCompare)
     Dim cleanName As String
     Dim finalPtNum As String
@@ -85,7 +84,7 @@ Private Sub ToProduct(ByVal TopDoc As ProductDocument, _
             finalPtNum = cleanName
         End If
         
-        ' Ã¿Ò»¸öÔªËØ¾ùÎŞÌõ¼ş´´½¨ĞÂµÄ¶ÀÁ¢×ÓÁã¼ş
+        ' æ¯ä¸€ä¸ªå…ƒç´ å‡æ— æ¡ä»¶åˆ›å»ºæ–°çš„ç‹¬ç«‹å­é›¶ä»¶
         Set TgtDoc = Init_Part(prods, finalPtNum)
         
         Call Preparing_Copy(BaseSel, itm)
@@ -109,7 +108,7 @@ Cleanup:
     If Not TopSel Is Nothing Then TopSel.Clear
     Call CatiaFreeze(False)
     If errNum <> 0 Then
-        MsgBox "Ö´ĞĞÒì³£ (" & errNum & ")£º" & errDesc, vbCritical
+        MsgBox "æ‰§è¡Œå¼‚å¸¸ (" & errNum & ")ï¼š" & errDesc, vbCritical
     End If
 End Sub
 
@@ -235,7 +234,7 @@ Private Function Init_Part(ByVal prods As Variant, _
 End Function
 
 ' =========================================================================
-' ÆÁÄ»Ë¢ĞÂ¡¢Ê÷Í¬²½Óëµ¯´°¶³½á¿ØÖÆ
+' å±å¹•åˆ·æ–°ã€æ ‘åŒæ­¥ä¸å¼¹çª—å†»ç»“æ§åˆ¶
 ' =========================================================================
 Private Sub CatiaFreeze(Optional ByVal ison As Boolean = True)
     On Error Resume Next
@@ -294,5 +293,3 @@ End Function
 Private Function GetViewPnt3D() As Viewpoint3D
     Set GetViewPnt3D = CATIA.ActiveWindow.ActiveViewer.Viewpoint3D
 End Function
-
-

@@ -1,10 +1,9 @@
-Attribute VB_Name = "DRW_Tb2xl"
 'Attribute VB_Name = "m12_Tb2xl"
-' Í¼Ö½ÊÓÍ¼µÄËø¶¨Óë½âËø
+' å›¾çº¸è§†å›¾çš„é”å®šä¸è§£é”
 '{GP:5}
 '{EP:Tb2xl}
-'{Caption:2D±í¸ñµ¼³ö}
-'{ControlTipText: ÌáÊ¾Ñ¡Ôñ2Í¼Ö½ÖĞ±í¸ñºóµ¼³ö}
+'{Caption:2Dè¡¨æ ¼å¯¼å‡º}
+'{ControlTipText: æç¤ºé€‰æ‹©2å›¾çº¸ä¸­è¡¨æ ¼åå¯¼å‡º}
 '{BackColor:12648447}
 
 Private Const mdlname As String = "DRW_Tb2xl"
@@ -20,7 +19,7 @@ Sub Tb2xl()
     Dim oView As DrawingView
     Set oView = osht.Views.ActiveView
     Dim imsg
-    imsg = "ÇëÑ¡Ôñtable"
+    imsg = "è¯·é€‰æ‹©table"
     Dim drwTable
     Set drwTable = KCL.SelectItem(imsg, DrawingTable)
   
@@ -42,7 +41,7 @@ Sub Tb2xl()
         Next
         ArrayToxl arr
     Else
-    MsgBox "ÎŞ¿É²Ù×÷±í¸ñ£¬Çë¼ì²é"
+    MsgBox "æ— å¯æ“ä½œè¡¨æ ¼ï¼Œè¯·æ£€æŸ¥"
     Exit Sub
     End If
 End Sub
@@ -66,5 +65,3 @@ End Sub
 'Sub iss()
 '    ExportData
 'End Sub
-
-

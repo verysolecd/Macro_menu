@@ -1,8 +1,7 @@
-Attribute VB_Name = "OTH_capture"
 '{GP:6}
 '{Ep:CaptureTopath}
-'{Caption:½ØÍ¼µ½ÎÄ¼ş¼Ğ}
-'{ControlTipText:±éÀú²úÆ·²¢½ØÍ¼µ½ÎÄ¼ş¼Ğ}
+'{Caption:æˆªå›¾åˆ°æ–‡ä»¶å¤¹}
+'{ControlTipText:éå†äº§å“å¹¶æˆªå›¾åˆ°æ–‡ä»¶å¤¹}
 '{BackColor:16744703}
 Option Explicit
 ' ==============================================================================
@@ -29,7 +28,7 @@ Public Sub CaptureTopath()
     If Not KCL.CanExecute("ProductDocument,PartDocument") Then Exit Sub
     CATIA.StartCommand ("* iso")
     Dim response As VbMsgBoxResult
-    response = MsgBox("ÈçÒª½ØÍ¼£¬ÇëµÈ´ıISOÊÓ½Çµ÷ÕûÍê±Ïºóµã»÷È·ÈÏ", vbYesNo + vbExclamation, "È·ÈÏ½ØÍ¼")
+    response = MsgBox("å¦‚è¦æˆªå›¾ï¼Œè¯·ç­‰å¾…ISOè§†è§’è°ƒæ•´å®Œæ¯•åç‚¹å‡»ç¡®è®¤", vbYesNo + vbExclamation, "ç¡®è®¤æˆªå›¾")
     If response <> vbYes Then Exit Sub
     CapPrd CATIA.ActiveDocument.Product
     If m_FirstImagePath <> "" Then
@@ -87,7 +86,7 @@ Private Sub CaptureRecursive(ByVal targetPrd As Object, ByVal folderPath As Stri
     If cnt = 0 Then Exit Sub
     Dim sel As Selection: Set sel = CATIA.ActiveDocument.Selection
     Dim visp As VisPropertySet: Set visp = sel.VisProperties
-    ' ¼ÇÂ¼Ã¿¸ö×Ó½ÚµãµÄ³õÊ¼ÏÔÒş×´Ì¬£¨0=Shown, 1=Hidden£©£¬±ÜÃâ°ÑÔ­±¾Òş²ØµÄ¸¨Öú¼şÇ¿ÖÆÏÔÊ¾
+    ' è®°å½•æ¯ä¸ªå­èŠ‚ç‚¹çš„åˆå§‹æ˜¾éšçŠ¶æ€ï¼ˆ0=Shown, 1=Hiddenï¼‰ï¼Œé¿å…æŠŠåŸæœ¬éšè—çš„è¾…åŠ©ä»¶å¼ºåˆ¶æ˜¾ç¤º
     Dim origShow() As Long
     ReDim origShow(1 To cnt)
     Dim i As Long, showState As CatVisPropertyShow
@@ -99,14 +98,14 @@ Private Sub CaptureRecursive(ByVal targetPrd As Object, ByVal folderPath As Stri
         visp.GetShow showState
         origShow(i) = IIf(showState = catVisPropertyNoShowAttr, 1, 0)
     Next i
-    ' ÅúÁ¿Òş²ØËùÓĞ×Ó½Úµã
+    ' æ‰¹é‡éšè—æ‰€æœ‰å­èŠ‚ç‚¹
     sel.Clear
     For i = 1 To cnt
         sel.Add children.item(i)
     Next i
     visp.SetShow 1
     sel.Clear
-    ' Öğ¸ö»Ö¸´Ô­±¾¿É¼ûµÄ×Ó½Úµã²¢µİ¹é½ØÍ¼
+    ' é€ä¸ªæ¢å¤åŸæœ¬å¯è§çš„å­èŠ‚ç‚¹å¹¶é€’å½’æˆªå›¾
     For i = 1 To cnt
         If origShow(i) = 0 Then
             Dim child As Product: Set child = children.item(i)
@@ -119,7 +118,7 @@ Private Sub CaptureRecursive(ByVal targetPrd As Object, ByVal folderPath As Stri
             sel.Clear
         End If
     Next i
-    ' ¾«×¼»¹Ô­±éÀúÇ°µÄÔ­Ê¼ÏÔÒş×´Ì¬
+    ' ç²¾å‡†è¿˜åŸéå†å‰çš„åŸå§‹æ˜¾éšçŠ¶æ€
     sel.Clear
     For i = 1 To cnt
         If origShow(i) = 0 Then

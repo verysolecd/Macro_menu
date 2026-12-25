@@ -1,6 +1,4 @@
-Attribute VB_Name = "A00_backmeup"
 Option Explicit
-'
 Private Const mdlname As String = "A00_backmeup"
 Sub bckUp_Modules()
     Dim fm As New Frm_MdMgr
@@ -39,5 +37,5 @@ Public Sub AddmdlName()
             End If
         Next i
     Next vbComp
-        MsgBox "已增加模组名变量 mdlname", vbInformation, "已增加模组名变量 mdlname"
+        MsgBox "宸插鍔犳ā缁勫悕鍙橀噺 mdlname", vbInformation, "宸插鍔犳ā缁勫悕鍙橀噺 mdlname"
 End Sub

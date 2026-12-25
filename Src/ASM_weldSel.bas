@@ -1,8 +1,7 @@
-Attribute VB_Name = "ASM_weldSel"
 '{GP:3}
 '{Ep:createWd}
-'{Caption:º¸½ÓÃüÃû}
-'{ControlTipText:Ñ¡Ôñ±»Á¬½ÓµÄÔªËØºó°´Áã¼şºÅÉú³Éµãº¸¼¸ºÎÍ¼ĞÎ¼¯}
+'{Caption:ç„Šæ¥å‘½å}
+'{ControlTipText:é€‰æ‹©è¢«è¿æ¥çš„å…ƒç´ åæŒ‰é›¶ä»¶å·ç”Ÿæˆç‚¹ç„Šå‡ ä½•å›¾å½¢é›†}
 '{BackColor:}
 
 Option Explicit
@@ -12,14 +11,12 @@ Private Const mdlname As String = "ASM_weldSel"
 Sub createWd()
     Dim oDoc As Document, workPrtDoc As PartDocument, oprt As part, osel As Selection
     If Not KCL.existWkPrt(oDoc, workPrtDoc, oprt, osel) Then Exit Sub
-
-    ' 1. Ö§³Ö¡°ÏÈÑ¡ºóµã¡±Óë¡°ÏÈµãºóÑ¡¡±Á½ÖÖ²Ù×÷·½Ê½
+    ' 1. æ”¯æŒâ€œå…ˆé€‰åç‚¹â€ä¸â€œå…ˆç‚¹åé€‰â€ä¸¤ç§æ“ä½œæ–¹å¼
     If osel.count = 0 Then
-        Set osel = KCL.Selectmulti("ÇëÑ¡Ôñ±»µãº¸¶ÔÏó (Ö§³Ö2²ã»ò3²ã°å¼ş)")
+        Set osel = KCL.Selectmulti("è¯·é€‰æ‹©è¢«ç‚¹ç„Šå¯¹è±¡ (æ”¯æŒ2å±‚æˆ–3å±‚æ¿ä»¶)")
         If osel Is Nothing Then Exit Sub
     End If
-
-    ' 2. ÌáÈ¡È¥ÖØºóµÄ±»Á¬½ÓÁã¼şºÅ
+    ' 2. æå–å»é‡åçš„è¢«è¿æ¥é›¶ä»¶å·
     Dim odict As Object: Set odict = KCL.InitDic(vbTextCompare)
     Dim i As Long, j As Long, itp As Object, oPn As String
     For i = 1 To osel.count
@@ -37,15 +34,13 @@ Sub createWd()
             If Not odict.Exists(oPn) Then odict.Add oPn, 1
         End If
     Next i
-
-    ' 3. Ğ£Ñéµãº¸²ãÊı£¨±ØĞëÎª 2 ²ã»ò 3 ²ã²»Í¬Áã¼ş£©
+    ' 3. æ ¡éªŒç‚¹ç„Šå±‚æ•°ï¼ˆå¿…é¡»ä¸º 2 å±‚æˆ– 3 å±‚ä¸åŒé›¶ä»¶ï¼‰
     If odict.count < 2 Or odict.count > 3 Then
-        MsgBox "µãº¸²ãÊı´íÎó£¨µ±Ç°Ê¶±ğµ½ " & odict.count & " ¸ö²»Í¬Áã¼ş£¬½öÖ§³Ö 2~3 ²ãº¸½Ó£©¡£", vbExclamation, "ÌáÊ¾"
+        MsgBox "ç‚¹ç„Šå±‚æ•°é”™è¯¯ï¼ˆå½“å‰è¯†åˆ«åˆ° " & odict.count & " ä¸ªä¸åŒé›¶ä»¶ï¼Œä»…æ”¯æŒ 2~3 å±‚ç„Šæ¥ï¼‰ã€‚", vbExclamation, "æç¤º"
         osel.Clear
         Exit Sub
     End If
-
-    ' 4. °´Áã¼şºÅÉıĞòÅÅÁĞ²¢Éú³É±ê×¼µãº¸¼¸ºÎ¼¯Ãû³Æ
+    ' 4. æŒ‰é›¶ä»¶å·å‡åºæ’åˆ—å¹¶ç”Ÿæˆæ ‡å‡†ç‚¹ç„Šå‡ ä½•é›†åç§°
     Dim arrKeys As Variant: arrKeys = odict.keys
     Dim tmp As Variant
     For i = LBound(arrKeys) To UBound(arrKeys) - 1
@@ -57,11 +52,10 @@ Sub createWd()
             End If
         Next j
     Next i
-
     Dim wdGeoname As String
     wdGeoname = "pos_spotweld_" & Join(arrKeys, "--")
 
-    ' 5. ·ÀÖØ¸´´´½¨¼ì²é²¢×Ô¶¯¼¤»îÎªµ±Ç°¹¤×÷¶ÔÏó
+    ' 5. é˜²é‡å¤åˆ›å»ºæ£€æŸ¥å¹¶è‡ªåŠ¨æ¿€æ´»ä¸ºå½“å‰å·¥ä½œå¯¹è±¡
     Dim colls As HybridBodies: Set colls = oprt.HybridBodies
     Dim og As HybridBody: Set og = Nothing
     On Error Resume Next
@@ -74,13 +68,12 @@ Sub createWd()
     If Not og Is Nothing Then
         oprt.InWorkObject = og
         osel.Clear
-        MsgBox "µãº¸¼¸ºÎ¼¯ÒÑ´æÔÚ£¬ÒÑ×Ô¶¯¼¤»îÎªµ±Ç°¹¤×÷¶ÔÏó£º" & vbCrLf & wdGeoname, vbInformation, "ÌáÊ¾"
+        MsgBox "ç‚¹ç„Šå‡ ä½•é›†å·²å­˜åœ¨ï¼Œå·²è‡ªåŠ¨æ¿€æ´»ä¸ºå½“å‰å·¥ä½œå¯¹è±¡ï¼š" & vbCrLf & wdGeoname, vbInformation, "æç¤º"
     Else
         Set og = colls.Add()
         og.Name = wdGeoname
         oprt.InWorkObject = og
         osel.Clear
-        CATIA.StatusBar = "ÒÑ´´½¨²¢¼¤»îµãº¸¼¸ºÎ¼¯: " & wdGeoname
+        CATIA.StatusBar = "å·²åˆ›å»ºå¹¶æ¿€æ´»ç‚¹ç„Šå‡ ä½•é›†: " & wdGeoname
     End If
 End Sub
-

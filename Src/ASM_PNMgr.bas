@@ -1,34 +1,35 @@
-Attribute VB_Name = "ASM_PNMgr"
 '{GP:3}
 '{Ep:PNMgr}
-'{Caption:¼şºÅÊµÀı¹ÜÀí}
-'{ControlTipText:ÅúÁ¿ĞŞ¸Ä½á¹¹Ê÷Áã¼şºÅ¡¢ÊµÀıÃû¼°ÊµÀıĞòºÅÖØÅÅ}
+'{Caption:ä»¶å·/åæ‰¹å¤„ç†}
+'{ControlTipText:æ‰¹é‡ä¿®æ”¹ç»“æ„æ ‘é›¶ä»¶å·ã€å®ä¾‹ååŠå®ä¾‹åºå·é‡æ’}
 '{BackColor:}
-'  %Title ¼şºÅÓëÊµÀıÃûÅúÁ¿¹ÜÀí
 
-'  %UI @V Option   opt_prefix   ¸üĞÂ _. Ç°×º [False]
-'  %UI @H Option   opt_suffix   ¸üĞÂ ._ ºó×º [True]
-'  %UI @V Label    lbl_new      Ç°ºó×º/ĞÂ×Ö·û/ÊµÀıÃû: #FFFF00
+'  UI @V Button   btn_sortLV    å½“å‰å±‚æ’åºï¼ˆå·²å±è”½ï¼‰
+
+'  %Title ä»¶å·ä¸å®ä¾‹åæ‰¹é‡ç®¡ç†
+'  %UI @V Option   opt_prefix   æ›´æ–°_.å‰ç¼€ [False]
+'  %UI @H Option   opt_suffix   æ›´æ–°._åç¼€ [True]
+'  %UI @V Label    lbl_new      æ–°å­—ç¬¦/å:
 '  %UI @H TextBox  txt_new
-'  %UI @V Option   opt_replace  Ìæ»»Ö¸¶¨×Ö·û [False]
-'  %UI @H Option   opt_delete   É¾³ıÖ¸¶¨×Ö·û [False]
-'  %UI @V Label    lbl_old      Ìæ»»/É¾³ıµÄ¾É×Ö·û: #FFFF00
+'  %UI @V Option   opt_replace  æ›¿æ¢æŒ‡å®š [False]
+'  %UI @H Option   opt_delete   åˆ é™¤æŒ‡å®š [False]
+'  %UI @V Label    lbl_old      æŒ‡å®šå­—ç¬¦:
 '  %UI @H TextBox  txt_old
-'  %UI @V label lbl_batchpn   Åú´¦Àí:
-'  %UI @H Button   btn_pn      Áã¼şºÅ
-'  %UI @H Button   btn_inst    ÊµÀıÃû
-'  %UI @V label lbl_sortinst   ÊµÀıÅÅĞò:
-'  %UI @H Button   btn_sortLV    µ±Ç°²ã
-'  %UI @H Button   btn_sortFull  È«¾Ö
+'  %UI @V Button   btn_pn      å…¨å±€å¤„ç†ä»¶å·  #FF8000
+'  %UI @V Button   btn_inst    å…¨å±€å¤„ç†ä»¶å  #FF8000
+'  %UI @V Button   btn_sortFull å…¨å±€å®ä¾‹æ’åº
 
 Option Explicit
-
 Private mWD As Cls_DynaWD
+Private Const SEP_PREFIX As String = "_."   ' å·¦ä¾§å‰ç¼€ä¸“å±é”šç‚¹ï¼Œå¦‚ PRJ1_.8101_FRONT
+Private Const SEP_SUFFIX As String = "._"   ' å³ä¾§åç¼€ä¸“å±é”šç‚¹ï¼Œå¦‚ 8101_FRONT._RevA
 Private Const mdlname As String = "ASM_PNMgr"
-Private Const SEP_PREFIX As String = "_."   ' ×ó²àÇ°×º×¨ÊôÃªµã£¬Èç PRJ1_.8101_FRONT
-Private Const SEP_SUFFIX As String = "._"   ' ÓÒ²àºó×º×¨ÊôÃªµã£¬Èç 8101_FRONT._RevA
+' --- å®å¿«æ·é”®å…¥å£ ---
+Sub CATmain()
+PNMgr
+End Sub
 
-' --- Èë¿Úº¯Êı ---
+' --- å…¥å£å‡½æ•° ---
 Sub PNMgr()
     If Not KCL.CanExecute("ProductDocument,partdocument") Then Exit Sub
     If PDM Is Nothing Then Set PDM = New Cls_PDM
@@ -36,7 +37,7 @@ Sub PNMgr()
     mWD.ShowToolbar mdlname
 End Sub
 
-' --- ÅúÁ¿¸ÄÃûË«°´Å¥»Øµ÷ ---
+' --- æ‰¹é‡æ”¹ååŒæŒ‰é’®å›è°ƒ ---
 Sub btn_pn_click()
     ExecuteModify False
 End Sub
@@ -45,7 +46,7 @@ Sub btn_inst_click()
     ExecuteModify True
 End Sub
 
-' --- ÊµÀıÃûÅÅĞòË«°´Å¥»Øµ÷ (ÕûºÏ×Ô ASM_NomOrder) ---
+' --- å®ä¾‹åæ’åºåŒæŒ‰é’®å›è°ƒ (æ•´åˆè‡ª ASM_NomOrder) ---
 Sub btn_sortLV_click()
     ExecuteSort False
 End Sub
@@ -54,12 +55,12 @@ Sub btn_sortFull_click()
     ExecuteSort True
 End Sub
 
-' --- ºËĞÄµ÷¶È 1£ºÅúÁ¿ĞŞ¸ÄÁã¼şºÅ / ÊµÀıÃû ---
+' --- æ ¸å¿ƒè°ƒåº¦ 1ï¼šæ‰¹é‡ä¿®æ”¹é›¶ä»¶å· / å®ä¾‹å ---
 Private Sub ExecuteModify(ByVal isInstMode As Boolean)
     If mWD Is Nothing Then Exit Sub
     If Not KCL.CanExecute("ProductDocument,partdocument") Then Exit Sub
 
-    ' 1. Ê¶±ğµ±Ç°»¥³âÑ¡ÖĞµÄ²Ù×÷Ä£Ê½£¨ÍêÈ«¸ôÀëÎ´Ñ¡ÖĞÄ£Ê½µÄÎÄ±¾¿ò²ĞÁô£©
+    ' 1. è¯†åˆ«å½“å‰äº’æ–¥é€‰ä¸­çš„æ“ä½œæ¨¡å¼ï¼ˆå®Œå…¨éš”ç¦»æœªé€‰ä¸­æ¨¡å¼çš„æ–‡æœ¬æ¡†æ®‹ç•™ï¼‰
     Dim opMode As String
     If GetCtrlBool("opt_prefix") Then
         opMode = "PREFIX"
@@ -70,18 +71,18 @@ Private Sub ExecuteModify(ByVal isInstMode As Boolean)
     ElseIf GetCtrlBool("opt_delete") Then
         opMode = "DELETE"
     Else
-        MsgBox "ÇëÏÈÑ¡ÔñÒ»ÖÖ²Ù×÷Ä£Ê½£¨Ç°×º / ºó×º / Ìæ»» / É¾³ı£©£¡", vbExclamation, "ÌáÊ¾"
+        MsgBox "è¯·å…ˆé€‰æ‹©ä¸€ç§æ“ä½œæ¨¡å¼ï¼ˆå‰ç¼€ / åç¼€ / æ›¿æ¢ / åˆ é™¤ï¼‰ï¼", vbExclamation, "æç¤º"
         Exit Sub
     End If
 
     Dim newStr As String: newStr = GetCtrlText("txt_new")
     Dim oldStr As String: oldStr = GetCtrlText("txt_old")
 
-    ' 2. °´µ±Ç°Ñ¡¶¨Ä£Ê½×ö¶ÀÁ¢²ÎÊıĞ£ÑéÓë¸ñÊ½»¯
+    ' 2. æŒ‰å½“å‰é€‰å®šæ¨¡å¼åšç‹¬ç«‹å‚æ•°æ ¡éªŒä¸æ ¼å¼åŒ–
     Select Case opMode
         Case "PREFIX"
             If newStr = "" Then
-                MsgBox "ÇëÔÚ¡¾Ç°ºó×º/ĞÂ×Ö·û/ĞÂÊµÀıÃû¡¿¿òÖĞÊäÈëÇ°×ºÄÚÈİ£¡", vbExclamation, "ÌáÊ¾"
+                MsgBox "è¯·åœ¨ã€å‰åç¼€/æ–°å­—ç¬¦/æ–°å®ä¾‹åã€‘æ¡†ä¸­è¾“å…¥å‰ç¼€å†…å®¹ï¼", vbExclamation, "æç¤º"
                 Exit Sub
             End If
             If Right$(newStr, Len(SEP_PREFIX)) = SEP_PREFIX Then
@@ -91,14 +92,14 @@ Private Sub ExecuteModify(ByVal isInstMode As Boolean)
                 newStr = Left$(newStr, Len(newStr) - 1)
             Wend
             If newStr = "" Then
-                MsgBox "Ç°×ºÄÚÈİ²»ÄÜÎª¿Õ»ò½ö°üº¬·Ö¸ô·û£¡", vbExclamation, "ÌáÊ¾"
+                MsgBox "å‰ç¼€å†…å®¹ä¸èƒ½ä¸ºç©ºæˆ–ä»…åŒ…å«åˆ†éš”ç¬¦ï¼", vbExclamation, "æç¤º"
                 Exit Sub
             End If
             newStr = newStr & SEP_PREFIX
 
         Case "SUFFIX"
             If newStr = "" Then
-                MsgBox "ÇëÔÚ¡¾Ç°ºó×º/ĞÂ×Ö·û/ĞÂÊµÀıÃû¡¿¿òÖĞÊäÈëºó×ºÄÚÈİ£¡", vbExclamation, "ÌáÊ¾"
+                MsgBox "è¯·åœ¨ã€å‰åç¼€/æ–°å­—ç¬¦/æ–°å®ä¾‹åã€‘æ¡†ä¸­è¾“å…¥åç¼€å†…å®¹ï¼", vbExclamation, "æç¤º"
                 Exit Sub
             End If
             If Left$(newStr, Len(SEP_SUFFIX)) = SEP_SUFFIX Then
@@ -108,37 +109,37 @@ Private Sub ExecuteModify(ByVal isInstMode As Boolean)
                 newStr = Mid$(newStr, 2)
             Wend
             If newStr = "" Then
-                MsgBox "ºó×ºÄÚÈİ²»ÄÜÎª¿Õ»ò½ö°üº¬·Ö¸ô·û£¡", vbExclamation, "ÌáÊ¾"
+                MsgBox "åç¼€å†…å®¹ä¸èƒ½ä¸ºç©ºæˆ–ä»…åŒ…å«åˆ†éš”ç¬¦ï¼", vbExclamation, "æç¤º"
                 Exit Sub
             End If
             newStr = SEP_SUFFIX & newStr
 
         Case "REPLACE"
             If oldStr = "" Then
-                MsgBox "ÇëÔÚ¡¾Ìæ»»/É¾³ıµÄ¾É×Ö·û¡¿¿òÖĞÊäÈëÒª²éÕÒµÄ¾É×Ö·û£¡", vbExclamation, "ÌáÊ¾"
+                MsgBox "è¯·åœ¨ã€æ›¿æ¢/åˆ é™¤çš„æ—§å­—ç¬¦ã€‘æ¡†ä¸­è¾“å…¥è¦æŸ¥æ‰¾çš„æ—§å­—ç¬¦ï¼", vbExclamation, "æç¤º"
                 Exit Sub
             End If
             If newStr = "" Then
-                MsgBox "ÇëÔÚ¡¾Ç°ºó×º/ĞÂ×Ö·û/ĞÂÊµÀıÃû¡¿¿òÖĞÊäÈëĞÂ×Ö·û£¡ÈôÒªÉ¾³ı×Ö·û£¬ÇëÑ¡Ôñ¡¾É¾³ıÖ¸¶¨×Ö·û¡¿Ä£Ê½¡£", vbExclamation, "ÌáÊ¾"
+                MsgBox "è¯·åœ¨ã€å‰åç¼€/æ–°å­—ç¬¦/æ–°å®ä¾‹åã€‘æ¡†ä¸­è¾“å…¥æ–°å­—ç¬¦ï¼è‹¥è¦åˆ é™¤å­—ç¬¦ï¼Œè¯·é€‰æ‹©ã€åˆ é™¤æŒ‡å®šå­—ç¬¦ã€‘æ¨¡å¼ã€‚", vbExclamation, "æç¤º"
                 Exit Sub
             End If
             If oldStr = newStr Then
-                MsgBox "ĞÂ×Ö·ûÓë¾É×Ö·ûÍêÈ«ÏàÍ¬£¬ÎŞĞèĞŞ¸Ä¡£", vbInformation, "ÌáÊ¾"
+                MsgBox "æ–°å­—ç¬¦ä¸æ—§å­—ç¬¦å®Œå…¨ç›¸åŒï¼Œæ— éœ€ä¿®æ”¹ã€‚", vbInformation, "æç¤º"
                 Exit Sub
             End If
 
         Case "DELETE"
             If oldStr = "" Then
-                MsgBox "ÇëÔÚ¡¾Ìæ»»/É¾³ıµÄ¾É×Ö·û¡¿¿òÖĞÊäÈëÒªÉ¾³ıµÄ×Ö·û£¡", vbExclamation, "ÌáÊ¾"
+                MsgBox "è¯·åœ¨ã€æ›¿æ¢/åˆ é™¤çš„æ—§å­—ç¬¦ã€‘æ¡†ä¸­è¾“å…¥è¦åˆ é™¤çš„å­—ç¬¦ï¼", vbExclamation, "æç¤º"
                 Exit Sub
             End If
     End Select
 
-    ' 3. »ñÈ¡²Ù×÷ÆğÊ¼½Úµã£¨ÓÅÏÈÈ¡Ê÷ÉÏµ±Ç°Ñ¡ÖĞ½Úµã£¬Î´Ñ¡ÔòÌáÊ¾µãÑ¡£©
-    Dim rootNode As Object: Set rootNode = GetTargetNode("ÇëÔÚ½á¹¹Ê÷ÖĞÑ¡ÔñÒªĞŞ¸ÄµÄ²úÆ·»òÁã¼ş")
+    ' 3. è·å–æ“ä½œèµ·å§‹èŠ‚ç‚¹ï¼ˆä¼˜å…ˆå–æ ‘ä¸Šå½“å‰é€‰ä¸­èŠ‚ç‚¹ï¼Œæœªé€‰åˆ™æç¤ºç‚¹é€‰ï¼‰
+    Dim rootNode As Object: Set rootNode = GetTargetNode("è¯·åœ¨ç»“æ„æ ‘ä¸­é€‰æ‹©è¦ä¿®æ”¹çš„äº§å“æˆ–é›¶ä»¶")
     If rootNode Is Nothing Then Exit Sub
 
-    ' 4. ¶³½áÆÁÄ»Ë¢ĞÂ²¢Ö´ĞĞ°²È«±éÀú
+    ' 4. å†»ç»“å±å¹•åˆ·æ–°å¹¶æ‰§è¡Œå®‰å…¨éå†
     Dim visitedPN As Object: Set visitedPN = KCL.InitDic()
     Dim modCount As Long: modCount = 0
     Dim skipCount As Long: skipCount = 0
@@ -151,30 +152,28 @@ Private Sub ExecuteModify(ByVal isInstMode As Boolean)
     KCL.CatiaFreeze False
     Set visitedPN = Nothing
 
-    Dim modeName As String: modeName = IIf(isInstMode, "ÊµÀıÃû", "Áã¼şºÅ")
+    Dim modeName As String: modeName = IIf(isInstMode, "å®ä¾‹å", "é›¶ä»¶å·")
     Dim msg As String
-    msg = modeName & "ĞŞ¸ÄÍê³É£¡" & vbCrLf & "³É¹¦¸üĞÂ£º" & modCount & " ¸ö½Úµã"
+    msg = modeName & "ä¿®æ”¹å®Œæˆï¼" & vbCrLf & "æˆåŠŸæ›´æ–°ï¼š" & modCount & " ä¸ªèŠ‚ç‚¹"
     If skipCount > 0 Then
-        msg = msg & vbCrLf & "ÎŞĞè¸ü¸Ä/Ìø¹ı£º" & skipCount & " ¸ö½Úµã"
+        msg = msg & vbCrLf & "æ— éœ€æ›´æ”¹/è·³è¿‡ï¼š" & skipCount & " ä¸ªèŠ‚ç‚¹"
     End If
-    MsgBox msg, vbInformation, "Ö´ĞĞÍê³É"
+    MsgBox msg, vbInformation, "æ‰§è¡Œå®Œæˆ"
     Exit Sub
 
 ErrHandler:
     KCL.CatiaFreeze False
-    MsgBox "Ö´ĞĞ¹ı³ÌÖĞ·¢ÉúÒì³££º" & Err.Description, vbCritical, "´íÎó"
+    MsgBox "æ‰§è¡Œè¿‡ç¨‹ä¸­å‘ç”Ÿå¼‚å¸¸ï¼š" & Err.Description, vbCritical, "é”™è¯¯"
 End Sub
 
-' --- ºËĞÄµ÷¶È 2£ºÊµÀıÃûĞòºÅÖØÅÅ ---
+' --- æ ¸å¿ƒè°ƒåº¦ 2ï¼šå®ä¾‹ååºå·é‡æ’ ---
 Private Sub ExecuteSort(ByVal isFullTree As Boolean)
     If mWD Is Nothing Then Exit Sub
     If Not KCL.CanExecute("ProductDocument") Then Exit Sub
     If PDM Is Nothing Then Set PDM = New Cls_PDM
-
-    Dim selPrd As Object: Set selPrd = GetTargetNode("ÇëÑ¡ÔñÒªÖØÃüÃûÅÅĞòµÄ²úÆ·")
+    Dim selPrd As Object: Set selPrd = GetTargetNode("è¯·é€‰æ‹©è¦é‡å‘½åæ’åºçš„äº§å“")
     If selPrd Is Nothing Then Exit Sub
-
-    ' ¸´ÓÃ txt_new ×÷ÎªĞÂÊµÀıÃû»ù×¼£¨Áô¿ÕÔò±£³ÖÔ­ÊµÀıÃû¹æÂÉ£©
+    ' å¤ç”¨ txt_new ä½œä¸ºæ–°å®ä¾‹ååŸºå‡†ï¼ˆç•™ç©ºåˆ™ä¿æŒåŸå®ä¾‹åè§„å¾‹ï¼‰
     Dim baseInstName As String: baseInstName = GetCtrlText("txt_new")
     Dim targetPN As String: targetPN = selPrd.ReferenceProduct.partNumber
     Dim sortCount As Long: sortCount = 0
@@ -192,18 +191,18 @@ Private Sub ExecuteSort(ByVal isFullTree As Boolean)
     KCL.CatiaFreeze False
 
     If sortCount = 0 Then
-        MsgBox "Î´ÕÒµ½Áã¼şºÅ [" & targetPN & "] µÄ¿ÉÖØÃüÃûÊµÀı£¬Î´Ö´ĞĞÖØÃüÃû¡£", vbInformation, "ÌáÊ¾"
+        MsgBox "æœªæ‰¾åˆ°é›¶ä»¶å· [" & targetPN & "] çš„å¯é‡å‘½åå®ä¾‹ï¼Œæœªæ‰§è¡Œé‡å‘½åã€‚", vbInformation, "æç¤º"
     Else
-        MsgBox "ÖØÃüÃûÅÅĞòÍê³É£¡Áã¼şºÅ [" & targetPN & "]£¬¹²´¦Àí " & sortCount & " ¸öÊµÀı¡£", vbInformation, "Íê³É"
+        MsgBox "é‡å‘½åæ’åºå®Œæˆï¼é›¶ä»¶å· [" & targetPN & "]ï¼Œå…±å¤„ç† " & sortCount & " ä¸ªå®ä¾‹ã€‚", vbInformation, "å®Œæˆ"
     End If
     Exit Sub
 
 SortErrHandler:
     KCL.CatiaFreeze False
-    MsgBox "ÊµÀıÅÅĞò¹ı³ÌÖĞ·¢ÉúÒì³££º" & Err.Description, vbCritical, "´íÎó"
+    MsgBox "å®ä¾‹æ’åºè¿‡ç¨‹ä¸­å‘ç”Ÿå¼‚å¸¸ï¼š" & Err.Description, vbCritical, "é”™è¯¯"
 End Sub
 
-' --- µİ¹é±éÀúÓë°²È«Ğ´Èë ---
+' --- é€’å½’éå†ä¸å®‰å…¨å†™å…¥ ---
 Private Sub TraverseTree(ByVal oprd As Object, _
                        ByVal opMode As String, _
                        ByVal isInstMode As Boolean, _
@@ -255,7 +254,7 @@ Private Sub TraverseTree(ByVal oprd As Object, _
     End If
 End Sub
 
-' --- ×Ö·û´®°²È«±ä»»£¨Ë«ÏòÃªµã¸ôÀë + ¶ÀÁ¢Ìæ»»/É¾³ı±£»¤£© ---
+' --- å­—ç¬¦ä¸²å®‰å…¨å˜æ¢ï¼ˆåŒå‘é”šç‚¹éš”ç¦» + ç‹¬ç«‹æ›¿æ¢/åˆ é™¤ä¿æŠ¤ï¼‰ ---
 Private Function SafeTransform(ByVal src As String, _
                                ByVal opMode As String, _
                                ByVal oldStr As String, _
@@ -301,7 +300,7 @@ Private Function SafeTransform(ByVal src As String, _
     End Select
 End Function
 
-' --- ¸¨Öúº¯Êı ---
+' --- è¾…åŠ©å‡½æ•° ---
 Private Function GetTargetNode(ByVal promptMsg As String) As Object
     Set GetTargetNode = Nothing
     Dim sel As Selection: Set sel = CATIA.ActiveDocument.Selection
@@ -327,5 +326,3 @@ Private Function GetCtrlBool(ByVal ctrlName As String) As Boolean
     Dim ctl As Object: Set ctl = mWD.GetCtrlbyname(ctrlName)
     If Not ctl Is Nothing Then GetCtrlBool = CBool(ctl.Value)
 End Function
-
-

@@ -1,16 +1,7 @@
-VERSION 1.0 CLASS
-BEGIN
-  MultiUse = -1  'True
-END
-Attribute VB_Name = "Cls_PerfMonitor"
-Attribute VB_GlobalNameSpace = False
-Attribute VB_Creatable = False
-Attribute VB_PredeclaredId = False
-Attribute VB_Exposed = False
 
 '
-'¶ÀÁ¢ĞÔÄÜÕï¶ÏÀà£¨Cls_PerfMonitor.cls£©£º½«·Ö½×¶Î¼ÆÊ±¡¢×Ó²ã¼¶Ëõ½ø£¨ÈçÖ÷½×¶ÎÓë×Ó½×¶Î£©¼°ºÄÊ±°Ù·Ö±È±¨¸æ¹¦ÄÜ·â×°ÎªÒ»¸ö¶ÀÁ¢µÄÍ¨ÓÃÀàÄ£¿é¡£
-'ĞèÒª×öĞÔÄÜ·ÖÎöÊ±£¬Ö»ĞèÊµÀı»¯ Dim pm As New Cls_PerfMonitor£¬µ÷ÓÃ pm.AddStageTime Óë pm.BuildReport ¼´¿É¸´ÓÃ¡£
+'ç‹¬ç«‹æ€§èƒ½è¯Šæ–­ç±»ï¼ˆCls_PerfMonitor.clsï¼‰ï¼šå°†åˆ†é˜¶æ®µè®¡æ—¶ã€å­å±‚çº§ç¼©è¿›ï¼ˆå¦‚ä¸»é˜¶æ®µä¸å­é˜¶æ®µï¼‰åŠè€—æ—¶ç™¾åˆ†æ¯”æŠ¥å‘ŠåŠŸèƒ½å°è£…ä¸ºä¸€ä¸ªç‹¬ç«‹çš„é€šç”¨ç±»æ¨¡å—ã€‚
+'éœ€è¦åšæ€§èƒ½åˆ†ææ—¶ï¼Œåªéœ€å®ä¾‹åŒ– Dim pm As New Cls_PerfMonitorï¼Œè°ƒç”¨ pm.AddStageTime ä¸ pm.BuildReport å³å¯å¤ç”¨ã€‚
 
 Option Explicit
 
@@ -26,7 +17,7 @@ Private Sub Class_Initialize()
     Reset
 End Sub
 
-' ÖØÖÃ²¢Æô¶¯×Ü¼ÆÊ±Æ÷
+' é‡ç½®å¹¶å¯åŠ¨æ€»è®¡æ—¶å™¨
 Public Sub Reset()
     Set m_StageOrder = KCL.Initlst()
     Set m_StageTime = KCL.InitDic(vbTextCompare)
@@ -35,12 +26,12 @@ Public Sub Reset()
     m_tStart = KCL.SW_GetTime()
 End Sub
 
-' »ñÈ¡µ±Ç°¸ß¾«¶ÈÊ±¼ä´Á£¨Ãë£©
+' è·å–å½“å‰é«˜ç²¾åº¦æ—¶é—´æˆ³ï¼ˆç§’ï¼‰
 Public Function NowSec() As Double
     NowSec = KCL.SW_GetTime()
 End Function
 
-' ¼ÇÂ¼»òÀÛ¼ÓÄ³¸ö½×¶ÎµÄºÄÊ±£¨Ö§³Ö×Ó½×¶ÎËõ½ø²ã¼¶ indentLevel = 0 »ò 1£©
+' è®°å½•æˆ–ç´¯åŠ æŸä¸ªé˜¶æ®µçš„è€—æ—¶ï¼ˆæ”¯æŒå­é˜¶æ®µç¼©è¿›å±‚çº§ indentLevel = 0 æˆ– 1ï¼‰
 Public Sub AddStageTime(ByVal stageName As String, _
                         ByVal elapsedSec As Double, _
                         Optional ByVal indentLevel As Long = 0)
@@ -53,16 +44,16 @@ Public Sub AddStageTime(ByVal stageName As String, _
     End If
 End Sub
 
-' »ñÈ¡×Ô Reset ÒÔÀ´µÄ×ÜºÄÊ±£¨Ãë£©
+' è·å–è‡ª Reset ä»¥æ¥çš„æ€»è€—æ—¶ï¼ˆç§’ï¼‰
 Public Function TotalElapsed() As Double
     TotalElapsed = KCL.SW_GetTime() - m_tStart
 End Function
 
-' Éú³É¸ñÊ½»¯µÄ·Ö½×¶ÎÕï¶Ï±¨¸æÎÄ±¾
+' ç”Ÿæˆæ ¼å¼åŒ–çš„åˆ†é˜¶æ®µè¯Šæ–­æŠ¥å‘Šæ–‡æœ¬
 Public Function BuildReport(Optional ByVal itemCount As Long = 0, _
-                            Optional ByVal unitLabel As String = "µ¥µã¾ùºÄ") As String
+                            Optional ByVal unitLabel As String = "å•ç‚¹å‡è€—") As String
     Dim tot As Double: tot = TotalElapsed()
-    Dim sb As String: sb = "¡¾·Ö½×¶ÎºÄÊ±Õï¶Ï¡¿" & vbCrLf
+    Dim sb As String: sb = "ã€åˆ†é˜¶æ®µè€—æ—¶è¯Šæ–­ã€‘" & vbCrLf
     Dim i As Long
     Dim sName As String
     Dim sVal As Double
@@ -74,7 +65,7 @@ Public Function BuildReport(Optional ByVal itemCount As Long = 0, _
         sVal = CDbl(m_StageTime(sName))
         lvl = CLng(m_StageIndent(sName))
         If lvl > 0 Then
-            prefix = "     ©À©¤ "
+            prefix = "     â”œâ”€ "
         Else
             prefix = "  " & (i + 1) & ". "
         End If
@@ -82,10 +73,10 @@ Public Function BuildReport(Optional ByVal itemCount As Long = 0, _
     Next i
     
     sb = sb & "  ----------------------------------------" & vbCrLf
-    sb = sb & "  ×Ü¼ÆºÄÊ±£º" & Format$(tot, "0.000") & " Ãë"
+    sb = sb & "  æ€»è®¡è€—æ—¶ï¼š" & Format$(tot, "0.000") & " ç§’"
     If itemCount > 0 Then
         Dim avgMs As Double: avgMs = (tot * 1000#) / itemCount
-        sb = sb & " (" & unitLabel & "£º" & Format$(avgMs, "0.0") & " ms)"
+        sb = sb & " (" & unitLabel & "ï¼š" & Format$(avgMs, "0.0") & " ms)"
     End If
     BuildReport = sb
 End Function
@@ -96,29 +87,29 @@ Private Function FormatTime(ByVal secVal As Double, ByVal totalVal As Double) As
     FormatTime = Format$(secVal, "0.000") & " s (" & Format$(pct, "0.0") & "%)"
 End Function
 
-'¼ÆÊ±Æ÷Ê¹ÓÃËµÃ÷
+'è®¡æ—¶å™¨ä½¿ç”¨è¯´æ˜
 
 'Sub Demo_LinearTask_Perf()
 '    Dim pm As New Cls_PerfMonitor
 '    Dim tStep As Double
 '
-'    ' --- ½×¶Î 1£º±éÀú×°ÅäÊ÷¶ÁÈ¡ÊôĞÔ ---
+'    ' --- é˜¶æ®µ 1ï¼šéå†è£…é…æ ‘è¯»å–å±æ€§ ---
 '    tStep = pm.NowSec()
-'    ' [ÕâÀï·Å±éÀú½á¹¹Ê÷¶ÁÈ¡Áã¼şÊôĞÔµÄÒµÎñ´úÂë...]
-'    pm.AddStageTime "¶ÁÈ¡×°ÅäÊ÷ÊôĞÔ", pm.NowSec() - tStep
+'    ' [è¿™é‡Œæ”¾éå†ç»“æ„æ ‘è¯»å–é›¶ä»¶å±æ€§çš„ä¸šåŠ¡ä»£ç ...]
+'    pm.AddStageTime "è¯»å–è£…é…æ ‘å±æ€§", pm.NowSec() - tStep
 '
-'    ' --- ½×¶Î 2£ºÊı¾İÈ¥ÖØÓë»ã×Ü¼ÆËã ---
+'    ' --- é˜¶æ®µ 2ï¼šæ•°æ®å»é‡ä¸æ±‡æ€»è®¡ç®— ---
 '    tStep = pm.NowSec()
-'    ' [ÕâÀï·ÅÊıÁ¿Í³¼Æ¡¢ÊôĞÔ¸ñÊ½»¯µÈÄÚ´æ¼ÆËã´úÂë...]
-'    pm.AddStageTime "Êı¾İÈ¥ÖØÓë»ã×Ü", pm.NowSec() - tStep
+'    ' [è¿™é‡Œæ”¾æ•°é‡ç»Ÿè®¡ã€å±æ€§æ ¼å¼åŒ–ç­‰å†…å­˜è®¡ç®—ä»£ç ...]
+'    pm.AddStageTime "æ•°æ®å»é‡ä¸æ±‡æ€»", pm.NowSec() - tStep
 '
-'    ' --- ½×¶Î 3£ºĞ´Èë Excel ±í¸ñ ---
+'    ' --- é˜¶æ®µ 3ï¼šå†™å…¥ Excel è¡¨æ ¼ ---
 '    tStep = pm.NowSec()
-'    ' [ÕâÀï·ÅÅúÁ¿Ğ´Èë Excel µ¥Ôª¸ñÓëÉèÖÃ±ß¿òµÄ´úÂë...]
-'    pm.AddStageTime "Ğ´ÈëExcel±¨±í", pm.NowSec() - tStep
+'    ' [è¿™é‡Œæ”¾æ‰¹é‡å†™å…¥ Excel å•å…ƒæ ¼ä¸è®¾ç½®è¾¹æ¡†çš„ä»£ç ...]
+'    pm.AddStageTime "å†™å…¥ExcelæŠ¥è¡¨", pm.NowSec() - tStep
 '
-'    ' Êä³öÕï¶Ï±¨¸æ£¨´«Èë´¦ÀíµÄÁã¼ş×ÜÊı 150£¬×Ô¶¯¼ÆËãµ¥¼şÆ½¾ùºÄÊ±£©
-'    MsgBox pm.BuildReport(150, "µ¥¼ş¾ùºÄ"), vbInformation, "BOM µ¼³öºÄÊ±·ÖÎö"
+'    ' è¾“å‡ºè¯Šæ–­æŠ¥å‘Šï¼ˆä¼ å…¥å¤„ç†çš„é›¶ä»¶æ€»æ•° 150ï¼Œè‡ªåŠ¨è®¡ç®—å•ä»¶å¹³å‡è€—æ—¶ï¼‰
+'    MsgBox pm.BuildReport(150, "å•ä»¶å‡è€—"), vbInformation, "BOM å¯¼å‡ºè€—æ—¶åˆ†æ"
 'End Sub
 
 Sub Demo_LoopWithSubStages_Perf()
@@ -126,37 +117,36 @@ Sub Demo_LoopWithSubStages_Perf()
     Dim tStep As Double, tSub As Double
     Dim i As Long, totalItems As Long
     
-    ' 1. ³õÊ¼»¯»·¾³£¨Ö÷½×¶Î£¬indentLevel Ä¬ÈÏÎª 0£©
+    ' 1. åˆå§‹åŒ–ç¯å¢ƒï¼ˆä¸»é˜¶æ®µï¼ŒindentLevel é»˜è®¤ä¸º 0ï¼‰
     tStep = pm.NowSec()
-    ' [¼ÓÔØÄ£°å»ò³õÊ¼»¯¹¤³§...]
-    pm.AddStageTime "¼ÓÔØÄ£°åÓë³õÊ¼»¯", pm.NowSec() - tStep
+    ' [åŠ è½½æ¨¡æ¿æˆ–åˆå§‹åŒ–å·¥å‚...]
+    pm.AddStageTime "åŠ è½½æ¨¡æ¿ä¸åˆå§‹åŒ–", pm.NowSec() - tStep
     
-    ' 2. ÅúÁ¿Ñ­»·´¦Àí 50 ¸öÄ¿±ê¼¯£¨Í¬Ãû½×¶ÎÔÚÑ­»·ÄÚ×Ô¶¯ÀÛ¼ÓºÄÊ±£©
+    ' 2. æ‰¹é‡å¾ªç¯å¤„ç† 50 ä¸ªç›®æ ‡é›†ï¼ˆåŒåé˜¶æ®µåœ¨å¾ªç¯å†…è‡ªåŠ¨ç´¯åŠ è€—æ—¶ï¼‰
     For i = 1 To 50
         tStep = pm.NowSec()
         
-        ' ×Ó½×¶Î A£ºÍØÆËËÑË÷£¨indentLevel = 1£¬±¨¸æÖĞÏÔÊ¾Îª ©À©¤ ÍØÆËSearch£©
+        ' å­é˜¶æ®µ Aï¼šæ‹“æ‰‘æœç´¢ï¼ˆindentLevel = 1ï¼ŒæŠ¥å‘Šä¸­æ˜¾ç¤ºä¸º â”œâ”€ æ‹“æ‰‘Searchï¼‰
         tSub = pm.NowSec()
-        ' [Ö´ĞĞ Search ËÑË÷¶¥µã...]
-        pm.AddStageTime "ÍØÆËSearch", pm.NowSec() - tSub, 1
+        ' [æ‰§è¡Œ Search æœç´¢é¡¶ç‚¹...]
+        pm.AddStageTime "æ‹“æ‰‘Search", pm.NowSec() - tSub, 1
         
-        ' ×Ó½×¶Î B£ºÖØ½¨±ê×¼µã£¨indentLevel = 1£¬±¨¸æÖĞÏÔÊ¾Îª ©À©¤ ÖØ½¨±ê×¼µã£©
+        ' å­é˜¶æ®µ Bï¼šé‡å»ºæ ‡å‡†ç‚¹ï¼ˆindentLevel = 1ï¼ŒæŠ¥å‘Šä¸­æ˜¾ç¤ºä¸º â”œâ”€ é‡å»ºæ ‡å‡†ç‚¹ï¼‰
         tSub = pm.NowSec()
-        ' [Ö´ĞĞ AddNewPointCoord...]
-        pm.AddStageTime "ÖØ½¨±ê×¼µã", pm.NowSec() - tSub, 1
+        ' [æ‰§è¡Œ AddNewPointCoord...]
+        pm.AddStageTime "é‡å»ºæ ‡å‡†ç‚¹", pm.NowSec() - tSub, 1
         
-        ' ÀÛ¼ÓÕû¸öÌáÈ¡½×¶Î×ÜºÄÊ±
-        pm.AddStageTime "ÌáÈ¡µã¼¯×Ü¼Æ", pm.NowSec() - tStep, 0
+        ' ç´¯åŠ æ•´ä¸ªæå–é˜¶æ®µæ€»è€—æ—¶
+        pm.AddStageTime "æå–ç‚¹é›†æ€»è®¡", pm.NowSec() - tStep, 0
         totalItems = totalItems + 2
     Next i
     
-    ' 3. ÊÓÍ¼Ë¢ĞÂÊÕÎ²
+    ' 3. è§†å›¾åˆ·æ–°æ”¶å°¾
     tStep = pm.NowSec()
-    ' [Ö´ĞĞ ActiveViewer.Update...]
-    pm.AddStageTime "ÊÓÍ¼Ë¢ĞÂÊÕÎ²", pm.NowSec() - tStep
+    ' [æ‰§è¡Œ ActiveViewer.Update...]
+    pm.AddStageTime "è§†å›¾åˆ·æ–°æ”¶å°¾", pm.NowSec() - tStep
     
-    ' µ¯´°»òÖ±½ÓÊä³öµ½ VBE Á¢¼´´°¿Ú£¨Ctrl+G ²é¿´£©
-    Debug.Print pm.BuildReport(totalItems, "µ¥µã¾ùºÄ")
-    MsgBox pm.BuildReport(totalItems, "µ¥µã¾ùºÄ"), vbInformation, "ÅúÁ¿´¦ÀíºÄÊ±Õï¶Ï"
+    ' å¼¹çª—æˆ–ç›´æ¥è¾“å‡ºåˆ° VBE ç«‹å³çª—å£ï¼ˆCtrl+G æŸ¥çœ‹ï¼‰
+    Debug.Print pm.BuildReport(totalItems, "å•ç‚¹å‡è€—")
+    MsgBox pm.BuildReport(totalItems, "å•ç‚¹å‡è€—"), vbInformation, "æ‰¹é‡å¤„ç†è€—æ—¶è¯Šæ–­"
 End Sub
-
